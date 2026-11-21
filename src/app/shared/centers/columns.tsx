@@ -82,6 +82,7 @@ export const getColumns = ({
               </ActionIcon>
             }
             view={<CenterForm initValues={row} />}
+            customSize="960px"
             label=""
             className="p-0 m-0 bg-transparent text-gray-700"
           />

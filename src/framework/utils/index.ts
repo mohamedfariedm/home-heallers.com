@@ -480,6 +480,40 @@ class Client {
             HttpClient.get(
                 `${routes.centers.index}/${centerId}/b2b-context?service_id=${serviceId}`
             ),
+        /* ---- phase 3: statement of account / receipts ---- */
+        statement: (centerId: number, param: string) =>
+            HttpClient.get(`${routes.centers.index}/${centerId}/statement?${param}`),
+        statementPdfBlob: async (centerId: number, param: string) => {
+            const res = await request.get(
+                `${routes.centers.index}/${centerId}/statement/pdf?${param}`,
+                {
+                    responseType: 'blob',
+                }
+            );
+            return res.data as Blob;
+        },
+        statementSendPreview: (centerId: number, param: string) =>
+            HttpClient.get(
+                `${routes.centers.index}/${centerId}/statement/send-preview?${param}`
+            ),
+        statementSend: (
+            centerId: number,
+            input: { to: string; from: string; to_date: string }
+        ) => HttpClient.post(`${routes.centers.index}/${centerId}/statement/send`, input),
+        accountSummary: (centerId: number) =>
+            HttpClient.get(`${routes.centers.index}/${centerId}/account-summary`),
+        receipts: (centerId: number, param: string) =>
+            HttpClient.get(`${routes.centers.index}/${centerId}/receipts?${param}`),
+        createReceipt: (centerId: number, formData: FormData) =>
+            HttpClient.post(`${routes.centers.index}/${centerId}/receipts`, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            }),
+        allocateReceipt: (
+            receiptId: number | string,
+            input: { allocations: { invoice_id: number; amount: number | string }[] }
+        ) => HttpClient.post(`/receipts/${receiptId}/allocate`, input),
+        voidReceipt: (receiptId: number | string, input: { reason: string }) =>
+            HttpClient.post(`/receipts/${receiptId}/void`, input),
     }
     b2b = {
         createReservation: (input: any) => HttpClient.post(`/b2b/reservations`, input),

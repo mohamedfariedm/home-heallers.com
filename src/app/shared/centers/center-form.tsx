@@ -19,6 +19,8 @@ import {
 import { buildCenterRequestBody } from '@/utils/b2b/center-request-body';
 import { crFieldLabel } from '@/utils/b2b/validators';
 import CenterPriceList from './center-price-list';
+import CenterAccount from './center-account';
+import { usePermissions } from '@/context/PermissionsContext';
 import { useTranslation } from 'react-i18next';
 
 const ENTITY_TYPES = [
@@ -31,6 +33,7 @@ const ENTITY_TYPES = [
 export default function CenterForm({ initValues }: { initValues?: any }) {
   const { t } = useTranslation('common');
   const { closeModal } = useModal();
+  const { permissions } = usePermissions();
   const { mutateAsync: createCenter, isPending: isCreating } =
     useCreateCenter();
   const { mutateAsync: updateCenter, isPending: isUpdating } =
@@ -39,6 +42,9 @@ export default function CenterForm({ initValues }: { initValues?: any }) {
   const [activeTab, setActiveTab] = useState(0);
 
   const isEdit = !!initValues?.id;
+  const canViewAccount =
+    !!permissions?.includes('b2b.statements.view') ||
+    !!permissions?.includes('b2b.payments.record');
   const codeLocked = !!initValues?.has_b2b_reservations;
   const isB2bReady = !!initValues?.is_b2b_ready;
   const missingFields: string[] = Array.isArray(initValues?.b2b_missing_fields)
@@ -328,8 +334,19 @@ export default function CenterForm({ initValues }: { initValues?: any }) {
     </form>
   );
 
+  const centerDisplayName =
+    initValues?.name?.en ||
+    initValues?.name?.ar ||
+    initValues?.legal_name ||
+    initValues?.code ||
+    undefined;
+
   return (
-    <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto">
+    <div
+      className={`max-h-[90vh] w-full overflow-y-auto ${
+        isEdit ? 'max-w-5xl' : 'max-w-3xl'
+      }`}
+    >
       <div className="flex items-center justify-between px-6 py-4">
         <div className="flex items-center gap-3">
           <Title as="h4" className="text-xl">
@@ -374,12 +391,25 @@ export default function CenterForm({ initValues }: { initValues?: any }) {
             <Tab className="px-1 py-2 text-sm font-medium outline-none data-[selected]:border-b-2 data-[selected]:border-gray-900">
               {t('center_price_list', 'Price list')}
             </Tab>
+            {canViewAccount ? (
+              <Tab className="px-1 py-2 text-sm font-medium outline-none data-[selected]:border-b-2 data-[selected]:border-gray-900">
+                {t('center_account', 'Account')}
+              </Tab>
+            ) : null}
           </TabList>
           <TabPanels>
             <TabPanel>{detailsForm}</TabPanel>
             <TabPanel>
               <CenterPriceList centerId={Number(initValues.id)} />
             </TabPanel>
+            {canViewAccount ? (
+              <TabPanel>
+                <CenterAccount
+                  centerId={Number(initValues.id)}
+                  centerName={centerDisplayName}
+                />
+              </TabPanel>
+            ) : null}
           </TabPanels>
         </Tabs>
       ) : (

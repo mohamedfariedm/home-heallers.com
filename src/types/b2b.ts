@@ -281,3 +281,125 @@ export interface B2bInvoicesFilters {
   page?: number;
   limit?: number;
 }
+
+/* ------------------------------------------------------------------ *
+ * Phase 3 — ledger / statement of account / receipts
+ * ------------------------------------------------------------------ */
+
+export type LedgerEntryType =
+  | 'invoice'
+  | 'credit_note'
+  | 'debit_note'
+  | 'receipt'
+  | 'opening_balance';
+
+export interface CenterStatementEntry {
+  id: number;
+  entry_date: string;
+  type: LedgerEntryType | string;
+  reference: string | null;
+  description: string | null;
+  debit: string;
+  credit: string;
+  balance: string;
+}
+
+export interface CenterStatement {
+  center:
+    | {
+        id: number;
+        name: string | { en?: string; ar?: string };
+        code: string | null;
+      }
+    | null;
+  from: string | null;
+  to: string | null;
+  opening_balance: string;
+  closing_balance: string;
+  entries: CenterStatementEntry[];
+}
+
+export interface CenterAging {
+  current: string;
+  d1_30: string;
+  d31_60: string;
+  d60_plus: string;
+}
+
+export interface CenterOpenInvoice {
+  id: number;
+  invoice_number: string;
+  issue_date: string | null;
+  due_date: string | null;
+  total: string;
+  amount_paid: string;
+  outstanding: string;
+}
+
+export interface CenterAccountSummary {
+  invoiced_ytd: string;
+  paid_ytd: string;
+  outstanding: string;
+  on_account_credit: string;
+  aging: CenterAging;
+  unbilled_sessions: { count: number; value: string };
+  unverified_completed_count: number;
+  open_invoices: CenterOpenInvoice[];
+}
+
+export type ReceiptMethod = 'bank_transfer' | 'cheque' | 'cash' | 'other';
+
+export interface ReceiptAllocation {
+  invoice_id: number;
+  invoice_number: string | null;
+  amount: string;
+}
+
+export interface CenterReceipt {
+  id: number;
+  receipt_number: string;
+  center_id: number;
+  received_at: string;
+  amount: string;
+  allocated_amount: string;
+  unallocated_amount: string;
+  method: ReceiptMethod | string;
+  bank_reference: string | null;
+  attachment_url: string | null;
+  notes: string | null;
+  voided_at: string | null;
+  allocations: ReceiptAllocation[];
+  created_by: { id: number; name: string } | null;
+}
+
+export interface ReceiptAllocationInput {
+  invoice_id: number;
+  amount: number | string;
+}
+
+export interface CreateCenterReceiptInput {
+  amount: number | string;
+  received_at: string;
+  method: ReceiptMethod;
+  bank_reference?: string;
+  notes?: string;
+  attachment?: File | null;
+  allocations: ReceiptAllocationInput[];
+}
+
+export interface AllocateReceiptInput {
+  allocations: ReceiptAllocationInput[];
+}
+
+export interface CenterStatementSendPreview {
+  to: string;
+  to_source: 'finance_contact' | 'center_phone' | string;
+  message: string;
+  pdf_url: string;
+}
+
+export interface CenterStatementSendInput {
+  to: string;
+  from: string;
+  to_date: string;
+}

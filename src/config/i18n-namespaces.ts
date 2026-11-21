@@ -10,6 +10,7 @@ export const I18N_NAMESPACES = [
   'settings',
   'reservations',
   'b2b-invoices',
+  'center-account',
   'blogs',
   'faqs',
   'client-review',
