@@ -110,6 +110,13 @@ export const routes = {
   centers: {
     index: '/centers'
   },
+  b2bSessions: {
+    index: '/b2b-sessions',
+  },
+  b2bInvoices: {
+    index: '/b2b-invoices',
+    detail: (id: string | number) => `/b2b-invoices/${id}`,
+  },
   states: {
     index: '/states'
   },

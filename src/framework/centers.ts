@@ -3,6 +3,7 @@ import client from '@/framework/utils';
 import toast from 'react-hot-toast';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import { routes } from '@/config/routes';
+import type { CenterServicePriceInput } from '@/types/b2b';
 
 export function useCenters(param: string) {
     return useQuery<any, Error>({
@@ -15,10 +16,10 @@ export const useCreateCenter = () => {
     const queryClient = useQueryClient();
     const { closeModal } = useModal();
 
-    const { mutate, isPending } = useMutation({
+    const { mutate, mutateAsync, isPending } = useMutation({
         mutationFn: async (input: any) => {
-            const response = await client.centers.create(input);
-            return response.data?.data || response.data;
+            const response: any = await client.centers.create(input);
+            return response?.data?.data || response?.data;
         },
         onSuccess() {
             queryClient.invalidateQueries({ queryKey: [routes.centers.index] });
@@ -31,7 +32,7 @@ export const useCreateCenter = () => {
         },
     });
 
-    return { mutate, isPending };
+    return { mutate, mutateAsync, isPending };
 };
 
 export const useUpdateCenter = () => {
@@ -74,3 +75,53 @@ export const useGetCenter = (id: number) => {
         enabled: !!id,
     });
 };
+
+export function useCenterServicePrices(centerId: number | null | undefined) {
+    return useQuery<any, Error>({
+        queryKey: [routes.centers.index, centerId, 'service-prices'],
+        queryFn: () => client.centers.servicePrices(Number(centerId)),
+        enabled: !!centerId,
+    });
+}
+
+export function useUpsertCenterServicePrice(centerId: number) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (input: CenterServicePriceInput) =>
+            client.centers.upsertServicePrice(centerId, input),
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: [routes.centers.index, centerId, 'service-prices'],
+            });
+            toast.success('Price saved');
+        },
+        onError: (error: any) => {
+            toast.error(
+                error?.response?.data?.message ||
+                    error?.message ||
+                    'Failed to save price'
+            );
+        },
+    });
+}
+
+export function useDeleteCenterServicePrice(centerId: number) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (priceId: number) =>
+            client.centers.deleteServicePrice(centerId, priceId),
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: [routes.centers.index, centerId, 'service-prices'],
+            });
+            toast.success('Price removed');
+        },
+        onError: (error: any) => {
+            toast.error(
+                error?.response?.data?.message ||
+                    error?.message ||
+                    'Failed to delete price'
+            );
+        },
+    });
+}

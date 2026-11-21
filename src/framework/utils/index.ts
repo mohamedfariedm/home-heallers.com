@@ -469,7 +469,54 @@ class Client {
         create: (input: any) => HttpClient.post(`${routes.centers.index}`, input),
         update: (input: any) => HttpClient.put(`${routes.centers.index}/${input.id}`, input),
         delete: (input: { id: number }) => HttpClient.delete(`${routes.centers.index}/${input.id}`),
-        findOne: (id: number) => HttpClient.get(`${routes.centers.index}/${id}`)
+        findOne: (id: number) => HttpClient.get(`${routes.centers.index}/${id}`),
+        servicePrices: (centerId: number) =>
+            HttpClient.get(`${routes.centers.index}/${centerId}/service-prices`),
+        upsertServicePrice: (centerId: number, input: any) =>
+            HttpClient.post(`${routes.centers.index}/${centerId}/service-prices`, input),
+        deleteServicePrice: (centerId: number, priceId: number) =>
+            HttpClient.delete(`${routes.centers.index}/${centerId}/service-prices/${priceId}`),
+        b2bContext: (centerId: number, serviceId: number | string) =>
+            HttpClient.get(
+                `${routes.centers.index}/${centerId}/b2b-context?service_id=${serviceId}`
+            ),
+    }
+    b2b = {
+        createReservation: (input: any) => HttpClient.post(`/b2b/reservations`, input),
+        sessions: (param: string) => HttpClient.get(`/b2b/sessions?${param}`),
+        verifySession: (reservationDateId: number) =>
+            HttpClient.post(`/b2b/sessions/${reservationDateId}/verify`, {}),
+        unverifySession: (reservationDateId: number) =>
+            HttpClient.post(`/b2b/sessions/${reservationDateId}/unverify`, {}),
+        verifyBulk: (ids: number[]) =>
+            HttpClient.post(`/b2b/sessions/verify-bulk`, { ids }),
+        invoices: (param: string) => HttpClient.get(`/b2b/invoices?${param}`),
+        invoice: (id: number | string) => HttpClient.get(`/b2b/invoices/${id}`),
+        previewInvoices: (input: any) =>
+            HttpClient.post(`/b2b/invoices/preview`, input),
+        issueInvoices: (input: any) => HttpClient.post(`/b2b/invoices`, input),
+        retryInvoice: (id: number | string) =>
+            HttpClient.post(`/b2b/invoices/${id}/retry`, {}),
+        creditNote: (id: number | string, input: any) =>
+            HttpClient.post(`/b2b/invoices/${id}/credit-note`, input),
+        debitNote: (id: number | string, input: any) =>
+            HttpClient.post(`/b2b/invoices/${id}/debit-note`, input),
+        sendPreview: (id: number | string) =>
+            HttpClient.get(`/b2b/invoices/${id}/send-preview`),
+        send: (id: number | string, input: { to: string }) =>
+            HttpClient.post(`/b2b/invoices/${id}/send`, input),
+        invoicePdfBlob: async (id: number | string) => {
+            const res = await request.get(`/b2b/invoices/${id}/pdf`, {
+                responseType: 'blob',
+            });
+            return res.data as Blob;
+        },
+        invoiceXmlBlob: async (id: number | string) => {
+            const res = await request.get(`/b2b/invoices/${id}/xml`, {
+                responseType: 'blob',
+            });
+            return res.data as Blob;
+        },
     }
     states = {
         all: (param: string) => HttpClient.get(`${routes.states.index}?${param}`),

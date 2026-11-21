@@ -65,6 +65,7 @@ import {
   PiMapTrifoldDuotone,
   PiLifebuoyDuotone,
   PiChatTeardropTextDuotone,
+  PiSealCheckDuotone,
 } from 'react-icons/pi';
 import {
   IoWarningOutline,
@@ -283,6 +284,12 @@ export const menuItemsHaydrogen = [
     permissions: 'reservations',
   },
   {
+    name: 'B2B Sessions',
+    href: routes.b2bSessions.index,
+    icon: <PiSealCheckDuotone />,
+    permissions: 'b2b.sessions.verify',
+  },
+  {
     name: 'Reservation Reviews',
     href: routes.reservationReviews.index,
     icon: <IoStarOutline />,
@@ -354,6 +361,12 @@ export const menuItemsHaydrogen = [
     href: routes.invoices.index,
     icon: <PiReceipt />,
     permissions: 'invoices',
+  },
+  {
+    name: 'B2B Invoices',
+    href: routes.b2bInvoices.index,
+    icon: <PiFileText />,
+    permissions: 'b2b.invoices.issue',
   },
   {
     name: 'contracts',

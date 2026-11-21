@@ -157,6 +157,44 @@ export const getColumns = ({
       ),
     },
     {
+      title: <HeaderCell title="B2B" />,
+      dataIndex: 'is_b2b_ready',
+      key: 'is_b2b_ready',
+      width: 140,
+      render: (ready: boolean, row: any) => {
+        const missing: string[] = Array.isArray(row?.b2b_missing_fields)
+          ? row.b2b_missing_fields
+          : [];
+        return (
+          <Tooltip
+            size="sm"
+            content={() =>
+              ready
+                ? 'B2B ready'
+                : missing.length
+                  ? `Missing: ${missing.join(', ')}`
+                  : 'B2B not ready'
+            }
+            placement="top"
+            color="invert"
+          >
+            <Badge color={ready ? 'success' : 'warning'} renderAsDot>
+              <span className="ms-2 font-medium">
+                {ready ? 'B2B ready' : 'Not ready'}
+              </span>
+            </Badge>
+          </Tooltip>
+        );
+      },
+    },
+    {
+      title: <HeaderCell title="Code" />,
+      dataIndex: 'code',
+      key: 'code',
+      width: 100,
+      render: (code: string) => <span>{code || '—'}</span>,
+    },
+    {
       title: <HeaderCell title="Created At" />,
       dataIndex: 'created_at',
       key: 'created_at',
