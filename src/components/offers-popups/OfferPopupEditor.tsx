@@ -3,6 +3,8 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
+import { ar } from 'date-fns/locale';
 import { ExternalLink, Plus, Trash2, ArrowLeft, Megaphone } from 'lucide-react';
 import {
   MultilingualText,
@@ -27,7 +29,6 @@ import OfferPopupPreview from './OfferPopupPreview';
 import OfferPopupSummary from './OfferPopupSummary';
 import {
   OFFER_POPUP_DEFAULTS,
-  OFFER_POPUP_FORM_FIELD_META,
   buildCouponInitFromPopup,
   buildPopupPreviewUrl,
   normalizeOfferPopup,
@@ -43,34 +44,37 @@ interface OfferPopupEditorProps {
   mode: 'create' | 'edit';
 }
 
-const DEVICE_OPTIONS: { value: OfferPopupDevices; label: string }[] = [
-  { value: 'both', label: 'Desktop + Mobile' },
-  { value: 'desktop', label: 'Desktop only' },
-  { value: 'mobile', label: 'Mobile only' },
+const DEVICE_OPTIONS: { value: OfferPopupDevices; labelKey: string }[] = [
+  { value: 'both', labelKey: 'device_both' },
+  { value: 'desktop', labelKey: 'device_desktop' },
+  { value: 'mobile', labelKey: 'device_mobile' },
 ];
 
-const TRIGGER_OPTIONS: { value: OfferPopupTriggerType; label: string }[] = [
-  { value: 'time_delay', label: 'Time delay' },
-  { value: 'scroll_depth', label: 'Scroll depth' },
-  { value: 'whichever_first', label: 'Whichever comes first' },
-  { value: 'exit_intent', label: 'Exit intent' },
+const TRIGGER_OPTIONS: { value: OfferPopupTriggerType; labelKey: string }[] = [
+  { value: 'time_delay', labelKey: 'trigger_time_delay' },
+  { value: 'scroll_depth', labelKey: 'trigger_scroll_depth' },
+  { value: 'whichever_first', labelKey: 'trigger_whichever_first' },
+  { value: 'exit_intent', labelKey: 'trigger_exit_intent' },
 ];
 
-const DISCOUNT_OPTIONS: { value: OfferPopupDiscountType; label: string }[] = [
-  { value: 'percentage', label: 'Percentage (%)' },
-  { value: 'fixed', label: 'Fixed amount (SAR)' },
-  { value: 'free_session', label: 'Free session' },
+const DISCOUNT_OPTIONS: { value: OfferPopupDiscountType; labelKey: string }[] = [
+  { value: 'percentage', labelKey: 'discount_percentage' },
+  { value: 'fixed', labelKey: 'discount_fixed' },
+  { value: 'free_session', labelKey: 'discount_free_session' },
 ];
 
-const FREQUENCY_OPTIONS: { value: OfferPopupFrequency; label: string }[] = [
-  { value: 'once_per_session', label: 'Once per session' },
-  { value: 'once_per_day', label: 'Once per day' },
-  { value: 'every_visit', label: 'Every visit' },
+const FREQUENCY_OPTIONS: { value: OfferPopupFrequency; labelKey: string }[] = [
+  { value: 'once_per_session', labelKey: 'freq_once_per_session' },
+  { value: 'once_per_day', labelKey: 'freq_once_per_day' },
+  { value: 'every_visit', labelKey: 'freq_every_visit' },
 ];
 
-const FORM_FIELD_KEYS = Object.keys(
-  OFFER_POPUP_FORM_FIELD_META
-) as OfferPopupFormFieldKey[];
+const FORM_FIELD_KEYS: OfferPopupFormFieldKey[] = [
+  'name',
+  'mobile',
+  'service',
+  'consent',
+];
 
 function SegmentedControl<T extends string>({
   value,
@@ -155,6 +159,7 @@ function BilingualInputs({
   arPlaceholder?: string;
   enPlaceholder?: string;
 }) {
+  const { t } = useTranslation('offers-popups');
   const Field = multiline ? Textarea : Input;
   return (
     <div className="space-y-3">
@@ -164,7 +169,7 @@ function BilingualInputs({
           <FieldLabel
             hint={max ? `${value.ar.length}/${max}` : undefined}
           >
-            Arabic
+            {t('lang_arabic')}
           </FieldLabel>
           <Field
             dir="rtl"
@@ -180,9 +185,10 @@ function BilingualInputs({
           <FieldLabel
             hint={max ? `${value.en.length}/${max}` : undefined}
           >
-            English
+            {t('lang_english')}
           </FieldLabel>
           <Field
+            dir="ltr"
             value={value.en}
             onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
               onChange({ ...value, en: e.target.value })
@@ -217,13 +223,18 @@ export default function OfferPopupEditor({
   isSaving,
   mode,
 }: OfferPopupEditorProps) {
+  const { t, i18n } = useTranslation('offers-popups');
+  const lang = i18n.language === 'ar' ? 'ar' : 'en';
+  const withLabels = <T extends string>(
+    list: { value: T; labelKey: string }[]
+  ) => list.map((o) => ({ value: o.value, label: t(o.labelKey) }));
   const [popup, setPopup] = useState<OfferPopup>(() =>
     normalizeOfferPopup(initialPopup)
   );
   const [showErrors, setShowErrors] = useState(false);
   const [previewLang, setPreviewLang] = useState<'ar' | 'en'>('ar');
 
-  const errors = useMemo(() => validateOfferPopup(popup), [popup]);
+  const errors = useMemo(() => validateOfferPopup(popup, t), [popup, t]);
   const couponInitValues = useMemo(
     () => buildCouponInitFromPopup(popup),
     [popup]
@@ -259,10 +270,10 @@ export default function OfferPopupEditor({
 
   const handleSave = () => {
     const normalized = normalizeOfferPopup(popup);
-    const nextErrors = validateOfferPopup(normalized);
+    const nextErrors = validateOfferPopup(normalized, t);
     if (Object.keys(nextErrors).length) {
       setShowErrors(true);
-      toast.error('Please fix the highlighted fields');
+      toast.error(t('fix_fields'));
       return;
     }
     onSave(normalized);
@@ -277,21 +288,23 @@ export default function OfferPopupEditor({
 
   const editorTitle =
     popup.name ||
-    (mode === 'create' ? 'New Offers Popup' : 'Edit Offers Popup');
+    t(mode === 'create' ? 'editor_new_title' : 'editor_edit_title');
 
   return (
     <AdminPageShell
       title={editorTitle}
       description={
-        mode === 'create'
-          ? 'Create a lead-capture popup for offer pages'
-          : 'Edit popup content, targeting, and display rules'
+        t(
+          mode === 'create'
+            ? 'editor_new_description'
+            : 'editor_edit_description'
+        )
       }
       icon={<Megaphone />}
       breadcrumb={[
-        { name: 'Website', href: routes.offersPopups.index },
-        { name: 'Popups', href: routes.offersPopups.index },
-        { name: mode === 'create' ? 'Create' : 'Edit' },
+        { name: t('breadcrumb_website'), href: routes.offersPopups.index },
+        { name: t('breadcrumb_popups'), href: routes.offersPopups.index },
+        { name: t(mode === 'create' ? 'breadcrumb_create' : 'edit') },
       ]}
       status={
         <span
@@ -301,15 +314,15 @@ export default function OfferPopupEditor({
               : 'bg-gray-100 text-gray-500'
           }`}
         >
-          {popup.status === 'active' ? 'Active' : 'Inactive'}
+          {t(popup.status === 'active' ? 'active' : 'inactive')}
         </span>
       }
       actions={
         <>
           <Link href={routes.offersPopups.index}>
             <Button variant="outline" className="gap-2">
-              <ArrowLeft className="h-4 w-4" />
-              Back
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+              {t('back')}
             </Button>
           </Link>
           <Button
@@ -319,7 +332,7 @@ export default function OfferPopupEditor({
             type="button"
           >
             <ExternalLink className="h-4 w-4" />
-            Preview on site
+            {t('preview_on_site')}
           </Button>
           <Button
             className="bg-[#143087] hover:bg-[#0F2466]"
@@ -328,31 +341,31 @@ export default function OfferPopupEditor({
             isLoading={isSaving}
             type="button"
           >
-            Save changes
+            {t('save_changes')}
           </Button>
         </>
       }
       contentClassName="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]"
     >
       <div className="space-y-5">
-          <SectionCard title="General">
+          <SectionCard title={t('section_general')}>
             <div>
-              <FieldLabel>Popup name</FieldLabel>
+              <FieldLabel>{t('popup_name')}</FieldLabel>
               <Input
                 value={popup.name}
                 onChange={(e) => patch('name', e.target.value)}
-                placeholder="e.g. Offers Popup – Physio First Session"
+                placeholder={t('popup_name_placeholder')}
                 error={err('name')}
               />
             </div>
 
             <div>
-              <FieldLabel>Show on pages</FieldLabel>
+              <FieldLabel>{t('show_on_pages')}</FieldLabel>
               <div className="space-y-2">
                 {popup.url_rules.map((rule, index) => (
                   <div key={index} className="flex flex-wrap items-center gap-2">
                     <select
-                      className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-gray-200 bg-white pe-9 ps-3 py-2 text-sm rtl:[background-position:left_0.5rem_center]"
                       value={rule.match}
                       onChange={(e) => {
                         const next = [...popup.url_rules];
@@ -363,8 +376,8 @@ export default function OfferPopupEditor({
                         patch('url_rules', next);
                       }}
                     >
-                      <option value="contains">URL contains</option>
-                      <option value="equals">URL equals</option>
+                      <option value="contains">{t('url_contains')}</option>
+                      <option value="equals">{t('url_equals')}</option>
                     </select>
                     <Input
                       className="min-w-[180px] flex-1"
@@ -375,6 +388,7 @@ export default function OfferPopupEditor({
                         patch('url_rules', next);
                       }}
                       placeholder="/offers"
+                      dir="ltr"
                     />
                     <button
                       type="button"
@@ -402,24 +416,24 @@ export default function OfferPopupEditor({
                   }
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Add URL rule
+                  {t('add_url_rule')}
                 </button>
               </div>
               <FieldError message={err('url_rules')} />
             </div>
 
             <div>
-              <FieldLabel>Devices</FieldLabel>
+              <FieldLabel>{t('devices')}</FieldLabel>
               <SegmentedControl
                 value={popup.devices}
-                options={DEVICE_OPTIONS}
+                options={withLabels(DEVICE_OPTIONS)}
                 onChange={(v) => patch('devices', v)}
               />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <FieldLabel>Popup status</FieldLabel>
+                <FieldLabel>{t('popup_status')}</FieldLabel>
                 <div className="flex items-center gap-2">
                   <Switch
                     checked={popup.status === 'active'}
@@ -431,12 +445,12 @@ export default function OfferPopupEditor({
                     }
                   />
                   <span className="text-sm text-gray-600">
-                    {popup.status === 'active' ? 'Active' : 'Inactive'}
+                    {t(popup.status === 'active' ? 'active' : 'inactive')}
                   </span>
                 </div>
               </div>
               <div className="w-28">
-                <FieldLabel>Priority</FieldLabel>
+                <FieldLabel>{t('priority')}</FieldLabel>
                 <Input
                   type="number"
                   min={1}
@@ -450,18 +464,18 @@ export default function OfferPopupEditor({
             </div>
           </SectionCard>
 
-          <SectionCard title="Trigger">
+          <SectionCard title={t('section_trigger')}>
             <div>
-              <FieldLabel>Trigger type</FieldLabel>
+              <FieldLabel>{t('trigger_type')}</FieldLabel>
               <SegmentedControl
                 value={popup.trigger_type}
-                options={TRIGGER_OPTIONS}
+                options={withLabels(TRIGGER_OPTIONS)}
                 onChange={(v) => patch('trigger_type', v)}
               />
             </div>
             {triggerNeedsSeconds(popup.trigger_type) ? (
               <div className="max-w-xs">
-                <FieldLabel>Show after (seconds)</FieldLabel>
+                <FieldLabel>{t('show_after_seconds')}</FieldLabel>
                 <Input
                   type="number"
                   min={0}
@@ -477,7 +491,7 @@ export default function OfferPopupEditor({
             {triggerNeedsScroll(popup.trigger_type) ? (
               <div>
                 <FieldLabel hint={`${popup.show_after_scroll_percent}%`}>
-                  Show after scrolling
+                  {t('show_after_scroll')}
                 </FieldLabel>
                 <input
                   type="range"
@@ -498,15 +512,14 @@ export default function OfferPopupEditor({
             ) : null}
             {popup.trigger_type === 'exit_intent' ? (
               <p className="text-sm text-gray-500">
-                Exit intent fires on desktop when the cursor moves toward the
-                top of the browser. Ignored on mobile.
+                {t('exit_intent_note')}
               </p>
             ) : null}
           </SectionCard>
 
-          <SectionCard title="Offer">
+          <SectionCard title={t('section_offer')}>
             <BilingualInputs
-              label="Offer title"
+              label={t('offer_title')}
               value={popup.offer_title}
               onChange={(v) => patch('offer_title', v)}
               max={OFFER_POPUP_DEFAULTS.offer_title_max}
@@ -515,7 +528,7 @@ export default function OfferPopupEditor({
               enPlaceholder="On your first home physiotherapy session"
             />
             <BilingualInputs
-              label="Badge text"
+              label={t('badge_text')}
               value={popup.badge_text}
               onChange={(v) => patch('badge_text', v)}
               max={OFFER_POPUP_DEFAULTS.badge_max}
@@ -523,9 +536,9 @@ export default function OfferPopupEditor({
             />
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <FieldLabel>Discount type</FieldLabel>
+                <FieldLabel>{t('discount_type')}</FieldLabel>
                 <select
-                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm"
+                  className="w-full rounded-lg border border-gray-200 bg-white pe-9 ps-3 py-2.5 text-sm rtl:[background-position:left_0.5rem_center]"
                   value={popup.discount_type}
                   onChange={(e) => {
                     const type = e.target.value as OfferPopupDiscountType;
@@ -541,14 +554,14 @@ export default function OfferPopupEditor({
                 >
                   {DISCOUNT_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
-                      {o.label}
+                      {t(o.labelKey)}
                     </option>
                   ))}
                 </select>
               </div>
               {popup.discount_type !== 'free_session' ? (
                 <div>
-                  <FieldLabel>Discount value</FieldLabel>
+                  <FieldLabel>{t('discount_value')}</FieldLabel>
                   <Input
                     type="number"
                     min={1}
@@ -569,26 +582,28 @@ export default function OfferPopupEditor({
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <FieldLabel>Start date</FieldLabel>
+                <FieldLabel>{t('start_date')}</FieldLabel>
                 <DatePicker
                   selected={parseDate(popup.start_date)}
                   onChange={(date) =>
                     patch('start_date', toDateInput(date as Date | null))
                   }
                   dateFormat="dd/MM/yyyy"
-                  placeholderText="Select start date"
+                  placeholderText={t('select_start_date')}
+                  locale={lang === 'ar' ? ar : undefined}
                   className="w-full"
                 />
               </div>
               <div>
-                <FieldLabel>End date</FieldLabel>
+                <FieldLabel>{t('end_date')}</FieldLabel>
                 <DatePicker
                   selected={parseDate(popup.end_date)}
                   onChange={(date) =>
                     patch('end_date', toDateInput(date as Date | null))
                   }
                   dateFormat="dd/MM/yyyy"
-                  placeholderText="Select end date"
+                  placeholderText={t('select_end_date')}
+                  locale={lang === 'ar' ? ar : undefined}
                   className="w-full"
                 />
               </div>
@@ -598,10 +613,10 @@ export default function OfferPopupEditor({
             <div>
               <CouponSelect
                 value={popup.coupon_id}
-                lang="en"
+                lang={lang}
                 allowNone={false}
-                label="Promo code (coupon)"
-                hint="Required. Select an existing coupon or create one prefilled from this offer."
+                label={t('coupon_label')}
+                hint={t('coupon_hint')}
                 createInitValues={couponInitValues}
                 currentCoupon={
                   popup.coupon_id
@@ -626,7 +641,7 @@ export default function OfferPopupEditor({
               />
               {popup.coupon_code ? (
                 <p className="mt-1 text-xs text-gray-500">
-                  Linked code:{' '}
+                  {t('linked_code')}{' '}
                   <span className="font-semibold text-gray-800">
                     {popup.coupon_code}
                   </span>
@@ -643,7 +658,7 @@ export default function OfferPopupEditor({
                   }
                 />
                 <span className="text-sm text-gray-700">
-                  Show countdown timer
+                  {t('show_countdown')}
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -654,38 +669,36 @@ export default function OfferPopupEditor({
                   }
                 />
                 <span className="text-sm text-gray-700">
-                  Auto-hide popup after end date
+                  {t('auto_hide')}
                 </span>
               </div>
             </div>
           </SectionCard>
 
-          <SectionCard title="Form fields">
+          <SectionCard title={t('section_form_fields')}>
             <p className="text-sm text-gray-500">
-              Control which fields appear on the website and whether each is
-              required.
+              {t('form_fields_description')}
             </p>
             <div className="overflow-hidden rounded-xl border border-gray-100">
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-start text-sm">
                 <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
                   <tr>
-                    <th className="px-3 py-2.5 font-semibold">Field</th>
-                    <th className="px-3 py-2.5 font-semibold">Validation</th>
-                    <th className="px-3 py-2.5 font-semibold">Visible</th>
-                    <th className="px-3 py-2.5 font-semibold">Required</th>
+                    <th className="px-3 py-2.5 text-start font-semibold">{t('th_field')}</th>
+                    <th className="px-3 py-2.5 text-start font-semibold">{t('th_validation')}</th>
+                    <th className="px-3 py-2.5 text-start font-semibold">{t('th_visible')}</th>
+                    <th className="px-3 py-2.5 text-start font-semibold">{t('th_required')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {FORM_FIELD_KEYS.map((key) => {
-                    const meta = OFFER_POPUP_FORM_FIELD_META[key];
                     const config = popup.form_fields[key];
                     return (
                       <tr key={key}>
                         <td className="px-3 py-2.5 font-medium text-gray-800">
-                          {meta.label}
+                          {t(`field_${key}`)}
                         </td>
                         <td className="px-3 py-2.5 text-gray-500">
-                          {meta.validation}
+                          {t(`field_${key}_validation`)}
                         </td>
                         <td className="px-3 py-2.5">
                           <div className="flex items-center gap-2">
@@ -698,7 +711,7 @@ export default function OfferPopupEditor({
                               }
                             />
                             <span className="text-xs font-medium text-gray-600">
-                              {config.visible ? 'Shown' : 'Hidden'}
+                              {t(config.visible ? 'shown' : 'hidden')}
                             </span>
                           </div>
                         </td>
@@ -722,7 +735,7 @@ export default function OfferPopupEditor({
                                     : 'text-gray-500'
                               }`}
                             >
-                              {config.required ? 'Required' : 'Optional'}
+                              {t(config.required ? 'required' : 'optional')}
                             </span>
                           </div>
                         </td>
@@ -735,14 +748,14 @@ export default function OfferPopupEditor({
             <FieldError message={err('form_fields')} />
 
             <BilingualInputs
-              label="Button text"
+              label={t('button_text')}
               value={popup.button_text}
               onChange={(v) => patch('button_text', v)}
               max={OFFER_POPUP_DEFAULTS.button_max}
               error={err('button_text')}
             />
             <BilingualInputs
-              label="Success message"
+              label={t('success_message')}
               value={popup.success_message}
               onChange={(v) => patch('success_message', v)}
               multiline
@@ -750,11 +763,11 @@ export default function OfferPopupEditor({
             />
           </SectionCard>
 
-          <SectionCard title="Frequency">
+          <SectionCard title={t('section_frequency')}>
             <div className="max-w-sm">
-              <FieldLabel>Max times per visitor</FieldLabel>
+              <FieldLabel>{t('max_times')}</FieldLabel>
               <select
-                className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm"
+                className="w-full rounded-lg border border-gray-200 bg-white pe-9 ps-3 py-2.5 text-sm rtl:[background-position:left_0.5rem_center]"
                 value={popup.max_times_per_visitor}
                 onChange={(e) =>
                   patch(
@@ -765,13 +778,13 @@ export default function OfferPopupEditor({
               >
                 {FREQUENCY_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
-                    {o.label}
+                    {t(o.labelKey)}
                   </option>
                 ))}
               </select>
             </div>
             <div className="max-w-xs">
-              <FieldLabel>After close, hide for (days)</FieldLabel>
+              <FieldLabel>{t('hide_after_close')}</FieldLabel>
               <Input
                 type="number"
                 min={0}
@@ -797,19 +810,19 @@ export default function OfferPopupEditor({
                 }
               />
               <span className="text-sm text-gray-700">
-                Never show again after form submit
+                {t('never_after_submit')}
               </span>
             </div>
           </SectionCard>
 
-          <SectionCard title="Lead handling">
+          <SectionCard title={t('section_leads')}>
             <Checkbox
-              label="Save to Leads in dashboard"
+              label={t('save_to_leads')}
               checked={popup.save_to_leads}
               onChange={() => patch('save_to_leads', !popup.save_to_leads)}
             />
             <Checkbox
-              label="Notify call center (WhatsApp / email)"
+              label={t('notify_call_center')}
               checked={popup.notify_call_center}
               onChange={() =>
                 patch('notify_call_center', !popup.notify_call_center)
@@ -817,7 +830,7 @@ export default function OfferPopupEditor({
             />
             <div>
               <p className="mb-2 text-sm font-medium text-gray-700">
-                Fire tracking events on submit
+                {t('tracking_events')}
               </p>
               <div className="space-y-2">
                 <Checkbox
@@ -870,8 +883,8 @@ export default function OfferPopupEditor({
           <SegmentedControl
             value={previewLang}
             options={[
-              { value: 'ar', label: 'AR preview' },
-              { value: 'en', label: 'EN preview' },
+              { value: 'ar', label: t('preview_ar') },
+              { value: 'en', label: t('preview_en') },
             ]}
             onChange={setPreviewLang}
           />
@@ -886,7 +899,7 @@ export default function OfferPopupEditor({
             type="button"
           >
             <ExternalLink className="h-4 w-4" />
-            Preview on site
+            {t('preview_on_site')}
           </Button>
           <Button
             className="w-full bg-[#143087] hover:bg-[#0F2466]"
@@ -895,7 +908,7 @@ export default function OfferPopupEditor({
             isLoading={isSaving}
             type="button"
           >
-            Save changes
+            {t('save_changes')}
           </Button>
         </div>
       </aside>

@@ -270,5 +270,6 @@
   "st_settings_saved": "تم حفظ رسالة الترحيب",
   "st_settings_save_error": "تعذر حفظ رسالة الترحيب",
   "st_header_chats": "شاتات الدعم",
-  "st_header_chats_unread": "{{count}} شات غير مقروء"
+  "st_header_chats_unread": "{{count}} شات غير مقروء",
+  "settings_updated": "تم تحديث الإعدادات بنجاح"
 }

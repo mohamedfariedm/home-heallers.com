@@ -76,5 +76,12 @@
   "Landing Pages": "صفحات الهبوط",
   "Landing Page Generator": "منشئ صفحات الهبوط",
   "Looker Studio Report": "تقرير Looker Studio",
-  "Looker Studio Mobile App": "تطبيق Looker Studio للجوال"
+  "Looker Studio Mobile App": "تطبيق Looker Studio للجوال",
+  "Offers Popups": "النوافذ المنبثقة للعروض",
+  "Onboarding Screens": "شاشات البداية",
+  "Reservations Operations": "عمليات الحجوزات",
+  "Patients Management": "إدارة المرضى",
+  "Doctors & Capacity": "الأطباء والطاقة الاستيعابية",
+  "Finance & Collections": "المالية والتحصيل",
+  "KPIs & Audit": "مؤشرات الأداء والتدقيق"
 }

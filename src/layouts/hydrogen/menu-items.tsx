@@ -530,7 +530,8 @@ export const menuItemsHaydrogen = [
     name: 'Offers Popups',
     href: routes.offersPopups.index,
     icon: <PiChatTeardropTextDuotone />,
-    permissions: 'offer_popups',
+    // Popups are saved inside site settings, so they share its permission.
+    permissions: 'settings',
   },
   {
     name: 'Landing Page Generator',

@@ -270,5 +270,6 @@
   "st_settings_saved": "Welcome message saved",
   "st_settings_save_error": "Failed to save the welcome message",
   "st_header_chats": "Support chats",
-  "st_header_chats_unread": "{{count}} unread chats"
+  "st_header_chats_unread": "{{count}} unread chats",
+  "settings_updated": "Settings updated successfully"
 }
