@@ -14,6 +14,8 @@ export function getDashboardNotificationHref(
       return routes.reservations.index;
     case 'customer_support':
       return '/customer-supports-operation-kanban';
+    case 'support_ticket':
+      return id != null ? routes.supportTickets.detail(id) : routes.supportTickets.index;
     case 'client':
       return id != null ? routes.patients.detail(id) : routes.patients.index;
     default:

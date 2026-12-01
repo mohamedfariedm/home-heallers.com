@@ -3,12 +3,15 @@ export type DashboardNotificationEvent =
   | 'customer-operation-ticket.created'
   | 'customer-operation-ticket.imported'
   | 'customer.registration.otp-sent'
+  | 'support-ticket.message.website'
+  | 'support-ticket.message.mobile'
   | (string & {});
 
 export type DashboardNotificationActionEntity =
   | 'reservation'
   | 'customer_support'
   | 'client'
+  | 'support_ticket'
   | (string & {});
 
 export interface DashboardNotificationAction {

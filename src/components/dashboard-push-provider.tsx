@@ -1,9 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import { useSession } from 'next-auth/react';
 import { dashboardNotificationKeys } from '@/framework/dashboard-notifications';
+import { supportTicketsKeys } from '@/framework/support-tickets';
 import {
   isFirebaseConfigured,
   onForegroundMessage,
@@ -23,6 +26,10 @@ export default function DashboardPushProvider({
 }) {
   const { status, data: session } = useSession();
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const pathname = usePathname();
+  const pathnameRef = useRef(pathname);
+  pathnameRef.current = pathname;
   const [showPrompt, setShowPrompt] = useState(false);
   const authenticated = status === 'authenticated';
   const userId = session?.user?.id ?? null;
@@ -66,8 +73,44 @@ export default function DashboardPushProvider({
         }
       }
 
-      unsubscribe = await onForegroundMessage(() => {
+      unsubscribe = await onForegroundMessage((payload) => {
         refreshInbox();
+
+        const data = payload.data ?? {};
+        if ((data.entity || data.action_entity) !== 'support_ticket') return;
+
+        const ticketId = String(data.id ?? data.action_id ?? data.entity_id ?? '');
+        if (!/^\d+$/.test(ticketId)) return;
+
+        // Keep the inbox, counters and the open thread fresh.
+        queryClient.invalidateQueries({ queryKey: supportTicketsKeys.lists() });
+        queryClient.invalidateQueries({ queryKey: supportTicketsKeys.stats() });
+        queryClient.invalidateQueries({ queryKey: supportTicketsKeys.unread() });
+
+        // The agent is already reading this conversation in a focused tab: no toast.
+        const viewing = new RegExp(`/support-tickets/${ticketId}(/|$)`).test(pathnameRef.current ?? '');
+        if (viewing && document.hasFocus() && document.visibilityState === 'visible') return;
+
+        const title = payload.notification?.title || data.title || '';
+        const body = payload.notification?.body || data.body || '';
+        if (!title && !body) return;
+        // Same id per ticket: repeated messages replace the toast instead of stacking.
+        toast(
+          (tt) => (
+            <button
+              type="button"
+              className="text-start"
+              onClick={() => {
+                toast.dismiss(tt.id);
+                router.push(`/support-tickets/${ticketId}`);
+              }}
+            >
+              <div className="text-sm font-semibold">{title}</div>
+              {body ? <div className="line-clamp-2 text-xs text-gray-600">{body}</div> : null}
+            </button>
+          ),
+          { id: `support-ticket-${ticketId}`, duration: 6000 }
+        );
       });
     })();
 
@@ -83,7 +126,7 @@ export default function DashboardPushProvider({
       unsubscribe?.();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [authenticated, refreshInbox, userId]);
+  }, [authenticated, refreshInbox, userId, queryClient, router]);
 
   const dismissPrompt = () => {
     localStorage.setItem(PROMPT_DISMISSED_KEY, '1');

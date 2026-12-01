@@ -11,7 +11,8 @@ import {
 import cn from '@/utils/class-names';
 import { routes } from '@/config/routes';
 import type { SupportTicket } from '@/types/support-tickets';
-import { STAGE_COLORS, formatRelative, stageLabel, ticketTitle } from '../utils';
+import { STAGE_COLORS, formatRelative, localizedName, stageLabel, ticketTitle } from '../utils';
+import TicketChannelBadges from '../thread/channel-badges';
 
 function LastMessagePreview({ ticket }: { ticket: SupportTicket }) {
   const { t } = useTranslation();
@@ -89,6 +90,7 @@ export default function TicketRow({ ticket }: { ticket: SupportTicket }) {
               {t('st_close_requested')}
             </span>
           )}
+          <TicketChannelBadges ticket={ticket} />
           {ticket.client_messages_count === 0 && (
             <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
               {t('st_no_client_messages')}
@@ -96,7 +98,7 @@ export default function TicketRow({ ticket }: { ticket: SupportTicket }) {
           )}
         </div>
         <div className="flex flex-wrap items-center gap-x-3 text-xs text-gray-600">
-          <span className="font-medium text-gray-800">{ticket.client?.name ?? '—'}</span>
+          <span className="font-medium text-gray-800">{localizedName(ticket.client?.name, i18n.language) || '—'}</span>
           {ticket.client?.mobile && <span dir="ltr">{ticket.client.mobile}</span>}
         </div>
         <div className="min-w-0 text-xs text-gray-500">

@@ -40,6 +40,10 @@ self.addEventListener('notificationclick', (event) => {
     path = '/reservations';
   } else if (entity === 'customer_support') {
     path = '/customer-supports-operation-kanban';
+  } else if (entity === 'support_ticket' && /^\\d+$/.test(String(id))) {
+    path = '/support-tickets/' + id;
+  } else if (entity === 'support_ticket') {
+    path = '/support-tickets';
   } else if (entity === 'client' && id) {
     path = '/clients/' + id;
   } else if (entity === 'client') {

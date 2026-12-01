@@ -1,9 +1,41 @@
 import type { TFunction } from 'i18next';
 import type {
+  SupportChannel,
   SupportMessage,
   SupportTicket,
+  SupportTicketGuest,
   SupportTicketStage,
 } from '@/types/support-tickets';
+
+/**
+ * Names coming from the API can be a plain string, a `{ ar, en }` object, or that same
+ * object serialized as a JSON string. Always returns plain text for the given language.
+ */
+export function localizedName(value: unknown, lang?: string | null): string {
+  if (value === null || value === undefined) return '';
+  let parsed: unknown = value;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!(trimmed.startsWith('{') && trimmed.endsWith('}'))) return trimmed;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      return trimmed;
+    }
+  }
+  if (parsed && typeof parsed === 'object') {
+    const map = parsed as Record<string, unknown>;
+    const key = (lang ?? '').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+    const other = key === 'ar' ? 'en' : 'ar';
+    for (const k of [key, other]) {
+      const v = map[k];
+      if (typeof v === 'string' && v.trim()) return v.trim();
+    }
+    const first = Object.values(map).find((v) => typeof v === 'string' && v.trim());
+    return typeof first === 'string' ? first.trim() : '';
+  }
+  return String(parsed);
+}
 
 export const STAGE_COLORS: Record<SupportTicketStage, string> = {
   new: 'bg-blue-100 text-blue-800',
@@ -90,4 +122,61 @@ export function newClientMessageId() {
     const r = (Math.random() * 16) | 0;
     return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
   });
+}
+
+/* ------------------------- Website visitor helpers ------------------------- */
+
+/** A visitor ticket has no client account (`client.id` is null). */
+export function isGuestTicket(ticket: Pick<SupportTicket, 'is_guest' | 'client'>) {
+  return ticket.is_guest === true || ticket.client?.is_guest === true;
+}
+
+export function channelLabel(t: TFunction, channel: SupportChannel | null | undefined) {
+  if (channel === 'website') return t('st_channel_website');
+  if (channel === 'mobile') return t('st_channel_mobile');
+  return '';
+}
+
+/** Visitors count as online when a request arrived in the last 2 minutes. */
+export const GUEST_ONLINE_WINDOW_MS = 2 * 60 * 1000;
+
+export type GuestPresence = 'online' | 'away' | 'ended' | 'expired' | 'linked';
+
+export function guestPresence(guest: SupportTicketGuest | null | undefined, now = Date.now()): GuestPresence | null {
+  if (!guest) return null;
+  if (guest.session_status === 'ended') return 'ended';
+  if (guest.session_status === 'expired') return 'expired';
+  if (guest.session_status === 'linked') return 'linked';
+  const seen = guest.last_seen_at ? Date.parse(guest.last_seen_at) : NaN;
+  return Number.isFinite(seen) && now - seen <= GUEST_ONLINE_WINDOW_MS ? 'online' : 'away';
+}
+
+/** Only http(s) links from visitor input are ever rendered as links. */
+export function safeHttpUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Digits only, so the value is safe inside `https://wa.me/{number}`. */
+export function whatsappDigits(value: string | null | undefined): string | null {
+  const digits = (value ?? '').replace(/\D/g, '');
+  return digits.length >= 8 ? digits : null;
+}
+
+/** Keeps characters valid in a `tel:` link. */
+export function telHref(value: string | null | undefined): string | null {
+  const cleaned = (value ?? '').replace(/[^\d+]/g, '');
+  return cleaned.replace(/\D/g, '').length >= 5 ? `tel:${cleaned}` : null;
+}
+
+/** Apply a partial ticket (action response, realtime) and keep fields it does not carry, such as `related`. */
+export function mergeTicket(prev: SupportTicket | undefined, next: Partial<SupportTicket>): SupportTicket {
+  const merged = { ...(prev ?? {}), ...next } as SupportTicket;
+  if (prev?.related && next.related == null) merged.related = prev.related;
+  return merged;
 }

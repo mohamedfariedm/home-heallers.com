@@ -45,7 +45,7 @@ const TABS: { key: TabKey; params: Record<string, string>; stat?: keyof SupportT
   { key: 'all', params: { status: 'all' } },
 ];
 
-const FILTER_KEYS = ['search', 'unread', 'has_client_messages', 'from', 'to', 'sort', 'client_id'];
+const FILTER_KEYS = ['search', 'unread', 'has_client_messages', 'from', 'to', 'sort', 'client_id', 'channel', 'guest_id'];
 const DEFAULT_PER_PAGE = 20;
 
 export default function SupportTicketsInbox() {
@@ -132,6 +132,13 @@ export default function SupportTicketsInbox() {
     { value: '1', name: t('st_filter_with_client_messages') },
     { value: '0', name: t('st_filter_without_client_messages') },
   ];
+  const channelOptions = [
+    { value: '', name: t('st_filter_channel_all') },
+    { value: 'website', name: t('st_channel_website') },
+    { value: 'mobile', name: t('st_channel_mobile') },
+  ];
+  const currentChannel = searchParams.get('channel') ?? '';
+  const guestId = searchParams.get('guest_id');
   const currentSort = searchParams.get('sort') || '-updated_at';
   const currentHasClient = searchParams.get('has_client_messages') ?? '';
   const clientId = searchParams.get('client_id');
@@ -175,6 +182,32 @@ export default function SupportTicketsInbox() {
         })}
       </div>
 
+      {stats && (stats.website_open !== undefined || stats.mobile_open !== undefined || stats.guest_open !== undefined) && (
+        <div className="flex flex-wrap gap-2 text-xs text-gray-600" data-testid="channel-stats">
+          {([
+            ['website_open', 'st_stat_website_open', 'website'],
+            ['mobile_open', 'st_stat_mobile_open', 'mobile'],
+            ['guest_open', 'st_stat_guest_open', null],
+          ] as const).map(([key, label, channel]) =>
+            stats[key] === undefined ? null : (
+              <button
+                key={key}
+                type="button"
+                disabled={!channel}
+                onClick={() => channel && setParams({ channel: currentChannel === channel ? null : channel })}
+                className={cn(
+                  'rounded-full border border-gray-200 bg-white px-3 py-1',
+                  channel && 'hover:bg-blue-50',
+                  channel && currentChannel === channel && 'border-[#143087] text-[#143087]'
+                )}
+              >
+                {t(label)}: <span className="font-semibold text-gray-800">{stats[key]}</span>
+              </button>
+            )
+          )}
+        </div>
+      )}
+
       <div className="flex flex-wrap items-end gap-3 rounded-lg border border-gray-200 bg-white p-3">
         <Input
           className="w-full sm:w-72"
@@ -184,6 +217,12 @@ export default function SupportTicketsInbox() {
           prefix={<PiMagnifyingGlassBold className="h-4 w-4" />}
           clearable
           onClear={() => setSearchInput('')}
+        />
+        <SelectBox
+          className="w-44"
+          options={channelOptions}
+          value={channelOptions.find((o) => o.value === currentChannel)?.name}
+          onChange={(opt: any) => setParams({ channel: opt?.value || null })}
         />
         <SelectBox
           className="w-48"
@@ -228,6 +267,14 @@ export default function SupportTicketsInbox() {
           <span className="flex h-10 items-center gap-2 rounded-md bg-primary-lighter/40 px-3 text-sm text-gray-800">
             {t('st_filter_client', { id: clientId })}
             <button type="button" onClick={() => setParams({ client_id: null })} aria-label="clear">
+              <PiXBold className="h-3.5 w-3.5" />
+            </button>
+          </span>
+        )}
+        {guestId && (
+          <span className="flex h-10 items-center gap-2 rounded-md bg-primary-lighter/40 px-3 text-sm text-gray-800">
+            {t('st_filter_guest', { id: guestId })}
+            <button type="button" onClick={() => setParams({ guest_id: null })} aria-label="clear">
               <PiXBold className="h-3.5 w-3.5" />
             </button>
           </span>

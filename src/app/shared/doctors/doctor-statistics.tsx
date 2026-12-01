@@ -18,6 +18,7 @@ import type {
 import KpiStatCard, { KPI_STAT_GRID_CLASS } from '@/app/shared/kpis/kpi-stat-card';
 import Pagination from '@/components/ui/pagination';
 import { Input } from '@/components/ui/input';
+import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 
 interface DoctorStatisticsProps {
   statistics?: DoctorListStatistics | null;
@@ -219,6 +220,27 @@ function convertApiLinkToQueryParams(apiLink: string | undefined): string {
   }
 }
 
+/**
+ * Link for a doctor row: filter reservations by the doctor's name (`doctor_equal`, the same
+ * param the Doctor column filter uses) instead of the backend's `doctor_id`.
+ */
+function buildDoctorReservationsQuery(
+  apiLink: string | undefined,
+  doctorName: unknown
+): string {
+  const source = new URLSearchParams(convertApiLinkToQueryParams(apiLink));
+  const name = resolveLocalizedName(doctorName);
+  if (!name) return source.toString();
+
+  const params = new URLSearchParams();
+  params.set('doctor_equal', name);
+  source.forEach((value, key) => {
+    if (key === 'doctor_id' || key === 'doctor_equal' || key === 'page') return;
+    params.append(key, value);
+  });
+  params.set('page', '1');
+  return params.toString();
+}
 export default function DoctorStatistics({
   statistics,
   className,
@@ -326,7 +348,7 @@ export default function DoctorStatistics({
                     )}
                     onClick={() => {
                       if (!row.link) return;
-                      const q = convertApiLinkToQueryParams(row.link);
+                      const q = buildDoctorReservationsQuery(row.link, row.name);
                       window.location.href = `/reservations?${q}`;
                     }}
                   >

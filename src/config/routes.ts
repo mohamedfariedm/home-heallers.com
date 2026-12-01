@@ -259,6 +259,8 @@ export const routes = {
     detail: (id: string | number) => `/support-tickets/${id}`,
     clientHistory: (clientId: string | number) =>
       `/support-tickets?tab=all&client_id=${clientId}`,
+    guestHistory: (guestId: string | number) =>
+      `/support-tickets?tab=all&guest_id=${guestId}`,
   },
   onboardingScreens: {
     index: '/onboarding-screens',
