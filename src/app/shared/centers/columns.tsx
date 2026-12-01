@@ -85,7 +85,6 @@ export const getColumns = ({
             customSize="960px"
             label=""
             className="p-0 m-0 bg-transparent text-gray-700"
-            customSize="960px"
           />
         </Tooltip>
           <DeletePopover
