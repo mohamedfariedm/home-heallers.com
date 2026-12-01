@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { OfferPopup } from '@/types/settings';
 import {
   formatDateRangeSummary,
@@ -14,50 +15,48 @@ interface OfferPopupSummaryProps {
 }
 
 export default function OfferPopupSummary({ popup }: OfferPopupSummaryProps) {
-  const devicesLabel =
-    popup.devices === 'both'
-      ? 'Desktop + Mobile'
-      : popup.devices === 'desktop'
-        ? 'Desktop only'
-        : 'Mobile only';
+  const { t, i18n } = useTranslation('offers-popups');
+  const lang = i18n.language === 'ar' ? 'ar' : 'en';
+  const devicesLabel = t(`device_${popup.devices}`);
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
       <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-400">
-        Summary
+        {t('summary')}
       </p>
       <ul className="space-y-2.5 text-sm text-gray-700">
         <li>
-          <span className="font-medium text-gray-900">Shows on: </span>
-          pages {formatUrlRulesSummary(popup.url_rules)}
+          <span className="font-medium text-gray-900">{t('summary_shows_on')} </span>
+          {formatUrlRulesSummary(popup.url_rules, t)}
         </li>
         <li>
-          <span className="font-medium text-gray-900">Appears: </span>
-          {formatTriggerSummary(popup)}
+          <span className="font-medium text-gray-900">{t('summary_appears')} </span>
+          {formatTriggerSummary(popup, t)}
         </li>
         <li>
-          <span className="font-medium text-gray-900">Runs: </span>
-          {formatDateRangeSummary(popup)}
+          <span className="font-medium text-gray-900">{t('summary_runs')} </span>
+          {formatDateRangeSummary(popup, t, lang)}
         </li>
         <li>
-          <span className="font-medium text-gray-900">Frequency: </span>
-          {formatFrequencySummary(popup)}
+          <span className="font-medium text-gray-900">{t('summary_frequency')} </span>
+          {formatFrequencySummary(popup, t)}
         </li>
         <li>
-          <span className="font-medium text-gray-900">Devices: </span>
+          <span className="font-medium text-gray-900">{t('summary_devices')} </span>
           {devicesLabel}
         </li>
         <li>
-          <span className="font-medium text-gray-900">Status: </span>
-          {popup.status === 'active' ? 'Active' : 'Inactive'}
+          <span className="font-medium text-gray-900">{t('summary_status')} </span>
+          {t(popup.status === 'active' ? 'active' : 'inactive')}
         </li>
         <li>
-          <span className="font-medium text-gray-900">Priority: </span>
+          <span className="font-medium text-gray-900">{t('summary_priority')} </span>
           {popup.priority}
         </li>
         <li>
-          <span className="font-medium text-gray-900">Promo: </span>
-          {popup.coupon_code || (popup.coupon_id ? 'Linked coupon' : 'Not set')}
+          <span className="font-medium text-gray-900">{t('summary_promo')} </span>
+          {popup.coupon_code ||
+            t(popup.coupon_id ? 'linked_coupon' : 'not_set')}
         </li>
       </ul>
     </div>

@@ -1,4 +1,5 @@
 'use client';
+import { IoBusiness } from 'react-icons/io5';
 import TableLayout from '@/app/[locale]/(hydrogen)/tables/table-layout';
 import Spinner from '@/components/ui/spinner';
 import { useSearchParams } from 'next/navigation';
@@ -31,6 +32,8 @@ export default function AddressesTablePage() {
     <>
     <TableLayout
       title={pageHeader.title}
+      description="Publish and manage blog posts"
+      icon={<IoBusiness />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
         columns: selectedColumns.filter((col) => col !== 'checked' && col !== 'action'),
@@ -40,7 +43,7 @@ export default function AddressesTablePage() {
       header="Street,Created At"
       createName={t('blogs_create')}
       createElementButton={<BlogsForm />}
-      customSize="800px"
+      customSize="960px"
     >
       {isLoading ? (
         <div className="m-auto"><Spinner size="lg" /></div>

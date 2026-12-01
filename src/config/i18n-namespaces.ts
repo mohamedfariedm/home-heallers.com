@@ -14,6 +14,8 @@ export const I18N_NAMESPACES = [
   'blogs',
   'faqs',
   'client-review',
+  'campaigns',
+  'offers-popups',
 ] as const;
 
 export type I18nNamespace = (typeof I18N_NAMESPACES)[number];

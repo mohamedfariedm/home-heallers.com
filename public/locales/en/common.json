@@ -271,7 +271,7 @@
   "st_settings_save_error": "Failed to save the welcome message",
   "st_header_chats": "Support chats",
   "st_header_chats_unread": "{{count}} unread chats",
-  "create_center": "Create Center",
+"create_center": "Create Center",
   "edit_center": "Edit Center",
   "update_center": "Update Center",
   "b2b_ready": "B2B ready",
@@ -301,5 +301,6 @@
   "name_ar": "Name (Arabic)",
   "cancel": "Cancel",
   "updating": "Updating...",
-  "creating": "Creating..."
+  "creating": "Creating...",
+  "settings_updated": "Settings updated successfully"
 }

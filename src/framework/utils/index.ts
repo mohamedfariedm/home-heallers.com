@@ -212,6 +212,23 @@ class Client {
             },
         }),
         sendWhatsApp: (input: { status: string; message: string }) => HttpClient.post('/customer-supports/send-whatsapp', input),
+        assignableUsers: (param = '') =>
+            HttpClient.get(
+                `${routes.customerSupport.index}/assignable-users${param ? `?${param}` : ''}`
+            ),
+        assign: (input: {
+            id: string | number;
+            assigned_to_id: number | null;
+            note?: string;
+        }) => {
+            const { id, ...body } = input;
+            return HttpClient.post(`${routes.customerSupport.index}/${id}/assign`, body);
+        },
+        bulkAssign: (input: {
+            lead_ids: number[];
+            assigned_to_id: number | null;
+            note?: string;
+        }) => HttpClient.post(`${routes.customerSupport.index}/bulk-assign`, input),
     }
     leadsQualifications = {
         all: (param?: string) =>
@@ -955,7 +972,11 @@ class Client {
     };
     SiteSettings = {
         all: () => HttpClient.get('/settings'),
-        update: (input: any) => HttpClient.put(`/settings/1`, input),
+        update: (input: any) => {
+            // Optional `id` (from GET /settings) selects the record; body stays `{ setting }`.
+            const { id, ...body } = input ?? {};
+            return HttpClient.put(`/settings/${id ?? 1}`, body);
+        },
     };
     LandingPages = {
         all: () => HttpClient.get('/landing-pages'),
@@ -1255,6 +1276,15 @@ class Client {
             HttpClient.post(`/geo-regions/${id}/toggle-active`, {}),
         visits: (id: string | number, param = '') =>
             HttpClient.get(`/geo-regions/${id}/visits${param ? `?${param}` : ''}`),
+    };
+
+    campaigns = {
+        all: (param = '') => HttpClient.get(`/campaigns${param ? `?${param}` : ''}`),
+        findOne: (id: string | number) => HttpClient.get(`/campaigns/${id}`),
+        create: (input: any) => HttpClient.post('/campaigns', input),
+        update: (input: { id: string | number; data: any }) =>
+            HttpClient.patch(`/campaigns/${input.id}`, input.data),
+        delete: (id: string | number) => HttpClient.delete(`/campaigns/${id}`),
     };
 }
 

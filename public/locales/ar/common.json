@@ -271,7 +271,7 @@
   "st_settings_save_error": "تعذر حفظ رسالة الترحيب",
   "st_header_chats": "شاتات الدعم",
   "st_header_chats_unread": "{{count}} شات غير مقروء",
-  "create_center": "إنشاء مركز",
+"create_center": "إنشاء مركز",
   "edit_center": "تعديل المركز",
   "update_center": "تحديث المركز",
   "b2b_ready": "جاهز لـ B2B",
@@ -301,5 +301,6 @@
   "name_ar": "الاسم (عربي)",
   "cancel": "إلغاء",
   "updating": "جاري التحديث...",
-  "creating": "جاري الإنشاء..."
+  "creating": "جاري الإنشاء...",
+  "settings_updated": "تم تحديث الإعدادات بنجاح"
 }

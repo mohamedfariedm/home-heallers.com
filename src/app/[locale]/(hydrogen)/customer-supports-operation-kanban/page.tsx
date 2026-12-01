@@ -1,7 +1,10 @@
 'use client';
 
-import PageHeader from '@/app/shared/page-header';
 import Spinner from '@/components/ui/spinner';
+import AdminPageShell, {
+  adminPrimaryButtonClass,
+  adminSecondaryButtonClass,
+} from '@/components/ui/admin-page-shell';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
   useCustomerSupport,
@@ -13,7 +16,7 @@ import Pagination from '@/components/ui/pagination';
 import { Button } from '@/components/ui/button';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import CreateOrUpdateCustomerSupport from '@/app/shared/customer-suport/suport-form';
-import { PiPlusBold } from 'react-icons/pi';
+import { PiHeadsetDuotone, PiPlusBold } from 'react-icons/pi';
 import KanbanFilters from '@/app/shared/customer-suport/kanban-filters';
 import KanbanStatisticsCards from '@/app/shared/customer-suport/kanban-statistics-cards';
 import ExportButton from '@/app/shared/export-button';
@@ -31,9 +34,16 @@ import {
   buildClearedFiltersParams,
   ensureDefaultDateParams,
 } from '@/utils/default-date-range';
+import cn from '@/utils/class-names';
+import { useSession } from 'next-auth/react';
+import {
+  isAdminRole,
+  resolveEffectiveRoles,
+} from '@/utils/kpi-export';
 
 const pageHeader = {
   title: 'Inbound Customer Supports',
+  description: 'Track and move inbound support leads across the pipeline',
   breadcrumb: [
     {
       href: '/',
@@ -57,10 +67,18 @@ export default function CustomerSupportsOperationKanbanPage() {
   const router = useRouter();
   const { openModal } = useModal();
   const { permissions } = usePermissions();
+  const { data: session } = useSession();
   const kanbanPermissions = resolveCustomerSupportKanbanPermissions(
     permissions,
     'operation'
   );
+  const sessionUser = session?.user as
+    | { id?: string | number; roles?: string[] }
+    | undefined;
+  const isAdmin = isAdminRole(
+    resolveEffectiveRoles(sessionUser?.roles ?? [])
+  );
+  const currentUserId = sessionUser?.id ?? null;
 
   const { defaults: dateDefaults, skip: skipDateDefault } =
     useEnsureDefaultDateRange({
@@ -200,7 +218,11 @@ export default function CustomerSupportsOperationKanbanPage() {
     });
   };
 
-  const handleFilterChange = (newFilters: Record<string, any>, dates?: { date_from?: string; date_to?: string }) => {
+  const handleFilterChange = (
+    newFilters: Record<string, any>,
+    dates?: { date_from?: string; date_to?: string },
+    assignment?: { assigned_to_id?: string; assignment_state?: string }
+  ) => {
     setFilters(newFilters);
     setPage(1); // Reset to first page when filters change
 
@@ -227,6 +249,15 @@ export default function CustomerSupportsOperationKanbanPage() {
         params.set(`${key}_${c2.op}_${logic === 'or' ? 'or' : 'and'}`, c2.value);
     });
 
+    params.delete('assigned_to_id');
+    params.delete('assignment_state');
+    if (assignment?.assigned_to_id) {
+      params.set('assigned_to_id', assignment.assigned_to_id);
+    }
+    if (assignment?.assignment_state) {
+      params.set('assignment_state', assignment.assignment_state);
+    }
+
     params.set('type', KANBAN_TYPE);
     router.push(`?${params.toString()}`, { scroll: false });
   };
@@ -251,16 +282,31 @@ export default function CustomerSupportsOperationKanbanPage() {
   // Check if any column is loading
   const isLoading = Object.values(columnData).some((col) => col.isLoading);
 
-  return (
-    <>
-      {!kanbanPermissions.view ? (
-        <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
+  if (!kanbanPermissions.view) {
+    return (
+      <AdminPageShell
+        title={pageHeader.title}
+        description={pageHeader.description}
+        icon={<PiHeadsetDuotone />}
+        breadcrumb={pageHeader.breadcrumb}
+        maxWidth="full"
+      >
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-gray-600 shadow-sm">
           You do not have permission to view this page.
         </div>
-      ) : (
+      </AdminPageShell>
+    );
+  }
+
+  return (
+    <AdminPageShell
+      title={pageHeader.title}
+      description={pageHeader.description}
+      icon={<PiHeadsetDuotone />}
+      breadcrumb={pageHeader.breadcrumb}
+      maxWidth="full"
+      actions={
         <>
-      <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
-        <div className="mt-4 flex w-full flex-col gap-3 @lg:mt-0 @lg:flex-row @lg:items-center @lg:justify-end">
           {kanbanPermissions.filter && (
             <KanbanFilters
               onFilterChange={handleFilterChange}
@@ -274,6 +320,10 @@ export default function CustomerSupportsOperationKanbanPage() {
                   searchParams.get('date_to') ||
                   (!skipDateDefault ? defaultDates.date_to : undefined),
               }}
+              currentAssignment={{
+                assigned_to_id: searchParams.get('assigned_to_id') || '',
+                assignment_state: searchParams.get('assignment_state') || '',
+              }}
             />
           )}
           {kanbanPermissions.export && (
@@ -282,26 +332,32 @@ export default function CustomerSupportsOperationKanbanPage() {
               fileName="customer-supports-operation"
               header="excel"
               type="operation"
+              className={adminSecondaryButtonClass}
             />
           )}
           {kanbanPermissions.create && (
-            <Button onClick={handleCreateClick} className="w-full @lg:w-auto">
+            <Button
+              onClick={handleCreateClick}
+              className={cn(adminPrimaryButtonClass, 'w-full @lg:w-auto')}
+            >
               <PiPlusBold className="me-1.5 h-[17px] w-[17px]" />
               Create New Customer Support
             </Button>
           )}
-        </div>
-      </PageHeader>
-
+        </>
+      }
+    >
       {isLoading ? (
         <div className="flex h-96 items-center justify-center">
           <Spinner size="lg" />
         </div>
       ) : (
         <div className="flex w-full flex-col gap-4">
-          {/* Statistics Cards */}
-          <KanbanStatisticsCards statistics={allData.data?.statistics} supportType={KANBAN_TYPE} />
-          
+          <KanbanStatisticsCards
+            statistics={allData.data?.statistics}
+            supportType={KANBAN_TYPE}
+          />
+
           <div className="flex w-full gap-4 overflow-x-auto pb-4">
             <CustomerSupportKanban
               columns={STATUS_COLUMNS}
@@ -315,12 +371,15 @@ export default function CustomerSupportsOperationKanbanPage() {
               canViewQualifications={
                 kanbanPermissions.update || kanbanPermissions.moveStatus
               }
+              canAssign={kanbanPermissions.assign}
+              canSelfAssign={kanbanPermissions.assign}
+              isAdmin={isAdmin}
+              currentUserId={currentUserId}
             />
           </div>
 
-          {/* Single pagination for all columns - appears below all columns */}
           {needsPagination && (
-            <div className="mt-8 flex w-full justify-center border-t border-gray-200 pt-6 dark:border-gray-700">
+            <div className="mt-8 flex w-full justify-center border-t border-gray-200 pt-6">
               <Pagination
                 total={totalItems}
                 current={page}
@@ -334,8 +393,6 @@ export default function CustomerSupportsOperationKanbanPage() {
           )}
         </div>
       )}
-      </>
-      )}
-    </>
+    </AdminPageShell>
   );
 }

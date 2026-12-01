@@ -121,7 +121,7 @@ export const getColumns = ({
                   tag="span"
                   size="sm"
                   variant="outline"
-                  className="hover:!border-gray-900 hover:text-gray-700"
+                  className="hover:!border-[#143087]/40 hover:bg-blue-50 hover:text-[#143087]"
                 >
                   <PencilIcon className="h-4 w-4" />
                 </ActionIcon>
@@ -129,6 +129,7 @@ export const getColumns = ({
               view={<UserForm initValues={row} />}
               label=''
               className='p-0 m-0 bg-transparent text-gray-700'
+              customSize="960px"
             />
           </Tooltip>
           <DeletePopover
@@ -140,7 +141,7 @@ export const getColumns = ({
               size="sm"
               variant="outline"
               aria-label={'Delete Item'}
-              className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+              className="cursor-pointer hover:!border-[#143087]/40 hover:bg-blue-50 hover:text-[#143087]"
             >
               <TrashIcon className="h-4 w-4" />
             </ActionIcon>

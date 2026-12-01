@@ -1,4 +1,5 @@
 'use client';
+import { PiStepsDuotone } from 'react-icons/pi';
 
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -40,6 +41,8 @@ export default function ExercisesPage() {
   return (
     <TableLayout
       title={pageHeader.title}
+      description="Manage physiotherapy exercises"
+      icon={<PiStepsDuotone />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
         columns: selectedColumns
@@ -53,7 +56,7 @@ export default function ExercisesPage() {
       header="Exercise,Body Part,Equipment,Target"
       createName="Create Exercise"
       createElementButton={<CreateOrUpdateExercise />}
-      customSize="720px"
+      customSize="960px"
       exportElement={
         <div className="flex items-center gap-3">
           <Link href={routes.exercises.rehabilitationReview}>

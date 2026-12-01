@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import Spinner from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
 import OfferPopupEditor from '@/components/offers-popups/OfferPopupEditor';
@@ -12,6 +13,7 @@ import { routes } from '@/config/routes';
 import { normalizeOfferPopup } from '@/utils/offers-popup-defaults';
 
 export default function EditOfferPopupPage() {
+  const { t } = useTranslation('offers-popups');
   const params = useParams();
   const router = useRouter();
   const id = String(params?.id ?? '');
@@ -53,13 +55,13 @@ export default function EditOfferPopupPage() {
   if (!initialPopup) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
-        <p className="text-lg font-medium text-gray-800">Popup not found</p>
+        <p className="text-lg font-medium text-gray-800">{t('not_found_title')}</p>
         <p className="text-sm text-gray-500">
-          This offers popup may have been deleted.
+          {t('not_found_description')}
         </p>
         <Link href={routes.offersPopups.index}>
-          <Button className="bg-[#0d7377] hover:bg-[#0a5c5f]">
-            Back to popups
+          <Button className="bg-[#143087] hover:bg-[#0F2466]">
+            {t('back_to_popups')}
           </Button>
         </Link>
       </div>

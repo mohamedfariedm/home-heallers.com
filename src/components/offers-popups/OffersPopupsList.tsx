@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import {
   Plus,
   Pencil,
@@ -32,6 +33,8 @@ export default function OffersPopupsList({
   onUpdate,
   isSaving,
 }: OffersPopupsListProps) {
+  const { t, i18n } = useTranslation('offers-popups');
+  const lang = i18n.language === 'ar' ? 'ar' : 'en';
   const [search, setSearch] = useState('');
 
   const normalizedPopups = useMemo(
@@ -66,62 +69,61 @@ export default function OffersPopupsList({
   };
 
   const remove = (id: string) => {
-    if (!window.confirm('Delete this popup? This cannot be undone.')) return;
+    if (!window.confirm(t('delete_confirm'))) return;
     onUpdate(popups.filter((p) => p.id !== id));
   };
 
   const duplicate = (popup: OfferPopup) => {
-    onUpdate([...normalizedPopups, duplicateOfferPopup(popup)]);
+    onUpdate([...normalizedPopups, duplicateOfferPopup(popup, t)]);
   };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-md flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search popups…"
-            className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none ring-[#0d7377]/20 focus:ring-2"
+            placeholder={t('search_placeholder')}
+            className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pe-3 ps-10 text-sm outline-none ring-[#143087]/20 focus:ring-2"
           />
         </div>
         <Link href={routes.offersPopups.create}>
-          <Button className="gap-2 bg-[#0d7377] hover:bg-[#0a5c5f]">
+          <Button className="gap-2 bg-[#143087] hover:bg-[#0F2466]">
             <Plus className="h-4 w-4" />
-            New popup
+            {t('new_popup')}
           </Button>
         </Link>
       </div>
 
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-white py-20 text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50">
-            <Megaphone className="h-7 w-7 text-[#0d7377]" />
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50">
+            <Megaphone className="h-7 w-7 text-[#143087]" />
           </div>
-          <p className="text-lg font-medium text-gray-700">No offer popups yet</p>
+          <p className="text-lg font-medium text-gray-700">{t('empty_title')}</p>
           <p className="mt-1 max-w-sm text-sm text-gray-400">
-            Create a popup to capture leads on offer pages. Settings are saved
-            with site settings and used by the website.
+            {t('empty_description')}
           </p>
           <Link href={routes.offersPopups.create} className="mt-5">
-            <Button className="gap-2 bg-[#0d7377] hover:bg-[#0a5c5f]">
+            <Button className="gap-2 bg-[#143087] hover:bg-[#0F2466]">
               <Plus className="h-4 w-4" />
-              Create first popup
+              {t('create_first')}
             </Button>
           </Link>
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-start text-sm">
             <thead className="border-b border-gray-100 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
               <tr>
-                <th className="px-4 py-3 font-semibold">Name</th>
-                <th className="px-4 py-3 font-semibold">Pages</th>
-                <th className="px-4 py-3 font-semibold">Dates</th>
-                <th className="px-4 py-3 font-semibold">Priority</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold text-right">Actions</th>
+                <th className="px-4 py-3 text-start font-semibold">{t('col_name')}</th>
+                <th className="px-4 py-3 text-start font-semibold">{t('col_pages')}</th>
+                <th className="px-4 py-3 text-start font-semibold">{t('col_dates')}</th>
+                <th className="px-4 py-3 text-start font-semibold">{t('col_priority')}</th>
+                <th className="px-4 py-3 text-start font-semibold">{t('col_status')}</th>
+                <th className="px-4 py-3 text-end font-semibold">{t('col_actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -130,16 +132,18 @@ export default function OffersPopupsList({
                   <td className="px-4 py-3">
                     <Link
                       href={routes.offersPopups.edit(popup.id)}
-                      className="font-medium text-gray-900 hover:text-[#0d7377]"
+                      className="font-medium text-gray-900 hover:text-[#143087]"
                     >
-                      {popup.name || 'Untitled popup'}
+                      {popup.name || t('untitled')}
                     </Link>
                     {popup.offer_title.ar || popup.offer_title.en ? (
                       <p
                         className="mt-0.5 max-w-xs truncate text-xs text-gray-400"
-                        dir={popup.offer_title.ar ? 'rtl' : 'ltr'}
+                        dir="auto"
                       >
-                        {popup.offer_title.ar || popup.offer_title.en}
+                        {popup.offer_title[lang] ||
+                          popup.offer_title.ar ||
+                          popup.offer_title.en}
                         {popup.coupon_code
                           ? ` · ${popup.coupon_code}`
                           : ''}
@@ -147,10 +151,10 @@ export default function OffersPopupsList({
                     ) : null}
                   </td>
                   <td className="px-4 py-3 text-gray-600">
-                    {formatUrlRulesSummary(popup.url_rules)}
+                    {formatUrlRulesSummary(popup.url_rules, t)}
                   </td>
                   <td className="px-4 py-3 text-gray-600">
-                    {formatDateRangeSummary(popup)}
+                    {formatDateRangeSummary(popup, t, lang)}
                   </td>
                   <td className="px-4 py-3 text-gray-600">{popup.priority}</td>
                   <td className="px-4 py-3">
@@ -167,7 +171,7 @@ export default function OffersPopupsList({
                             : 'text-gray-400'
                         }`}
                       >
-                        {popup.status === 'active' ? 'Active' : 'Inactive'}
+                        {t(popup.status === 'active' ? 'active' : 'inactive')}
                       </span>
                     </div>
                   </td>
@@ -175,16 +179,16 @@ export default function OffersPopupsList({
                     <div className="flex items-center justify-end gap-1">
                       <Link
                         href={routes.offersPopups.edit(popup.id)}
-                        className="rounded-lg p-2 text-gray-500 hover:bg-teal-50 hover:text-[#0d7377]"
-                        title="Edit"
+                        className="rounded-lg p-2 text-gray-500 hover:bg-blue-50 hover:text-[#143087]"
+                        title={t('edit')}
                       >
                         <Pencil className="h-4 w-4" />
                       </Link>
                       <button
                         type="button"
                         onClick={() => duplicate(popup)}
-                        className="rounded-lg p-2 text-gray-500 hover:bg-teal-50 hover:text-[#0d7377]"
-                        title="Duplicate"
+                        className="rounded-lg p-2 text-gray-500 hover:bg-blue-50 hover:text-[#143087]"
+                        title={t('duplicate')}
                         disabled={isSaving}
                       >
                         <Copy className="h-4 w-4" />
@@ -193,7 +197,7 @@ export default function OffersPopupsList({
                         type="button"
                         onClick={() => remove(popup.id)}
                         className="rounded-lg p-2 text-gray-500 hover:bg-red-50 hover:text-red-600"
-                        title="Delete"
+                        title={t('delete')}
                         disabled={isSaving}
                       >
                         <Trash2 className="h-4 w-4" />

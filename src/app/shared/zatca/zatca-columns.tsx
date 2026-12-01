@@ -12,6 +12,7 @@ import type { ZatcaPermissions } from '@/app/shared/zatca/permissions';
 import type { ZatcaInvoice } from '@/types/zatca';
 import { formatDate } from '@/utils/format-date';
 import { resolveInvoiceCategories } from '@/utils/invoice-category';
+import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 
 type Columns = {
   data: ZatcaInvoice[];
@@ -78,7 +79,7 @@ export function getZatcaColumns({
       width: 120,
       render: (_: string, row: ZatcaInvoice) =>
         permissions.view ? (
-          <Link href={`/invoices/${row.id}`} className="font-medium text-blue-600 hover:underline">
+          <Link href={`/invoices/${row.id}`} className="font-medium text-[#143087] hover:underline">
             {row.invoice_number}
           </Link>
         ) : (
@@ -110,7 +111,11 @@ export function getZatcaColumns({
       dataIndex: 'customer_name',
       key: 'customer_name',
       width: 140,
-      render: (v: string) => <span className="line-clamp-1">{v}</span>,
+      render: (v: unknown) => (
+        <span className="line-clamp-1">
+          {resolveLocalizedName(v, 'ar') || '—'}
+        </span>
+      ),
     },
     {
       title: (

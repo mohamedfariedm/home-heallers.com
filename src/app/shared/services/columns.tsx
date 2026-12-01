@@ -81,7 +81,7 @@ const lang="en"
                 tag="span"
                 size="sm"
                 variant="outline"
-                className="hover:!border-gray-900 hover:text-gray-700"
+                className="hover:!border-[#143087]/40 hover:bg-blue-50 hover:text-[#143087] "
               >
                 <PencilIcon className="h-4 w-4" />
               </ActionIcon>
@@ -89,7 +89,7 @@ const lang="en"
             view={<CreateOrUpdateServices initValues={row} />}
             label=""
             className="p-0 m-0 bg-transparent text-gray-700"
-            customSize="1200px"
+            customSize="960px"
           />
         </Tooltip>
         <DeletePopover
@@ -101,7 +101,7 @@ const lang="en"
             size="sm"
             variant="outline"
             aria-label={'Delete Item'}
-            className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+            className="cursor-pointer hover:!border-[#143087]/40 hover:bg-blue-50 hover:text-[#143087] "
           >
             <TrashIcon className="h-4 w-4" />
           </ActionIcon>
@@ -173,4 +173,3 @@ const lang="en"
   ]
 
 }
-  

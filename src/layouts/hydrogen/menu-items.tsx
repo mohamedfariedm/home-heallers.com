@@ -63,6 +63,7 @@ import {
   PiTarget,
   PiWallet,
   PiMapTrifoldDuotone,
+  PiMegaphoneDuotone,
   PiLifebuoyDuotone,
   PiChatTeardropTextDuotone,
   PiSealCheckDuotone,
@@ -233,6 +234,12 @@ export const menuItemsHaydrogen = [
 
   // Journey order: Contact Center → Reservations → Patients → Doctors → Finance → KPIs → Master Data
   { name: 'Contact Center' },
+  {
+    name: 'Campaigns',
+    href: routes.campaigns.index,
+    icon: <PiMegaphoneDuotone />,
+    permissions: 'campaigns',
+  },
   {
     name: 'Inbound',
     href: '/customer-supports-operation-kanban',
@@ -536,7 +543,8 @@ export const menuItemsHaydrogen = [
     name: 'Offers Popups',
     href: routes.offersPopups.index,
     icon: <PiChatTeardropTextDuotone />,
-    permissions: 'offer_popups',
+    // Popups are saved inside site settings, so they share its permission.
+    permissions: 'settings',
   },
   {
     name: 'Landing Page Generator',

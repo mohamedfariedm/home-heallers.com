@@ -30,6 +30,7 @@
   "OTP Codes": "OTP Codes",
   "KPIs": "KPIs",
   "Contact Center": "Contact Center",
+  "Campaigns": "Campaigns",
   "Outbound": "Outbound",
   "Inbound": "Inbound",
   "SEO Leads": "SEO Leads",
@@ -77,5 +78,12 @@
   "Landing Pages": "Landing Pages",
   "Landing Page Generator": "Landing Page Generator",
   "Looker Studio Report": "Looker Studio Report",
-  "Looker Studio Mobile App": "Looker Studio Mobile App"
+  "Looker Studio Mobile App": "Looker Studio Mobile App",
+  "Offers Popups": "Offers Popups",
+  "Onboarding Screens": "Onboarding Screens",
+  "Reservations Operations": "Reservations Operations",
+  "Patients Management": "Patients Management",
+  "Doctors & Capacity": "Doctors & Capacity",
+  "Finance & Collections": "Finance & Collections",
+  "KPIs & Audit": "KPIs & Audit"
 }

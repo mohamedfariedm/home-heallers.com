@@ -18,6 +18,7 @@ import LookupColumnFilterPopover from '@/app/shared/lookup-column-filter-popover
 import { resolveLocalizedNameOrFallback } from '@/utils/resolve-localized-name';
 import { routes } from '@/config/routes';
 import { PiToggleLeft, PiToggleRight } from 'react-icons/pi';
+import { isActiveDoctor } from '@/framework/doctors';
 
 interface Columns {
   data: any[];
@@ -85,8 +86,14 @@ export const getColumns = ({
         </Tooltip>
         <Tooltip size="sm" content={() => 'Edit'} placement="top" color="invert">
           <CreateButton
+            customSize="960px"
             icon={
-              <ActionIcon tag="span" size="sm" variant="outline">
+              <ActionIcon
+                tag="span"
+                size="sm"
+                variant="outline"
+                className="hover:!border-[#143087]/40 hover:bg-blue-50 hover:text-[#143087]"
+              >
                 <PencilIcon className="h-4 w-4" />
               </ActionIcon>
             }
@@ -101,7 +108,11 @@ export const getColumns = ({
           description={`Are you sure you want to delete doctor #${row.id}?`}
           onDelete={() => onDeleteItem([row.id])}
         >
-          <ActionIcon size="sm" variant="outline" className="hover:text-gray-700">
+          <ActionIcon
+            size="sm"
+            variant="outline"
+            className="hover:!border-[#143087]/40 hover:bg-blue-50 hover:text-[#143087]"
+          >
             <TrashIcon className="h-4 w-4" />
           </ActionIcon>
         </DeletePopover>
@@ -371,15 +382,23 @@ export const getColumns = ({
       <div className="flex items-center gap-1">
         <HeaderCell title="Status" />
         {onFilterChange && (
-          <ColumnFilterPopover columnKey="status" onFilterChange={onFilterChange} />
+          <ColumnFilterPopover
+            columnKey="status"
+            onFilterChange={onFilterChange}
+            equalsOnly
+            offerOptions={[
+              { label: 'Active', value: 'active' },
+              { label: 'Inactive', value: 'inactive' },
+            ]}
+          />
         )}
       </div>
     ),
     dataIndex: 'status',
     key: 'status',
     width: 140,
-    render: (status: boolean, row: any) => {
-      const isActive = Boolean(status);
+    render: (_status: boolean, row: any) => {
+      const isActive = isActiveDoctor(row);
       const isToggling = togglingDoctorId === row.id;
 
       return (
