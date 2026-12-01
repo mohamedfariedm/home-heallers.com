@@ -6,7 +6,8 @@ import { FileUpload } from '../ui/FileUpload';
 import { FormSection } from '../ui/FormSection';
 import { Save, Trash2 } from 'lucide-react';
 import { FormItem } from '@/types/form';
-import QuillEditor from '@/components/ui/quill-editor';
+import dynamic from 'next/dynamic';
+const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), { ssr: false });
 
 interface ContentItemFormProps {
   item: FormItem;

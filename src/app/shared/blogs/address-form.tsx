@@ -34,7 +34,8 @@ import {
   BlogFormInput,
   BlogFormSchema,
 } from '@/utils/validators/blog-form.schema';
-import QuillEditor from '@/components/ui/quill-editor';
+import dynamic from 'next/dynamic';
+const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), { ssr: false });
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 import EntitySeoSection from '@/app/shared/seo/entity-seo-section';
 import {
