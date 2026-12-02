@@ -302,6 +302,8 @@ class Client {
     patients = {
         all: (param: string) => HttpClient.get(`${routes.patients.index}?${param}`),
         findOne: (id: number) => HttpClient.get(`${routes.patients.index}/${id}`),
+        doctors: (id: number, params?: { date_from?: string; date_to?: string }) =>
+            HttpClient.get<any>(`${routes.patients.index}/${id}/doctors`, params),
         create: (input: any) => HttpClient.post(`${routes.patients.index}`, input),
         update: (input: any) => HttpClient.patch(`${routes.patients.index}/${input.lead_id}`, input),
         updateFields: (input: {
@@ -318,8 +320,15 @@ class Client {
         all: (param: string) => HttpClient.get(`${routes.doctors.index}?${param}`),
         findOne: (
             id: number,
-            params?: { history_date_from?: string; history_date_to?: string }
+            params?: {
+                history_date_from?: string;
+                history_date_to?: string;
+                history_client_id?: number;
+                history_session_status?: string;
+            }
         ) => HttpClient.get(`${routes.doctors.index}/${id}`, params),
+        patients: (id: number, params?: Record<string, unknown>) =>
+            HttpClient.get<any>(`${routes.doctors.index}/${id}/patients`, params),
         create: (input: any) => HttpClient.post(`${routes.doctors.index}`, input),
         update: (input: any) => HttpClient.patch(`${routes.doctors.index}/${input.doctor_id}`, input),
         delete: (input: { doctor_id: number[] }) => HttpClient.delete(`${routes.doctors.index}/${input.doctor_id}`),

@@ -9,6 +9,8 @@ import EyeIcon from '@/components/icons/eye';
 import { useMemo, useState } from 'react';
 import { usePermissions } from '@/context/PermissionsContext';
 import WalletTab from '@/app/shared/wallet/wallet-tab';
+import PatientDoctorsSection from '@/app/shared/patients/doctors-section';
+import { resolveLocalizedNameOrFallback } from '@/utils/resolve-localized-name';
 import {
   PiCalendarBold,
   PiPhoneBold,
@@ -50,6 +52,8 @@ type Reservation = {
     time_period: string;
     status: number | string;
     status_label: string;
+    doctor_id?: number | null;
+    doctor?: { id: number; name?: { ar?: string; en?: string } | null } | null;
   }>;
   attachments?: Attachment[];
   review?: any;
@@ -197,6 +201,10 @@ export default function PatientProfileView({ patient }: { patient: any }) {
         </div>
       )}
 
+      {activeTab === 'reservations' && patient?.id != null && (
+        <PatientDoctorsSection patientId={patient.id} />
+      )}
+
       {activeTab === 'reservations' && (
         <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="mb-4 flex items-center justify-between">
@@ -238,11 +246,16 @@ export default function PatientProfileView({ patient }: { patient: any }) {
                               <PiClockBold className="h-4 w-4 text-amber-600" />
                             )}
                           </div>
-                          <div className="grid flex-1 grid-cols-5 items-center gap-2 text-sm">
+                          <div className="grid flex-1 grid-cols-6 items-center gap-2 text-sm">
                             <div className="font-medium">#{s.id}</div>
                             <div>{new Date(s.date).toLocaleDateString()}</div>
                             <div className="text-gray-700">{new Date(s.time).toLocaleString()}</div>
                             <div className="uppercase text-gray-600">{s.time_period}</div>
+                            <div className="truncate text-gray-700" title="Doctor">
+                              {s.doctor?.name
+                                ? resolveLocalizedNameOrFallback(s.doctor.name)
+                                : '—'}
+                            </div>
                             <div className="flex items-center">
                               <Badge rounded="sm">{s.status_label}</Badge>
                             </div>

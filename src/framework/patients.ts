@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient  } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import client from '@/framework/utils'
 import toast from 'react-hot-toast';
 import { useModal } from '@/app/shared/modal-views/use-modal';
@@ -13,6 +13,35 @@ export function usePatient(id: string | number, enabled = true) {
   return useQuery<any, Error>({
     queryKey: [routes.patients.index, id],
     queryFn: () => client.patients.findOne(Number(id)),
+    enabled: Boolean(id) && enabled,
+  });
+}
+
+export type PatientDoctorRow = {
+  doctor: { id: number; name: { ar?: string; en?: string } | null };
+  completed_sessions: number;
+  total_sessions: number;
+  cancelled_sessions: number;
+  reservations_count: number;
+  last_session_date: string | null;
+  link: string;
+};
+
+export type PatientDoctorsResponse = {
+  data: PatientDoctorRow[];
+  summary: {
+    doctors_count: number;
+    completed_doctors_count: number;
+    completed_sessions_count: number;
+    total_sessions_count: number;
+  };
+};
+
+/** Doctors who delivered sessions to a patient, with completed counts per doctor. */
+export function usePatientDoctors(id: string | number, enabled = true) {
+  return useQuery<PatientDoctorsResponse, Error>({
+    queryKey: [routes.patients.index, id, 'doctors'],
+    queryFn: () => client.patients.doctors(Number(id)),
     enabled: Boolean(id) && enabled,
   });
 }
