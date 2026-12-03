@@ -14,10 +14,18 @@ import { routes } from '@/config/routes';
  */
 export default function PatientDoctorsSection({
   patientId,
+  dateFrom,
+  dateTo,
 }: {
   patientId: number | string;
+  /** Session-date window of the reservations filter, so the cards match the list. */
+  dateFrom?: string;
+  dateTo?: string;
 }) {
-  const { data, isLoading, isError } = usePatientDoctors(patientId);
+  const { data, isLoading, isError } = usePatientDoctors(patientId, true, {
+    date_from: dateFrom,
+    date_to: dateTo,
+  });
   const rows = data?.data ?? [];
   const summary = data?.summary;
 

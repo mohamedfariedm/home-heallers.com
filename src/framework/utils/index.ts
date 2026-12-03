@@ -303,7 +303,15 @@ class Client {
     }
     patients = {
         all: (param: string) => HttpClient.get(`${routes.patients.index}?${param}`),
-        findOne: (id: number) => HttpClient.get(`${routes.patients.index}/${id}`),
+        findOne: (
+            id: number,
+            params?: {
+                history_doctor_id?: number;
+                history_date_from?: string;
+                history_date_to?: string;
+                history_session_status?: string;
+            }
+        ) => HttpClient.get(`${routes.patients.index}/${id}`, params),
         doctors: (id: number, params?: { date_from?: string; date_to?: string }) =>
             HttpClient.get<any>(`${routes.patients.index}/${id}/doctors`, params),
         create: (input: any) => HttpClient.post(`${routes.patients.index}`, input),
