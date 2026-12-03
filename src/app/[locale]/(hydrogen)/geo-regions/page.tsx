@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useAtom } from 'jotai';
 import { useTranslation } from 'react-i18next';
 import {
   PiEyeBold,
@@ -25,6 +26,16 @@ import { usePermissions } from '@/context/PermissionsContext';
 import { resolveGeoRegionsPermissions } from '@/app/shared/geo-regions/permissions';
 import { RegionStatusBadge } from '@/app/shared/geo-regions/status-badge';
 import CouponStatusAlert from '@/app/shared/geo-regions/coupon-status-alert';
+import BulkActionBar from '@/app/shared/geo-regions/bulk-action-bar';
+import BulkEditModal from '@/app/shared/geo-regions/bulk-edit-modal';
+import { geoBulkJobAtom, scopeIncludes } from '@/app/shared/geo-regions/bulk-job';
+import {
+  isRowSelected,
+  pageSelectionState,
+  selectedCount,
+  useRegionSelection,
+} from '@/app/shared/geo-regions/use-region-selection';
+import { useModal } from '@/app/shared/modal-views/use-modal';
 import {
   useDeleteGeoRegion,
   useGeoRegions,
@@ -47,6 +58,37 @@ function pickName(
   if (!name) return '';
   if (typeof name === 'string') return name;
   return name[lang] || name.en || name.ar || '';
+}
+
+/** Native checkbox so the header can show the indeterminate (some) state. */
+function RowCheckbox({
+  checked,
+  indeterminate = false,
+  disabled,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  indeterminate?: boolean;
+  disabled?: boolean;
+  onChange: () => void;
+  label: string;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = indeterminate && !checked;
+  }, [indeterminate, checked]);
+  return (
+    <input
+      ref={ref}
+      type="checkbox"
+      checked={checked}
+      disabled={disabled}
+      onChange={onChange}
+      aria-label={label}
+      className="h-4 w-4 cursor-pointer rounded border-gray-300 text-[#143087] focus:ring-[#143087]/30 disabled:cursor-not-allowed disabled:opacity-50"
+    />
+  );
 }
 
 function formatDateTime(value: string | null, locale: string) {
@@ -109,6 +151,56 @@ export default function GeoRegionsPage() {
   const deleteRegion = useDeleteGeoRegion();
   const httpStatus = (error as any)?.response?.status;
 
+  // ── Bulk selection / bulk job ─────────────────────────────────────────
+  const { openModal } = useModal();
+  const selection = useRegionSelection();
+  const [job, setJob] = useAtom(geoBulkJobAtom);
+  const rows = useMemo(() => data?.data ?? [], [data?.data]);
+  const total = data?.meta?.total ?? rows.length;
+  const pageIds = useMemo(() => rows.map((r) => r.id), [rows]);
+  const bulkBusy = job.phase === 'running';
+  const selCount = selectedCount(selection.state, total);
+  const pageState = pageSelectionState(selection.state, pageIds);
+
+  // A different filter is a different list: start the selection over.
+  const { clear: clearSelection } = selection;
+  useEffect(() => {
+    clearSelection();
+  }, [search, status, countryId, clearSelection]);
+
+  // Let the green "updated" flash play, then drop it.
+  useEffect(() => {
+    if (!job.flash) return;
+    const timer = setTimeout(
+      () => setJob((j) => (j.flash ? { ...j, flash: null } : j)),
+      1600
+    );
+    return () => clearTimeout(timer);
+  }, [job.flash, setJob]);
+
+  const openBulkEdit = () => {
+    const filters: Record<string, string> = {};
+    if (search) filters.search = search;
+    if (status) filters.status = status;
+    if (countryId) filters.country_id = countryId;
+    const names: Record<number, string> = {};
+    rows.forEach((r) => {
+      names[r.id] = pickName(r.name, lang);
+    });
+    openModal({
+      view: (
+        <BulkEditModal
+          selection={selection.state}
+          count={selCount}
+          filters={filters}
+          names={names}
+          onCompleted={() => clearSelection()}
+        />
+      ),
+      customSize: '880px',
+    });
+  };
+
   if (!access.view || httpStatus === 403) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600">
@@ -120,9 +212,13 @@ export default function GeoRegionsPage() {
     );
   }
 
-  const rows = data?.data ?? [];
-  const total = data?.meta?.total ?? rows.length;
   const hasFilters = Boolean(search || status || countryId);
+  const canBulk = access.update;
+  const showSelectAllBanner =
+    canBulk &&
+    !selection.state.allMatching &&
+    total > rows.length &&
+    pageState === 'all';
 
   return (
     <AdminPageShell
@@ -204,6 +300,53 @@ export default function GeoRegionsPage() {
           {isFetching && !isLoading && <Spinner size="sm" />}
         </div>
 
+        {canBulk && (pageState === 'all' || selection.state.allMatching) && total > rows.length && (
+          <div
+            className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-lg border border-[#143087]/20 bg-[#143087]/[0.05] px-4 py-2.5 text-sm text-[#143087] motion-safe:animate-geo-pop"
+            role="status"
+          >
+            {selection.state.allMatching ? (
+              <>
+                <span>
+                  {t('geo_bulk_all_selected', {
+                    defaultValue: 'All {{count}} matching regions are selected.',
+                    count: selCount,
+                  })}
+                </span>
+                <button
+                  type="button"
+                  onClick={selection.clear}
+                  disabled={bulkBusy}
+                  className="font-semibold underline underline-offset-2 disabled:opacity-50"
+                >
+                  {t('geo_bulk_clear', 'Clear selection')}
+                </button>
+              </>
+            ) : (
+              showSelectAllBanner && (
+                <>
+                  <span>
+                    {t('geo_bulk_page_selected', {
+                      defaultValue: 'All {{count}} regions on this page are selected.',
+                      count: rows.length,
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={selection.selectAllMatching}
+                    className="font-semibold underline underline-offset-2"
+                  >
+                    {t('geo_bulk_select_all', {
+                      defaultValue: 'Select all {{count}} matching regions',
+                      count: total,
+                    })}
+                  </button>
+                </>
+              )
+            )}
+          </div>
+        )}
+
         {error ? (
           <div className="rounded-md border border-gray-200 bg-white p-6">
             <Text className="text-gray-700">
@@ -239,6 +382,19 @@ export default function GeoRegionsPage() {
             <table className="w-full min-w-[900px] text-sm">
               <thead className="border-b border-gray-200 bg-gray-50 text-start text-xs uppercase tracking-wide text-gray-500">
                 <tr>
+                  {canBulk && (
+                    <th className="w-10 ps-4 pe-0 py-3">
+                      <RowCheckbox
+                        checked={pageState === 'all'}
+                        indeterminate={pageState === 'some'}
+                        disabled={bulkBusy || rows.length === 0}
+                        onChange={() =>
+                          selection.togglePage(pageIds, pageState !== 'all')
+                        }
+                        label={t('geo_bulk_select_page', 'Select all on this page')}
+                      />
+                    </th>
+                  )}
                   <th className="px-4 py-3 text-start font-semibold">
                     {t('geo_col_region', 'Region')}
                   </th>
@@ -268,8 +424,37 @@ export default function GeoRegionsPage() {
               <tbody className="divide-y divide-gray-100">
                 {rows.map((region) => {
                   const expires = formatDateTime(region.expires_at, lang);
+                  const selected = isRowSelected(selection.state, region.id);
+                  const busy = bulkBusy && scopeIncludes(job.scope, region.id);
+                  const flash = !busy && scopeIncludes(job.flash, region.id);
                   return (
-                    <tr key={region.id} className="align-top">
+                    <tr
+                      key={region.id}
+                      aria-busy={busy || undefined}
+                      className={cn(
+                        'relative align-top transition-colors',
+                        selected && !busy && 'bg-[#143087]/[0.04]',
+                        busy &&
+                          'pointer-events-none bg-[linear-gradient(90deg,transparent_0%,rgba(20,48,135,0.10)_50%,transparent_100%)] bg-[length:200%_100%] motion-safe:animate-geo-shimmer',
+                        flash && 'motion-safe:animate-geo-flash'
+                      )}
+                    >
+                      {canBulk && (
+                        <td
+                          className={cn(
+                            'w-10 ps-4 pe-0 py-3',
+                            selected &&
+                              'shadow-[inset_3px_0_0_#143087] rtl:shadow-[inset_-3px_0_0_#143087]'
+                          )}
+                        >
+                          <RowCheckbox
+                            checked={selected}
+                            disabled={busy}
+                            onChange={() => selection.toggle(region.id)}
+                            label={t('geo_bulk_select_row', 'Select region')}
+                          />
+                        </td>
+                      )}
                       <td className="px-4 py-3">
                         <p className="font-semibold text-gray-900" dir="auto">
                           {pickName(region.name, lang)}
@@ -288,17 +473,24 @@ export default function GeoRegionsPage() {
                         {region.priority}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <RegionStatusBadge status={region.status} />
-                          {access.update && region.status !== 'expired' && (
-                            <Switch
-                              size="sm"
-                              checked={region.is_active}
-                              disabled={toggleActive.isPending}
-                              onChange={() => toggleActive.mutate(region.id)}
-                            />
-                          )}
-                        </div>
+                        {busy ? (
+                          <span className="inline-flex items-center gap-2 rounded-full bg-[#143087]/10 px-3 py-1 text-xs font-semibold text-[#143087]">
+                            <Spinner size="sm" color="current" className="!mx-0 h-3.5 w-3.5" />
+                            {t('geo_bulk_updating_short', 'Updating…')}
+                          </span>
+                        ) : (
+                          <div className="flex items-center gap-2">
+                            <RegionStatusBadge status={region.status} />
+                            {access.update && region.status !== 'expired' && (
+                              <Switch
+                                size="sm"
+                                checked={region.is_active}
+                                disabled={toggleActive.isPending || bulkBusy}
+                                onChange={() => toggleActive.mutate(region.id)}
+                              />
+                            )}
+                          </div>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         {region.coupon ? (
@@ -388,6 +580,13 @@ export default function GeoRegionsPage() {
           </div>
         )}
       </div>
+      <BulkActionBar
+        count={selCount}
+        busy={bulkBusy}
+        canEdit={canBulk}
+        onEdit={openBulkEdit}
+        onClear={selection.clear}
+      />
     </AdminPageShell>
   );
 }

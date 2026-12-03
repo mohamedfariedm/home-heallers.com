@@ -84,6 +84,13 @@ export default {
         skeleton: 'skeletonWave 1.6s linear 0.5s infinite',
         'spinner-ease-spin': 'spinnerSpin 0.8s ease infinite',
         'spinner-linear-spin': 'spinnerSpin 0.8s linear infinite',
+        // geo regions bulk edit
+        'geo-shimmer': 'geoShimmer 1.4s ease-in-out infinite',
+        'geo-flash': 'geoFlash 1.4s ease-out 1',
+        'geo-bar': 'geoBar 1.3s ease-in-out infinite',
+        'geo-rise': 'geoRise 260ms cubic-bezier(0.16, 1, 0.3, 1) 1',
+        'geo-ring': 'geoRing 1.6s ease-out infinite',
+        'geo-pop': 'geoPop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 1',
       },
       backgroundImage: {
         skeleton: `linear-gradient(90deg,transparent,#ecebeb,transparent)`,
@@ -123,6 +130,30 @@ export default {
           '100%': {
             transform: 'rotate(360deg)',
           },
+        },
+        geoShimmer: {
+          '0%': { backgroundPosition: '200% 0' },
+          '100%': { backgroundPosition: '-200% 0' },
+        },
+        geoFlash: {
+          '0%': { backgroundColor: 'rgb(34 197 94 / 0.22)' },
+          '100%': { backgroundColor: 'rgb(34 197 94 / 0)' },
+        },
+        geoBar: {
+          '0%': { transform: 'translateX(-110%)' },
+          '100%': { transform: 'translateX(260%)' },
+        },
+        geoRise: {
+          '0%': { opacity: '0', transform: 'translate(-50%, 16px)' },
+          '100%': { opacity: '1', transform: 'translate(-50%, 0)' },
+        },
+        geoRing: {
+          '0%': { transform: 'scale(0.9)', opacity: '0.55' },
+          '100%': { transform: 'scale(1.9)', opacity: '0' },
+        },
+        geoPop: {
+          '0%': { transform: 'scale(0.4)', opacity: '0' },
+          '100%': { transform: 'scale(1)', opacity: '1' },
         },
       },
       content: {

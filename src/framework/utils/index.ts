@@ -1293,6 +1293,7 @@ class Client {
         delete: (id: string | number) => HttpClient.delete(`/geo-regions/${id}`),
         toggleActive: (id: string | number) =>
             HttpClient.post(`/geo-regions/${id}/toggle-active`, {}),
+        bulkUpdate: (input: any) => HttpClient.patch<any>('/geo-regions/bulk', input),
         visits: (id: string | number, param = '') =>
             HttpClient.get(`/geo-regions/${id}/visits${param ? `?${param}` : ''}`),
     };

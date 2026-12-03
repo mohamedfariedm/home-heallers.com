@@ -63,12 +63,59 @@ export interface GeoRegionPayload {
   push_body: GeoBilingual;
   points: GeoPoint[];
   priority: number;
-  market_coupon_id: string | null;
+  /** Required by the API: every region keeps a coupon. */
+  market_coupon_id: string;
   is_active: boolean;
   expires_at: string | null;
 }
 
-export type GeoVisitStatus = 'pending' | 'sent' | 'skipped' | 'failed';
+/**
+ * Fields an admin can change on many regions at once. Shape (`points`), the
+ * internal `name` and the country are intentionally not part of it.
+ * A key that is absent is left untouched on the server.
+ */
+export interface GeoRegionBulkFields {
+  push_title?: GeoBilingual;
+  push_body?: GeoBilingual;
+  priority?: number;
+  /** A region always keeps a coupon: it can be replaced, never cleared. */
+  market_coupon_id?: string;
+  is_active?: boolean;
+  expires_at?: string | null;
+}
+
+export interface GeoRegionListFilters {
+  search?: string;
+  status?: string;
+  country_id?: string | number;
+}
+
+export type GeoRegionBulkPayload =
+  | { ids: number[]; fields: GeoRegionBulkFields }
+  | {
+      filters: GeoRegionListFilters;
+      exclude_ids?: number[];
+      expected_total?: number;
+      fields: GeoRegionBulkFields;
+    };
+
+export type GeoBulkFailureReason = 'expired' | 'not_found' | string;
+
+export interface GeoRegionBulkFailure {
+  id: number;
+  reason: GeoBulkFailureReason;
+  message?: Partial<GeoBilingual> | string | null;
+}
+
+export interface GeoRegionBulkResult {
+  matched: number;
+  updated: number;
+  skipped: number;
+  failed: number;
+  failures: GeoRegionBulkFailure[];
+}
+
+export type GeoVisitStatus ='pending' | 'sent' | 'skipped' | 'failed';
 
 export type GeoSkipReason =
   | 'daily_cap'
