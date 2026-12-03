@@ -22,7 +22,8 @@ import { ServiceFormInput, ServiceFormSchema } from '@/utils/validators/service-
 import Spinner from '@/components/ui/spinner';
 import { useCreateServices, useServiceDetail, useUpdateServices } from '@/framework/services';
 import { useCategories } from '@/framework/categories';
-import QuillEditor from '@/components/ui/quill-editor';
+import dynamic from 'next/dynamic';
+const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), { ssr: false });
 import FormGroup from '../form-group';
 import Upload from '@/components/ui/upload';
 import axios from 'axios';

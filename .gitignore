@@ -93,3 +93,6 @@ next-env.d.ts
 
 # testing
 /coverage
+# local QA backups / generated QA artifacts (permanent tests under tests/ or e2e/ are NOT ignored)
+.env.local.bak-*
+/qa-artifacts/

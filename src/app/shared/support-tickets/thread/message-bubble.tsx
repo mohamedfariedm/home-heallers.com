@@ -1,7 +1,15 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { PiChecksBold, PiCheckBold, PiMapPinDuotone, PiTrashBold } from 'react-icons/pi';
+import {
+  PiChecksBold,
+  PiCheckBold,
+  PiDeviceMobileDuotone,
+  PiDownloadSimpleBold,
+  PiGlobeDuotone,
+  PiMapPinDuotone,
+  PiTrashBold,
+} from 'react-icons/pi';
 import cn from '@/utils/class-names';
 import type { SupportMessage } from '@/types/support-tickets';
 import { formatDuration, formatTime, messageBody, parseLocation } from '../utils';
@@ -45,7 +53,7 @@ function MessageContent({ message }: { message: SupportMessage }) {
   switch (message.type) {
     case 'image':
       return message.media_url ? (
-        <a href={message.media_url} target="_blank" rel="noreferrer" className="block">
+        <a href={message.media_url} target="_blank" rel="noopener noreferrer" className="block">
           {/* eslint-disable-next-line @next/next/no-img-element -- signed, expiring URLs */}
           <img
             src={message.media_url}
@@ -62,6 +70,17 @@ function MessageContent({ message }: { message: SupportMessage }) {
       return message.media_url ? (
         <div className="flex flex-col gap-1">
           <audio controls preload="none" src={message.media_url} className="h-10 max-w-[260px]" />
+          {/* Visitor recordings can be audio/webm; some browsers (older Safari) cannot play it. */}
+          <a
+            href={message.media_url}
+            download
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
+          >
+            <PiDownloadSimpleBold className="h-3 w-3" />
+            {t('st_voice_download')}
+          </a>
           {message.metadata?.duration_seconds ? (
             <span className="text-[11px] text-gray-500">
               {formatDuration(message.metadata.duration_seconds)}
@@ -78,7 +97,7 @@ function MessageContent({ message }: { message: SupportMessage }) {
         <a
           href={`https://www.google.com/maps?q=${loc.lat},${loc.lng}`}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 text-sm text-primary underline"
         >
           <PiMapPinDuotone className="h-5 w-5" />
@@ -117,6 +136,23 @@ export default function MessageBubble({ message, seen, canDelete, deleting, onDe
           <span className={fromClient ? 'text-gray-700' : 'text-primary-dark'}>
             {message.sender?.name ?? (fromClient ? t('st_client') : t('st_support'))}
           </span>
+          {fromClient && message.sender?.is_guest && (
+            <span className="rounded-full bg-orange-100 px-1.5 text-[10px] font-medium text-orange-800">
+              {t('st_visitor')}
+            </span>
+          )}
+          {fromClient && message.channel && (
+            <span
+              className="text-gray-400"
+              title={message.channel === 'website' ? t('st_channel_website') : t('st_channel_mobile')}
+            >
+              {message.channel === 'website' ? (
+                <PiGlobeDuotone className="h-3.5 w-3.5" />
+              ) : (
+                <PiDeviceMobileDuotone className="h-3.5 w-3.5" />
+              )}
+            </span>
+          )}
           {!fromClient && message.sender?.email && (
             <span className="font-normal text-gray-400">{message.sender.email}</span>
           )}

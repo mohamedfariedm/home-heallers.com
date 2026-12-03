@@ -7,6 +7,7 @@ import {
   getSupportRealtimeConnection,
   normalizeRealtimeConfig,
 } from '@/lib/support-tickets/realtime';
+import { mergeTicket } from '@/app/shared/support-tickets/utils';
 import type {
   SendSupportMediaInput,
   SendSupportTextInput,
@@ -93,7 +94,9 @@ export function useSupportTicket(id: string | number, options: { poll?: boolean 
     queryKey: supportTicketsKeys.detail(id),
     queryFn: async () => unwrap<SupportTicket>(await client.supportTickets.findOne(id)),
     enabled: id !== undefined && id !== null && id !== '',
-    refetchInterval: options.poll ? 20_000 : false,
+    // Visitor presence is not pushed over realtime: refetch about every 60 s while the ticket is open.
+    refetchInterval: (query) =>
+      options.poll ? 20_000 : query.state.data?.is_guest ? 60_000 : false,
     retry: (count, err) => err?.response?.status !== 404 && err?.response?.status !== 403 && count < 2,
   });
 }
@@ -140,7 +143,13 @@ function useTicketMutation<TVars>(
     onSuccess: (res, vars) => {
       const data = unwrap<any>(res);
       const ticket = isTicket(data) ? data : isTicket(data?.ticket) ? data.ticket : null;
-      if (ticket) queryClient.setQueryData(supportTicketsKeys.detail(getId(vars)), ticket);
+      // Merge, never replace: action responses do not carry `related` (visitor details).
+      if (ticket) {
+        queryClient.setQueryData<SupportTicket | undefined>(
+          supportTicketsKeys.detail(getId(vars)),
+          (prev) => mergeTicket(prev, ticket)
+        );
+      }
       queryClient.invalidateQueries({ queryKey: supportTicketsKeys.detail(getId(vars)) });
       queryClient.invalidateQueries({ queryKey: supportTicketsKeys.messages(getId(vars)) });
       queryClient.invalidateQueries({ queryKey: supportTicketsKeys.lists() });

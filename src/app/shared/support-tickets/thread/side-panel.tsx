@@ -6,7 +6,9 @@ import { PiClockCounterClockwiseBold } from 'react-icons/pi';
 import cn from '@/utils/class-names';
 import { routes } from '@/config/routes';
 import type { SupportTicket } from '@/types/support-tickets';
-import { STAGE_COLORS, formatDateTime, stageLabel } from '../utils';
+import { STAGE_COLORS, formatDateTime, isGuestTicket, localizedName, stageLabel } from '../utils';
+import TicketChannelBadges from './channel-badges';
+import VisitorPanel from './visitor-panel';
 
 function Row({ label, value, ltr }: { label: string; value: React.ReactNode; ltr?: boolean }) {
   return (
@@ -32,26 +34,37 @@ export default function TicketSidePanel({ ticket }: { ticket: SupportTicket }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const participants = ticket.participants ?? [];
+  const guest = isGuestTicket(ticket);
 
   return (
     <div className="flex flex-col gap-4">
-      <Section title={t('st_client_info')}>
-        <Row label={t('st_name')} value={ticket.client?.name} />
-        <Row label={t('st_mobile')} value={ticket.client?.mobile} ltr />
-        <Row label={t('st_email')} value={ticket.client?.email} ltr />
-        <Row label={t('st_app_language')} value={ticket.client?.locale?.toUpperCase()} />
-        {ticket.client?.id && (
-          <Link
-            href={routes.supportTickets.clientHistory(ticket.client.id)}
-            className="mt-2 inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
-          >
-            <PiClockCounterClockwiseBold className="h-4 w-4" />
-            {t('st_previous_tickets')}
-          </Link>
-        )}
-      </Section>
+      {guest ? (
+        <VisitorPanel ticket={ticket} />
+      ) : (
+        <Section title={t('st_client_info')}>
+          <Row label={t('st_name')} value={localizedName(ticket.client?.name, lang) || undefined} />
+          <Row label={t('st_mobile')} value={ticket.client?.mobile} ltr />
+          <Row label={t('st_email')} value={ticket.client?.email} ltr />
+          <Row label={t('st_app_language')} value={ticket.client?.locale?.toUpperCase()} />
+          {ticket.client?.id != null && (
+            <Link
+              href={routes.supportTickets.clientHistory(ticket.client.id)}
+              className="mt-2 inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+            >
+              <PiClockCounterClockwiseBold className="h-4 w-4" />
+              {t('st_previous_tickets')}
+            </Link>
+          )}
+          {ticket.guest?.session_status === 'linked' && (
+            <p className="mt-2 rounded-md bg-blue-50 p-2 text-xs text-blue-800">{t('st_visitor_linked_hint')}</p>
+          )}
+        </Section>
+      )}
 
       <Section title={t('st_ticket_info')}>
+        <div className="mb-1 flex flex-wrap items-center gap-1.5 pb-1">
+          <TicketChannelBadges ticket={ticket} />
+        </div>
         <Row
           label={t('st_status')}
           value={ticket.status === 'open' ? t('st_status_open') : t('st_status_closed')}

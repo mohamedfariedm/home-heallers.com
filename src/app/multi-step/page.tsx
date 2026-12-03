@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import MultiStepFormOne from '@/app/shared/multi-step/multi-step-1';
 import { metaObject } from '@/config/site.config';
 
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function MultiStepFormPage() {
-  return <MultiStepFormOne />;
+  return (
+    <Suspense fallback={null}>
+      <MultiStepFormOne />
+    </Suspense>
+  );
 }

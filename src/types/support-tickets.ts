@@ -15,12 +15,47 @@ export interface SupportAgent {
   email?: string;
 }
 
+export type SupportChannel = 'mobile' | 'website';
+export type SupportGuestSessionStatus = 'active' | 'ended' | 'expired' | 'linked';
+
+/**
+ * `id` is `null` for website visitors (no account). Use `guest_id` for them.
+ * The whole object can still be `null` on a ticket (deleted account).
+ */
 export interface SupportTicketClient {
-  id: number;
+  id: number | null;
+  guest_id?: number | null;
+  is_guest?: boolean;
   name: string;
   mobile?: string | null;
+  whatsapp_number?: string | null;
   email?: string | null;
   locale?: string | null;
+}
+
+export interface SupportTicketGuest {
+  id: number;
+  name: string | null;
+  phone: string | null;
+  session_status: SupportGuestSessionStatus;
+  started_at: string | null;
+  last_seen_at: string | null;
+  page_url: string | null;
+  referrer: string | null;
+  utm: Record<string, string> | null;
+}
+
+/** Returned by GET {id} only, for visitor tickets. The phone is NOT verified. */
+export interface SupportTicketRelated {
+  phone_verified: boolean;
+  matched_clients: { id: number; name: string; mobile: string | null }[];
+  guest_tickets: {
+    id: number;
+    number: number;
+    guest_id: number;
+    status: SupportTicketStatus;
+    created_at: string;
+  }[];
 }
 
 export interface SupportTicketParticipant extends SupportAgent {
@@ -44,7 +79,14 @@ export interface SupportTicket {
   status_label: string;
   stage: SupportTicketStage;
   stage_label: string;
+  channel?: SupportChannel;
+  channel_label?: string;
+  last_client_channel?: SupportChannel | null;
+  last_client_channel_label?: string | null;
+  is_guest?: boolean;
   client: SupportTicketClient | null;
+  guest?: SupportTicketGuest | null;
+  related?: SupportTicketRelated | null;
   assignee: SupportAgent | null;
   assigned_at: string | null;
   participants?: SupportTicketParticipant[];
@@ -67,7 +109,9 @@ export interface SupportMessage {
   id: number;
   ticket_id: number;
   sender_type: SupportSenderType;
-  sender: SupportAgent | null;
+  sender: (SupportAgent & { is_guest?: boolean }) | null;
+  /** Channel a customer message was sent from; null for support/system messages. */
+  channel?: SupportChannel | null;
   is_system: boolean;
   system_event: SupportSystemEvent | null;
   type: SupportMessageType;
@@ -115,6 +159,9 @@ export interface SupportTicketsStats {
   unassigned: number;
   mine: number;
   unread_tickets: number;
+  website_open?: number;
+  mobile_open?: number;
+  guest_open?: number;
 }
 
 export interface SupportTicketsUnreadCount {

@@ -29,11 +29,12 @@ import type {
   SupportTicket,
 } from '@/types/support-tickets';
 import type { SupportTicketsPermissions } from '../permissions';
-import { STAGE_COLORS, mergeMessages, stageLabel, ticketTitle } from '../utils';
+import { STAGE_COLORS, localizedName, mergeMessages, stageLabel, ticketTitle } from '../utils';
 import MessageBubble from './message-bubble';
 import SupportComposer from './composer';
 import TicketHeaderActions from './header-actions';
 import TicketSidePanel from './side-panel';
+import TicketChannelBadges from './channel-badges';
 
 interface Props {
   ticketId: string;
@@ -41,7 +42,7 @@ interface Props {
 }
 
 export default function SupportTicketThread({ ticketId, access }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const currentUser = session?.user as { id?: string | number; email?: string } | undefined;
@@ -256,9 +257,10 @@ export default function SupportTicketThread({ ticketId, access }: Props) {
                     {t('st_close_requested')}
                   </span>
                 )}
+                <TicketChannelBadges ticket={ticket} />
               </div>
               <div className="truncate text-xs text-gray-500">
-                {ticket.client?.name}
+                {localizedName(ticket.client?.name, i18n.language) || localizedName(ticket.guest?.name, i18n.language)}
                 {ticket.client?.mobile && (
                   <span className="ms-2" dir="ltr">
                     {ticket.client.mobile}

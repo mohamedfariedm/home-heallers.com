@@ -15,7 +15,8 @@ import { createCategoriesSchema, type CreateCategoriesInput } from "@/utils/vali
 import FormGroup from "../form-group"
 import Spinner from "@/components/ui/spinner"
 import Upload from "@/components/ui/upload"
-import QuillEditor from "@/components/ui/quill-editor"
+import dynamic from 'next/dynamic';
+const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), { ssr: false });
 import axios from "axios"
 import Cookies from "js-cookie"
 import toast from "react-hot-toast"
