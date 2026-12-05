@@ -66,7 +66,9 @@ function readAudioDuration(file: Blob) {
 
 function pickRecorderMime() {
   if (typeof MediaRecorder === 'undefined') return undefined;
-  return ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find((type) =>
+  // Agent voice replies must be mp4/m4a, aac, mp3 or ogg: the API rejects webm from agents
+  // (it is only allowed for website visitors). Chrome and Safari record audio/mp4.
+  return ['audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'].find((type) =>
     MediaRecorder.isTypeSupported(type)
   );
 }
@@ -203,10 +205,15 @@ export default function SupportComposer({ ticketId, onSent }: Props) {
       toast.error(t('st_record_unsupported'));
       return;
     }
+    const mimeType = pickRecorderMime();
+    if (!mimeType) {
+      // Without an allowed format the browser would record webm, which the API rejects.
+      toast.error(t('st_record_unsupported'));
+      return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mimeType = pickRecorderMime();
-      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      const recorder = new MediaRecorder(stream, { mimeType });
       const chunks: BlobPart[] = [];
       const startedAt = Date.now();
       cancelRecording.current = false;
@@ -220,7 +227,7 @@ export default function SupportComposer({ ticketId, onSent }: Props) {
         setRecording(false);
         setRecordSeconds(0);
         if (cancelRecording.current || chunks.length === 0) return;
-        const type = recorder.mimeType || mimeType || 'audio/webm';
+        const type = recorder.mimeType || mimeType;
         const blob = new Blob(chunks, { type });
         const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
         const seconds = Math.min(MAX_VOICE_SECONDS, (Date.now() - startedAt) / 1000);
