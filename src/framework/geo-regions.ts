@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { routes } from '@/config/routes';
 import type {
   GeoRegion,
+  GeoRegionBulkPayload,
+  GeoRegionBulkResult,
   GeoRegionPayload,
   GeoRegionVisit,
   PaginatedMeta,
@@ -112,6 +114,31 @@ export const useDeleteGeoRegion = () => {
       toast.error(
         err?.message || t('geo_delete_failed', 'Failed to delete geo region')
       );
+    },
+  });
+};
+
+/**
+ * Bulk edit. No toasts here: the bulk modal owns the progress / result /
+ * error UI, so the caller handles `mutateAsync` results and failures.
+ */
+export const useBulkUpdateGeoRegions = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<GeoRegionBulkResult, any, GeoRegionBulkPayload>({
+    mutationFn: async (payload) => {
+      const res: any = await client.geoRegions.bulkUpdate(payload);
+      const d = res?.data ?? res ?? {};
+      return {
+        matched: Number(d.matched ?? 0),
+        updated: Number(d.updated ?? 0),
+        skipped: Number(d.skipped ?? 0),
+        failed: Number(d.failed ?? 0),
+        failures: Array.isArray(d.failures) ? d.failures : [],
+      };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [ROOT_KEY] });
     },
   });
 };

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Megaphone } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import Spinner from '@/components/ui/spinner';
 import AdminPageShell from '@/components/ui/admin-page-shell';
 import OffersPopupsList from '@/components/offers-popups/OffersPopupsList';
@@ -10,6 +11,7 @@ import { OfferPopup } from '@/types/settings';
 import { normalizeOfferPopup } from '@/utils/offers-popup-defaults';
 
 export default function OffersPopupsPage() {
+  const { t } = useTranslation('offers-popups');
   const { data, isLoading } = useSettings();
   const { mutate: update, isPending } = useUpdateSettings();
 
@@ -30,14 +32,14 @@ export default function OffersPopupsPage() {
 
   return (
     <AdminPageShell
-      title="Offers Popups"
-      description="Configure lead-capture popups for offer pages on the website"
+      title={t('page_title')}
+      description={t('page_description')}
       icon={<Megaphone />}
       status={
         isPending ? (
           <div className="flex items-center gap-2 text-sm text-[#143087]">
             <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-[#143087]" />
-            Saving…
+            {t('saving')}
           </div>
         ) : null
       }

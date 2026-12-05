@@ -4,15 +4,19 @@ export const I18N_NAMESPACES = [
   'menu',
   'onboarding-screens',
   'app-analytics',
+  'insights',
   'attachments',
   'statistics',
   'highlights',
   'settings',
   'reservations',
+  'b2b-invoices',
+  'center-account',
   'blogs',
   'faqs',
   'client-review',
   'campaigns',
+  'offers-popups',
 ] as const;
 
 export type I18nNamespace = (typeof I18N_NAMESPACES)[number];

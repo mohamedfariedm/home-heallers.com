@@ -368,8 +368,19 @@ export function ReservationViewContent({
               #{reservation?.id ?? '—'}
             </p>
             <p className="mt-1 text-sm text-gray-600">{patientName}</p>
+            {reservation?.referral_id ? (
+              <p className="mt-1 font-mono text-xs text-gray-500">
+                {t('referral_id', 'Referral ID')}: {reservation.referral_id}
+              </p>
+            ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <Badge
+              color={reservation?.billing_type === 'b2b' ? 'info' : 'primary'}
+              className="uppercase"
+            >
+              {reservation?.billing_type === 'b2b' ? 'b2b' : 'b2c'}
+            </Badge>
             <span
               className={cn(
                 'rounded-full border px-3 py-1 text-xs font-semibold',

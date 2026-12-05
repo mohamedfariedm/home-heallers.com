@@ -1,7 +1,7 @@
 'use client';
 
 import Spinner from '@/components/ui/spinner';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useDoctor, type DoctorHistoryFilters } from '@/framework/doctors';
 import DoctorProfileView from '@/app/shared/doctors/profile';
 import { ActionIcon } from '@/components/ui/action-icon';
@@ -11,9 +11,17 @@ import { useMemo, useState } from 'react';
 export default function DoctorProfilePage() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const id = params?.id as string;
-  const [historyFilters, setHistoryFilters] = useState<DoctorHistoryFilters>({});
-  const { data, isLoading } = useDoctor(id, historyFilters);
+  // ?patient=<id> opens the booking history already filtered on that patient
+  // (used by the "Doctors" card on the patient profile).
+  const patientParam = Number(searchParams?.get('patient'));
+  const initialPatientId =
+    Number.isInteger(patientParam) && patientParam > 0 ? patientParam : undefined;
+  const [historyFilters, setHistoryFilters] = useState<DoctorHistoryFilters>(
+    () => ({ history_client_id: initialPatientId })
+  );
+  const { data, isLoading, isFetching } = useDoctor(id, historyFilters);
 
   const doctor = useMemo(() => {
     if (!data) return null;
@@ -43,7 +51,8 @@ export default function DoctorProfilePage() {
           doctor={doctor}
           historyFilters={historyFilters}
           onHistoryFiltersChange={setHistoryFilters}
-          isHistoryLoading={isLoading}
+          isHistoryLoading={isFetching}
+          defaultTab={initialPatientId ? 'history' : 'overview'}
         />
       ) : (
         <div className="rounded-lg border border-gray-200 p-6 text-center text-sm text-gray-600">

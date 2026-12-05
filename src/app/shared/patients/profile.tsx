@@ -5,10 +5,18 @@ import Link from 'next/link';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { ActionIcon } from '@/components/ui/action-icon';
+import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/datepicker';
+import Spinner from '@/components/ui/spinner';
 import EyeIcon from '@/components/icons/eye';
+import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 import { usePermissions } from '@/context/PermissionsContext';
 import WalletTab from '@/app/shared/wallet/wallet-tab';
+import PatientDoctorsSection from '@/app/shared/patients/doctors-section';
+import PatientDoctorFilter from '@/app/shared/patients/doctor-filter';
+import type { PatientHistoryFilters, PatientHistorySummary } from '@/framework/patients';
+import { resolveLocalizedNameOrFallback } from '@/utils/resolve-localized-name';
 import {
   PiCalendarBold,
   PiPhoneBold,
@@ -50,12 +58,28 @@ type Reservation = {
     time_period: string;
     status: number | string;
     status_label: string;
+    doctor_id?: number | null;
+    doctor?: { id: number; name?: { ar?: string; en?: string } | null } | null;
   }>;
   attachments?: Attachment[];
   review?: any;
 };
 
-export default function PatientProfileView({ patient }: { patient: any }) {
+type PatientProfileViewProps = {
+  patient: any;
+  historyFilters?: PatientHistoryFilters;
+  onHistoryFiltersChange?: (filters: PatientHistoryFilters) => void;
+  isHistoryLoading?: boolean;
+  defaultTab?: 'overview' | 'reservations' | 'attachments' | 'wallet';
+};
+
+export default function PatientProfileView({
+  patient,
+  historyFilters = {},
+  onHistoryFiltersChange,
+  isHistoryLoading = false,
+  defaultTab = 'overview',
+}: PatientProfileViewProps) {
   const name =
     patient?.name?.en ??
     patient?.name?.ar ??
@@ -64,7 +88,15 @@ export default function PatientProfileView({ patient }: { patient: any }) {
   const isFemale = patient?.gender === 'female';
   const { permissions } = usePermissions();
   const canViewWallet = permissions.includes('wallet.view');
-  const [activeTab, setActiveTab] = useState<'overview' | 'reservations' | 'attachments' | 'wallet'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'reservations' | 'attachments' | 'wallet'>(defaultTab);
+
+  // Backend totals for the active filters. Older backends don't send it.
+  const summary: PatientHistorySummary | undefined = patient?.history_summary;
+  const hasActiveFilters = Boolean(
+    historyFilters.history_doctor_id ||
+      historyFilters.history_date_from ||
+      historyFilters.history_date_to
+  );
 
   const kpis = useMemo(() => {
     const reservations = Array.isArray(patient?.reservations) ? patient.reservations : [];
@@ -72,12 +104,50 @@ export default function PatientProfileView({ patient }: { patient: any }) {
     const completed = sessions.filter(
       (s: any) => String(s.status ?? '').toLowerCase() === 'completed'
     ).length;
+    // The summary only replaces the local count while a filter is on, so unfiltered numbers stay as before.
+    const useSummary = hasActiveFilters && summary;
     return {
-      reservationsCount: reservations.length,
-      sessionsCount: sessions.length,
-      completedSessions: completed,
+      reservationsCount: useSummary ? summary.reservations_count : reservations.length,
+      sessionsCount: useSummary ? summary.sessions_count : sessions.length,
+      completedSessions: useSummary ? summary.completed_sessions_count : completed,
     };
-  }, [patient]);
+  }, [patient, summary, hasActiveFilters]);
+
+  const rangeStart = historyFilters.history_date_from
+    ? dayjs(historyFilters.history_date_from).toDate()
+    : null;
+  const rangeEnd = historyFilters.history_date_to
+    ? dayjs(historyFilters.history_date_to).toDate()
+    : null;
+
+  function handleDateRangeChange(dates: [Date | null, Date | null]) {
+    const [start, end] = dates;
+    onHistoryFiltersChange?.({
+      ...historyFilters,
+      history_date_from: start ? dayjs(start).format('YYYY-MM-DD') : undefined,
+      history_date_to: end ? dayjs(end).format('YYYY-MM-DD') : undefined,
+    });
+  }
+
+  function handleDoctorChange(doctorId: number | undefined) {
+    onHistoryFiltersChange?.({ ...historyFilters, history_doctor_id: doctorId });
+  }
+
+  function clearFilters() {
+    onHistoryFiltersChange?.({});
+  }
+
+  // Name of the selected doctor, from the sessions the backend returned for this filter.
+  const selectedDoctor =
+    historyFilters.history_doctor_id != null
+      ? ((patient?.reservations ?? [])
+          .flatMap((r: Reservation) => r.sessions ?? [])
+          .find((s: { doctor_id?: number | null }) => s.doctor_id === historyFilters.history_doctor_id)
+          ?.doctor ?? null)
+      : null;
+  const selectedDoctorName = selectedDoctor?.name
+    ? resolveLocalizedNameOrFallback(selectedDoctor.name)
+    : null;
 
   function isImage(mimeOrUrl?: string) {
     if (!mimeOrUrl) return false;
@@ -197,12 +267,86 @@ export default function PatientProfileView({ patient }: { patient: any }) {
         </div>
       )}
 
+      {activeTab === 'reservations' && patient?.id != null && (
+        <PatientDoctorsSection
+          patientId={patient.id}
+          dateFrom={historyFilters.history_date_from}
+          dateTo={historyFilters.history_date_to}
+        />
+      )}
+
       {activeTab === 'reservations' && (
         <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-          <div className="mb-4 flex items-center justify-between">
-            <Text className="text-base font-semibold">Reservations</Text>
-            <Badge rounded="md" className="bg-gray-100">{patient?.reservations?.length ?? 0}</Badge>
+          <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2">
+              <Text className="text-base font-semibold">Reservations</Text>
+              <Badge rounded="md" className="bg-gray-100">{patient?.reservations?.length ?? 0}</Badge>
+              {isHistoryLoading ? <Spinner size="sm" className="ms-2" /> : null}
+            </div>
+            <div className="flex flex-wrap items-end gap-2">
+              {patient?.id != null ? (
+                <PatientDoctorFilter
+                  patientId={patient.id}
+                  value={historyFilters.history_doctor_id}
+                  dateFrom={historyFilters.history_date_from}
+                  dateTo={historyFilters.history_date_to}
+                  onChange={handleDoctorChange}
+                />
+              ) : null}
+              <div className="min-w-[240px]">
+                <DatePicker
+                  selectsRange
+                  startDate={rangeStart}
+                  endDate={rangeEnd}
+                  onChange={(dates) =>
+                    handleDateRangeChange(dates as [Date | null, Date | null])
+                  }
+                  placeholderText="Filter by session date range"
+                  dateFormat="dd MMM yyyy"
+                  inputProps={{ size: 'sm', label: 'Session dates' }}
+                />
+              </div>
+              {hasActiveFilters && (
+                <Button size="sm" variant="outline" onClick={clearFilters}>
+                  Clear
+                </Button>
+              )}
+            </div>
           </div>
+
+          {historyFilters.history_doctor_id != null && summary ? (
+            <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+              <span className="font-semibold">
+                {selectedDoctorName ?? `Doctor #${historyFilters.history_doctor_id}`}
+              </span>{' '}
+              completed{' '}
+              <span className="font-semibold">{summary.completed_sessions_count}</span>{' '}
+              {summary.completed_sessions_count === 1 ? 'session' : 'sessions'} for{' '}
+              <span className="font-semibold">{name}</span>
+              {' '}({summary.sessions_count} total
+              {historyFilters.history_date_from || historyFilters.history_date_to
+                ? ' in the selected dates'
+                : ''}
+              ).
+            </div>
+          ) : summary ? (
+            <div className="mb-4 text-sm text-gray-600">
+              <span className="font-semibold">{summary.completed_doctors_count}</span>{' '}
+              {summary.completed_doctors_count === 1 ? 'doctor' : 'doctors'} completed
+              sessions ·{' '}
+              <span className="font-semibold">{summary.completed_sessions_count}</span>{' '}
+              completed of {summary.sessions_count} sessions
+            </div>
+          ) : null}
+
+          {hasActiveFilters && (patient?.reservations ?? []).length === 0 ? (
+            <div className="rounded-lg border border-dashed border-gray-200 p-8 text-center text-sm text-gray-600">
+              {historyFilters.history_doctor_id != null
+                ? 'No sessions found for this patient and doctor.'
+                : 'No sessions found for the selected dates.'}
+            </div>
+          ) : null}
+
           <div className="space-y-4">
             {(patient?.reservations ?? []).map((r: Reservation) => (
               <div key={r.id} className="rounded-lg border border-gray-200 p-4">
@@ -238,11 +382,16 @@ export default function PatientProfileView({ patient }: { patient: any }) {
                               <PiClockBold className="h-4 w-4 text-amber-600" />
                             )}
                           </div>
-                          <div className="grid flex-1 grid-cols-5 items-center gap-2 text-sm">
+                          <div className="grid flex-1 grid-cols-6 items-center gap-2 text-sm">
                             <div className="font-medium">#{s.id}</div>
                             <div>{new Date(s.date).toLocaleDateString()}</div>
                             <div className="text-gray-700">{new Date(s.time).toLocaleString()}</div>
                             <div className="uppercase text-gray-600">{s.time_period}</div>
+                            <div className="truncate text-gray-700" title="Doctor">
+                              {s.doctor?.name
+                                ? resolveLocalizedNameOrFallback(s.doctor.name)
+                                : '—'}
+                            </div>
                             <div className="flex items-center">
                               <Badge rounded="sm">{s.status_label}</Badge>
                             </div>

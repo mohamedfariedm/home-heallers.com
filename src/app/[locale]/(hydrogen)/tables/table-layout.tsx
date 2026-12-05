@@ -26,6 +26,8 @@ type TableLayoutProps = {
   type?: string;
   customSize?: string;
   canExport?: boolean;
+  /** Tooltip on the default export button (e.g. masked mobiles). */
+  exportHint?: string;
   canImport?: boolean;
   canCreate?: boolean;
   exportElement?: React.ReactNode;
@@ -48,6 +50,7 @@ export default function TableLayout({
   role,
   type,
   canExport = true,
+  exportHint,
   canImport = true,
   canCreate = true,
   exportElement,
@@ -74,6 +77,7 @@ export default function TableLayout({
             header={'excel'}
             type={type}
             role={role}
+            hint={exportHint}
             className={cn(adminSecondaryButtonClass, 'text-xs sm:text-sm')}
           />
         ))}

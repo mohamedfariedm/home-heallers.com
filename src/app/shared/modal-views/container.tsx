@@ -19,6 +19,8 @@ export default function GlobalModal() {
       isOpen={isOpen}
       onClose={() => {
         if (document.querySelector('[data-floating-datepicker]')) return;
+        // A running job (e.g. geo regions bulk update) must not be dismissed.
+        if (document.querySelector('[data-modal-locked]')) return;
         closeModal();
       }}
       customSize={customSize}

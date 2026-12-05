@@ -16,7 +16,11 @@ type ExportButtonProps = {
   className?: string;
   role?: string;
   type?: string;
+  /** Tooltip, e.g. "Mobile numbers will be masked". */
+  hint?: string;
 };
+
+const NO_PERMISSION_MESSAGE = 'You do not have permission to export.';
 
 const XLSX_MIME =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -112,6 +116,7 @@ export default function ExportButton({
   fileName,
   className,
   role,
+  hint,
 }: ExportButtonProps) {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
@@ -181,6 +186,10 @@ export default function ExportButton({
       const json = axios.isAxiosError(error)
         ? await readJsonBody(error.response?.data)
         : undefined;
+      if (status === 403) {
+        toast.error(NO_PERMISSION_MESSAGE);
+        return;
+      }
       toast.error(
         json?.message || (status ? `Export failed (${status})` : 'Export failed')
       );
@@ -195,6 +204,7 @@ export default function ExportButton({
       onClick={handleClick}
       isLoading={loading}
       disabled={loading}
+      title={hint}
       className={cn('w-full @lg:w-auto', className)}
     >
       <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />

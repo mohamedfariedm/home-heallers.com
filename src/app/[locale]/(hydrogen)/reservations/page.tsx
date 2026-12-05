@@ -6,10 +6,11 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import ReservationsTable from '@/app/shared/reservations/table';
 import { useReservations } from '@/framework/reservations';
-import CreateOrUpdateReservation from '@/app/shared/reservations/reservations-form';
+import CreateReservationEntry from '@/app/shared/reservations/create-reservation-entry';
 import ReservationStatistics from '@/app/shared/reservations/reservation-statistics';
 import { usePermissions } from '@/context/PermissionsContext';
 import { resolveReservationsPermissions } from '@/app/shared/reservations/permissions';
+import { resolveExportAccess } from '@/app/shared/export-permissions';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
 import { ensureDefaultDateParams } from '@/utils/default-date-range';
 
@@ -30,6 +31,7 @@ export default function ReservationsTablePage() {
   const searchParams = useSearchParams();
   const { permissions } = usePermissions();
   const reservationPermissions = resolveReservationsPermissions(permissions);
+  const exportAccess = resolveExportAccess(permissions, 'reservations');
 
   useEnsureDefaultDateRange({ mode: 'monthToDate' });
   
@@ -71,13 +73,14 @@ export default function ReservationsTablePage() {
         header="Client,Created At"
         createName={reservationPermissions.create ? 'Create Reservation' : undefined}
         createElementButton={
-          reservationPermissions.create ? <CreateOrUpdateReservation /> : undefined
+          reservationPermissions.create ? <CreateReservationEntry /> : undefined
         }
         customSize="960px"
         importButton={reservationPermissions.import ? 'reservations/import' : undefined}
         canCreate={reservationPermissions.create}
         canImport={reservationPermissions.import}
         canExport={reservationPermissions.export}
+        exportHint={exportAccess.hint}
       >
 
 

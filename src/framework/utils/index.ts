@@ -303,7 +303,17 @@ class Client {
     }
     patients = {
         all: (param: string) => HttpClient.get(`${routes.patients.index}?${param}`),
-        findOne: (id: number) => HttpClient.get(`${routes.patients.index}/${id}`),
+        findOne: (
+            id: number,
+            params?: {
+                history_doctor_id?: number;
+                history_date_from?: string;
+                history_date_to?: string;
+                history_session_status?: string;
+            }
+        ) => HttpClient.get(`${routes.patients.index}/${id}`, params),
+        doctors: (id: number, params?: { date_from?: string; date_to?: string }) =>
+            HttpClient.get<any>(`${routes.patients.index}/${id}/doctors`, params),
         create: (input: any) => HttpClient.post(`${routes.patients.index}`, input),
         update: (input: any) => HttpClient.patch(`${routes.patients.index}/${input.lead_id}`, input),
         updateFields: (input: {
@@ -320,8 +330,15 @@ class Client {
         all: (param: string) => HttpClient.get(`${routes.doctors.index}?${param}`),
         findOne: (
             id: number,
-            params?: { history_date_from?: string; history_date_to?: string }
+            params?: {
+                history_date_from?: string;
+                history_date_to?: string;
+                history_client_id?: number;
+                history_session_status?: string;
+            }
         ) => HttpClient.get(`${routes.doctors.index}/${id}`, params),
+        patients: (id: number, params?: Record<string, unknown>) =>
+            HttpClient.get<any>(`${routes.doctors.index}/${id}/patients`, params),
         create: (input: any) => HttpClient.post(`${routes.doctors.index}`, input),
         update: (input: any) => HttpClient.patch(`${routes.doctors.index}/${input.doctor_id}`, input),
         delete: (input: { doctor_id: number[] }) => HttpClient.delete(`${routes.doctors.index}/${input.doctor_id}`),
@@ -488,7 +505,88 @@ class Client {
         create: (input: any) => HttpClient.post(`${routes.centers.index}`, input),
         update: (input: any) => HttpClient.put(`${routes.centers.index}/${input.id}`, input),
         delete: (input: { id: number }) => HttpClient.delete(`${routes.centers.index}/${input.id}`),
-        findOne: (id: number) => HttpClient.get(`${routes.centers.index}/${id}`)
+        findOne: (id: number) => HttpClient.get(`${routes.centers.index}/${id}`),
+        servicePrices: (centerId: number) =>
+            HttpClient.get(`${routes.centers.index}/${centerId}/service-prices`),
+        upsertServicePrice: (centerId: number, input: any) =>
+            HttpClient.post(`${routes.centers.index}/${centerId}/service-prices`, input),
+        deleteServicePrice: (centerId: number, priceId: number) =>
+            HttpClient.delete(`${routes.centers.index}/${centerId}/service-prices/${priceId}`),
+        b2bContext: (centerId: number, serviceId: number | string) =>
+            HttpClient.get(
+                `${routes.centers.index}/${centerId}/b2b-context?service_id=${serviceId}`
+            ),
+        /* ---- phase 3: statement of account / receipts ---- */
+        statement: (centerId: number, param: string) =>
+            HttpClient.get(`${routes.centers.index}/${centerId}/statement?${param}`),
+        statementPdfBlob: async (centerId: number, param: string) => {
+            const res = await request.get(
+                `${routes.centers.index}/${centerId}/statement/pdf?${param}`,
+                {
+                    responseType: 'blob',
+                }
+            );
+            return res.data as Blob;
+        },
+        statementSendPreview: (centerId: number, param: string) =>
+            HttpClient.get(
+                `${routes.centers.index}/${centerId}/statement/send-preview?${param}`
+            ),
+        statementSend: (
+            centerId: number,
+            input: { to: string; from: string; to_date: string }
+        ) => HttpClient.post(`${routes.centers.index}/${centerId}/statement/send`, input),
+        accountSummary: (centerId: number) =>
+            HttpClient.get(`${routes.centers.index}/${centerId}/account-summary`),
+        receipts: (centerId: number, param: string) =>
+            HttpClient.get(`${routes.centers.index}/${centerId}/receipts?${param}`),
+        createReceipt: (centerId: number, formData: FormData) =>
+            HttpClient.post(`${routes.centers.index}/${centerId}/receipts`, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            }),
+        allocateReceipt: (
+            receiptId: number | string,
+            input: { allocations: { invoice_id: number; amount: number | string }[] }
+        ) => HttpClient.post(`/receipts/${receiptId}/allocate`, input),
+        voidReceipt: (receiptId: number | string, input: { reason: string }) =>
+            HttpClient.post(`/receipts/${receiptId}/void`, input),
+    }
+    b2b = {
+        createReservation: (input: any) => HttpClient.post(`/b2b/reservations`, input),
+        sessions: (param: string) => HttpClient.get(`/b2b/sessions?${param}`),
+        verifySession: (reservationDateId: number) =>
+            HttpClient.post(`/b2b/sessions/${reservationDateId}/verify`, {}),
+        unverifySession: (reservationDateId: number) =>
+            HttpClient.post(`/b2b/sessions/${reservationDateId}/unverify`, {}),
+        verifyBulk: (ids: number[]) =>
+            HttpClient.post(`/b2b/sessions/verify-bulk`, { ids }),
+        invoices: (param: string) => HttpClient.get(`/b2b/invoices?${param}`),
+        invoice: (id: number | string) => HttpClient.get(`/b2b/invoices/${id}`),
+        previewInvoices: (input: any) =>
+            HttpClient.post(`/b2b/invoices/preview`, input),
+        issueInvoices: (input: any) => HttpClient.post(`/b2b/invoices`, input),
+        retryInvoice: (id: number | string) =>
+            HttpClient.post(`/b2b/invoices/${id}/retry`, {}),
+        creditNote: (id: number | string, input: any) =>
+            HttpClient.post(`/b2b/invoices/${id}/credit-note`, input),
+        debitNote: (id: number | string, input: any) =>
+            HttpClient.post(`/b2b/invoices/${id}/debit-note`, input),
+        sendPreview: (id: number | string) =>
+            HttpClient.get(`/b2b/invoices/${id}/send-preview`),
+        send: (id: number | string, input: { to: string }) =>
+            HttpClient.post(`/b2b/invoices/${id}/send`, input),
+        invoicePdfBlob: async (id: number | string) => {
+            const res = await request.get(`/b2b/invoices/${id}/pdf`, {
+                responseType: 'blob',
+            });
+            return res.data as Blob;
+        },
+        invoiceXmlBlob: async (id: number | string) => {
+            const res = await request.get(`/b2b/invoices/${id}/xml`, {
+                responseType: 'blob',
+            });
+            return res.data as Blob;
+        },
     }
     states = {
         all: (param: string) => HttpClient.get(`${routes.states.index}?${param}`),
@@ -975,6 +1073,22 @@ class Client {
             HttpClient.get('/analytics/active-users', params),
     };
 
+    /** Business insights — Laravel endpoints under /api/admin/insights (permission: insights). */
+    insights = {
+        funnel: (params?: Record<string, unknown>) =>
+            HttpClient.get('/insights/funnel', params),
+        channelCohort: (params?: Record<string, unknown>) =>
+            HttpClient.get('/insights/channel-cohort', params),
+        reconciliation: (params?: Record<string, unknown>) =>
+            HttpClient.get('/insights/reconciliation', params),
+        coupons: (params?: Record<string, unknown>) =>
+            HttpClient.get('/insights/coupons', params),
+        cancellationQuality: (params?: Record<string, unknown>) =>
+            HttpClient.get('/insights/cancellation-quality', params),
+        capacityDemand: (params?: Record<string, unknown>) =>
+            HttpClient.get('/insights/capacity-demand', params),
+    };
+
     /**
      * Work Management — Laravel endpoints under /api/admin/work.
      * Enable with NEXT_PUBLIC_WM_BACKEND=laravel (see docs/work-management-api.md).
@@ -1195,6 +1309,7 @@ class Client {
         delete: (id: string | number) => HttpClient.delete(`/geo-regions/${id}`),
         toggleActive: (id: string | number) =>
             HttpClient.post(`/geo-regions/${id}/toggle-active`, {}),
+        bulkUpdate: (input: any) => HttpClient.patch<any>('/geo-regions/bulk', input),
         visits: (id: string | number, param = '') =>
             HttpClient.get(`/geo-regions/${id}/visits${param ? `?${param}` : ''}`),
     };

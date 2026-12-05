@@ -234,6 +234,14 @@ export default function RegionForm({ initialValues }: RegionFormProps) {
         });
     });
 
+    // The server requires a coupon on every region (no "no coupon" option).
+    if (!couponId) {
+      found.market_coupon_id = t(
+        'geo_coupon_required',
+        'Pick a coupon for this region'
+      );
+    }
+
     const shape = validateShape(points, true);
     if (shape) {
       const [k, d] = SHAPE_ERROR_KEY[shape];
@@ -286,7 +294,7 @@ export default function RegionForm({ initialValues }: RegionFormProps) {
       push_body: { ar: pushBody.ar.trim(), en: pushBody.en.trim() },
       points,
       priority: Number(priority),
-      market_coupon_id: couponId,
+      market_coupon_id: couponId as string,
       is_active: isActive,
       expires_at: expiresAt ? expiresAt.toISOString() : null,
     };
@@ -387,6 +395,8 @@ export default function RegionForm({ initialValues }: RegionFormProps) {
                   clearError('market_coupon_id');
                 }}
                 lang={uiLang}
+                allowNone={false}
+                label={`${t('geo_field_coupon', 'Coupon')} *`}
                 currentCoupon={initialValues?.coupon}
                 error={errors.market_coupon_id}
                 disabled={isSaving}

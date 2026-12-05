@@ -6,6 +6,8 @@ import { useState } from 'react';
 import CreateOrUpdateCustomerSupport from '@/app/shared/customer-suport/suport-form';
 import CustomerSuportTable from '@/app/shared/customer-suport/table';
 import { useCustomerSupport } from '@/framework/customer-suport';
+import { usePermissions } from '@/context/PermissionsContext';
+import { resolveExportAccess } from '@/app/shared/export-permissions';
 // export const metadata = {
 //   ...metaObject('Enhanced Table'),
 // };
@@ -25,6 +27,8 @@ const pageHeader = {
 
 export default function CountriesTablePage() {
   const searchParams = useSearchParams();
+  const { permissions } = usePermissions();
+  const exportAccess = resolveExportAccess(permissions, 'customer_supports');
   const params = new URLSearchParams(searchParams);
   if (!params.get('page')) params.set('page', '1');
   if (!params.get('limit')) params.set('limit', '10');
@@ -47,6 +51,8 @@ export default function CountriesTablePage() {
         rows: selectedRowKeys,
       }}
       fileName="customer-supports-marketing"
+      canExport={exportAccess.canExport}
+      exportHint={exportAccess.hint}
       header="User,Created At"
       createName="Create Customer Support"
       createElementButton={<CreateOrUpdateCustomerSupport type="marketing" />}

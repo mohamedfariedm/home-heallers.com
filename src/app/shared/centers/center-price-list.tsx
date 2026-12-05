@@ -1,0 +1,246 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import Spinner from '@/components/ui/spinner';
+import { useServices } from '@/framework/services';
+import {
+  useCenterServicePrices,
+  useDeleteCenterServicePrice,
+  useUpsertCenterServicePrice,
+} from '@/framework/centers';
+import { resolveLocalizedName } from '@/utils/resolve-localized-name';
+import type { CenterServicePrice } from '@/types/b2b';
+import toast from 'react-hot-toast';
+
+type Props = {
+  centerId: number;
+};
+
+const emptyForm = {
+  service_id: '',
+  unit_price: '',
+  price_includes_vat: false,
+  discount_pct: '0',
+  is_active: true,
+};
+
+export default function CenterPriceList({ centerId }: Props) {
+  const { data, isLoading } = useCenterServicePrices(centerId);
+  const { data: servicesData, isLoading: servicesLoading } = useServices(
+    'limit=1000'
+  );
+  const { mutate: upsert, isPending: saving } =
+    useUpsertCenterServicePrice(centerId);
+  const { mutate: remove, isPending: deleting } =
+    useDeleteCenterServicePrice(centerId);
+
+  const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState<number | null>(null);
+
+  const prices: CenterServicePrice[] = useMemo(() => {
+    const raw = (data as any)?.data ?? data ?? [];
+    return (Array.isArray(raw) ? raw : []) as CenterServicePrice[];
+  }, [data]);
+
+  const services = useMemo(() => {
+    const list = servicesData?.data ?? [];
+    return Array.isArray(list) ? list : [];
+  }, [servicesData]);
+
+  const startEdit = (row: CenterServicePrice) => {
+    setEditingId(row.id);
+    setForm({
+      service_id: String(row.service_id),
+      unit_price: String(row.unit_price ?? ''),
+      price_includes_vat: !!row.price_includes_vat,
+      discount_pct: String(row.discount_pct ?? '0'),
+      is_active: row.is_active !== false,
+    });
+  };
+
+  const resetForm = () => {
+    setEditingId(null);
+    setForm(emptyForm);
+  };
+
+  const onSave = () => {
+    if (!form.service_id) {
+      toast.error('Select a service');
+      return;
+    }
+    if (!form.unit_price || Number(form.unit_price) < 0) {
+      toast.error('Enter a valid unit price');
+      return;
+    }
+    upsert(
+      {
+        service_id: Number(form.service_id),
+        unit_price: form.unit_price,
+        price_includes_vat: form.price_includes_vat,
+        discount_pct: form.discount_pct || 0,
+        is_active: form.is_active,
+      },
+      { onSuccess: () => resetForm() }
+    );
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-8">
+        <Spinner size="lg" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4 px-6 pb-4">
+      <div className="rounded-lg border border-gray-200 p-4 space-y-3">
+        <p className="text-sm font-medium text-gray-800">
+          {editingId ? 'Edit price' : 'Add / upsert price'}
+        </p>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              Service *
+            </label>
+            <select
+              value={form.service_id}
+              disabled={!!editingId || servicesLoading}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, service_id: e.target.value }))
+              }
+              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            >
+              <option value="">Select service</option>
+              {services.map((s: any) => (
+                <option key={s.id} value={s.id}>
+                  {resolveLocalizedName(s.name)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <Input
+            label="Unit price *"
+            type="number"
+            step="0.01"
+            min="0"
+            value={form.unit_price}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, unit_price: e.target.value }))
+            }
+          />
+          <Input
+            label="Discount %"
+            type="number"
+            step="0.01"
+            min="0"
+            max="100"
+            value={form.discount_pct}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, discount_pct: e.target.value }))
+            }
+          />
+          <div className="flex flex-col justify-end gap-2 pb-1">
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={form.price_includes_vat}
+                onChange={() =>
+                  setForm((f) => ({
+                    ...f,
+                    price_includes_vat: !f.price_includes_vat,
+                  }))
+                }
+              />
+              Price includes VAT
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={form.is_active}
+                onChange={() =>
+                  setForm((f) => ({ ...f, is_active: !f.is_active }))
+                }
+              />
+              Active
+            </label>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Button type="button" onClick={onSave} disabled={saving}>
+            {saving ? <Spinner size="sm" className="me-2" /> : null}
+            {editingId ? 'Update' : 'Save'}
+          </Button>
+          {editingId ? (
+            <Button type="button" variant="outline" onClick={resetForm}>
+              Cancel
+            </Button>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="overflow-x-auto rounded-lg border border-gray-200">
+        <table className="min-w-full text-sm">
+          <thead className="bg-gray-50 text-left">
+            <tr>
+              <th className="px-3 py-2">Service</th>
+              <th className="px-3 py-2">Unit price</th>
+              <th className="px-3 py-2">VAT incl.</th>
+              <th className="px-3 py-2">Discount %</th>
+              <th className="px-3 py-2">Active</th>
+              <th className="px-3 py-2">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {prices.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-3 py-6 text-center text-gray-500">
+                  No prices yet
+                </td>
+              </tr>
+            ) : (
+              prices.map((row) => (
+                <tr key={row.id} className="border-t border-gray-100">
+                  <td className="px-3 py-2">
+                    {resolveLocalizedName(row.service?.name) ||
+                      `#${row.service_id}`}
+                  </td>
+                  <td className="px-3 py-2">{row.unit_price}</td>
+                  <td className="px-3 py-2">
+                    {row.price_includes_vat ? 'Yes' : 'No'}
+                  </td>
+                  <td className="px-3 py-2">{row.discount_pct}</td>
+                  <td className="px-3 py-2">
+                    {row.is_active ? 'Yes' : 'No'}
+                  </td>
+                  <td className="px-3 py-2">
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => startEdit(row)}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={deleting}
+                        onClick={() => remove(row.id)}
+                      >
+                        Delete
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

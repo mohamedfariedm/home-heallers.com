@@ -1,8 +1,9 @@
 'use client';
 
 import Spinner from '@/components/ui/spinner';
-import { useParams, useRouter } from 'next/navigation';
-import { usePatient } from '@/framework/patients';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useMemo, useState } from 'react';
+import { usePatient, type PatientHistoryFilters } from '@/framework/patients';
 import PatientProfileView from '@/app/shared/patients/profile';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { PiArrowLeftBold } from 'react-icons/pi';
@@ -10,8 +11,30 @@ import { PiArrowLeftBold } from 'react-icons/pi';
 export default function PatientProfilePage() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const id = params?.id as string;
-  const { data, isLoading } = usePatient(id);
+  // ?doctor=<id> opens the reservations already filtered on that doctor.
+  const doctorParam = Number(searchParams?.get('doctor'));
+  const initialDoctorId =
+    Number.isInteger(doctorParam) && doctorParam > 0 ? doctorParam : undefined;
+  const [historyFilters, setHistoryFilters] = useState<PatientHistoryFilters>(
+    () => ({ history_doctor_id: initialDoctorId })
+  );
+  const hasFilters = Boolean(
+    historyFilters.history_doctor_id ||
+      historyFilters.history_date_from ||
+      historyFilters.history_date_to
+  );
+  const { data, isLoading, isFetching } = usePatient(
+    id,
+    true,
+    hasFilters ? historyFilters : undefined
+  );
+
+  const patient = useMemo(() => {
+    if (!data) return null;
+    return Array.isArray(data?.data) ? data.data[0] : (data?.data ?? data);
+  }, [data]);
 
   return (
     <div className="space-y-6">
@@ -27,17 +50,17 @@ export default function PatientProfilePage() {
         <h1 className="text-lg font-semibold">Patient profile</h1>
       </div>
 
-      {isLoading ? (
+      {isLoading && !patient ? (
         <div className="flex h-40 items-center justify-center">
           <Spinner size="lg" />
         </div>
-      ) : data ? (
+      ) : patient ? (
         <PatientProfileView
-          patient={
-            Array.isArray(data?.data)
-              ? data.data[0]
-              : (data?.data ?? data)
-          }
+          patient={patient}
+          historyFilters={historyFilters}
+          onHistoryFiltersChange={setHistoryFilters}
+          isHistoryLoading={isFetching}
+          defaultTab={initialDoctorId ? 'reservations' : 'overview'}
         />
       ) : (
         <div className="rounded-lg border border-gray-200 p-6 text-center text-sm text-gray-600">
@@ -47,4 +70,3 @@ export default function PatientProfilePage() {
     </div>
   );
 }
-

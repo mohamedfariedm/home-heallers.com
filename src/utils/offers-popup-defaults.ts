@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import {
   MultilingualText,
   OfferPopup,
@@ -28,25 +29,6 @@ export const OFFER_POPUP_DEFAULTS = {
   badge_max: 25,
   button_max: 25,
 } as const;
-
-export const OFFER_POPUP_FORM_FIELD_META: Record<
-  OfferPopupFormFieldKey,
-  { label: string; validation: string }
-> = {
-  name: { label: 'Name', validation: 'Min. 2 characters' },
-  mobile: {
-    label: 'Mobile number',
-    validation: 'Saudi format, +966 5X XXX XXXX',
-  },
-  service: {
-    label: 'Service',
-    validation: 'Dropdown from services list',
-  },
-  consent: {
-    label: 'Marketing consent',
-    validation: 'Checkbox, unchecked by default',
-  },
-};
 
 export function createDefaultFormFields(
   overrides: Partial<OfferPopupFormFields> = {}
@@ -191,12 +173,15 @@ export function normalizeOfferPopup(raw: any): OfferPopup {
   };
 }
 
-export function duplicateOfferPopup(popup: OfferPopup): OfferPopup {
+export function duplicateOfferPopup(
+  popup: OfferPopup,
+  t: TFunction
+): OfferPopup {
   const normalized = normalizeOfferPopup(popup);
   return {
     ...normalized,
     id: `popup-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    name: `${normalized.name || 'Popup'} (copy)`,
+    name: t('copy_name', { name: normalized.name || t('popup') }),
     tracking: { ...normalized.tracking },
     url_rules: normalized.url_rules.map((r) => ({ ...r })),
     offer_title: { ...normalized.offer_title },
@@ -220,75 +205,80 @@ function langLenError(
   value: MultilingualText,
   max: number,
   label: string,
-  requireBoth: boolean
+  requireBoth: boolean,
+  t: TFunction
 ): string | undefined {
   if (requireBoth) {
-    if (!value.ar.trim()) return `${label} (Arabic) is required`;
-    if (!value.en.trim()) return `${label} (English) is required`;
+    if (!value.ar.trim()) return t('err_required_ar', { label });
+    if (!value.en.trim()) return t('err_required_en', { label });
   }
   if (value.ar.length > max || value.en.length > max) {
-    return `${label}: max ${max} characters per language`;
+    return t('err_max_length', { label, max });
   }
   return undefined;
 }
 
 export function validateOfferPopup(
-  popup: OfferPopup
+  popup: OfferPopup,
+  t: TFunction
 ): OfferPopupValidationErrors {
   const errors: OfferPopupValidationErrors = {};
   const p = normalizeOfferPopup(popup);
 
   if (!p.name.trim()) {
-    errors.name = 'Popup name is required';
+    errors.name = t('err_name');
   }
 
   const titleErr = langLenError(
     p.offer_title,
     OFFER_POPUP_DEFAULTS.offer_title_max,
-    'Offer title',
-    true
+    t('offer_title'),
+    true,
+    t
   );
   if (titleErr) errors.offer_title = titleErr;
 
   const badgeErr = langLenError(
     p.badge_text,
     OFFER_POPUP_DEFAULTS.badge_max,
-    'Badge text',
-    false
+    t('badge_text'),
+    false,
+    t
   );
   if (badgeErr) errors.badge_text = badgeErr;
 
   const buttonErr = langLenError(
     p.button_text,
     OFFER_POPUP_DEFAULTS.button_max,
-    'Button text',
-    true
+    t('button_text'),
+    true,
+    t
   );
   if (buttonErr) errors.button_text = buttonErr;
 
   if (!p.success_message.ar.trim() || !p.success_message.en.trim()) {
-    errors.success_message = 'Success message is required in Arabic and English';
+    errors.success_message = t('err_success_message');
   }
 
   const rules = p.url_rules.filter((r) => r.value.trim());
   if (rules.length === 0) {
-    errors.url_rules = 'At least one URL rule is required';
+    errors.url_rules = t('err_url_rules');
   }
 
   if (!p.coupon_id) {
-    errors.coupon_id = 'Select or create a promo coupon';
+    errors.coupon_id = t('err_coupon');
   }
 
   if (p.discount_type !== 'free_session') {
     if (p.discount_value == null || Number.isNaN(p.discount_value)) {
-      errors.discount_value = 'Discount value is required';
+      errors.discount_value = t('err_discount_required');
     } else if (
       p.discount_type === 'percentage' &&
       (p.discount_value < 1 || p.discount_value > 100)
     ) {
-      errors.discount_value = 'Percentage must be between 1 and 100';
+      errors.discount_value = t('err_percentage');
     } else if (p.discount_type === 'fixed' && p.discount_value < 1) {
-      errors.discount_value = 'Fixed amount must be at least 1';
+      errors.discount_value = t('err_fixed');
     }
   }
 
@@ -296,41 +286,37 @@ export function validateOfferPopup(
     const start = new Date(p.start_date);
     const end = new Date(p.end_date);
     if (end < start) {
-      errors.dates = 'End date must be after start date';
+      errors.dates = t('err_dates');
     }
   }
 
   if (p.show_after_seconds < 0 || p.show_after_seconds > 120) {
-    errors.show_after_seconds = 'Must be between 0 and 120';
+    errors.show_after_seconds = t('err_range', { min: 0, max: 120 });
   }
 
   if (
     p.show_after_scroll_percent < 10 ||
     p.show_after_scroll_percent > 100
   ) {
-    errors.show_after_scroll_percent = 'Must be between 10 and 100';
+    errors.show_after_scroll_percent = t('err_range', { min: 10, max: 100 });
   }
 
   if (p.hide_after_close_days < 0 || p.hide_after_close_days > 30) {
-    errors.hide_after_close_days = 'Must be between 0 and 30';
+    errors.hide_after_close_days = t('err_range', { min: 0, max: 30 });
   }
 
   if (p.priority < 1) {
-    errors.priority = 'Priority must be at least 1';
+    errors.priority = t('err_priority');
   }
 
   const visibleFields = (
     Object.keys(p.form_fields) as OfferPopupFormFieldKey[]
   ).filter((key) => p.form_fields[key].visible);
   if (visibleFields.length === 0) {
-    errors.form_fields = 'At least one form field must be visible';
+    errors.form_fields = t('err_form_fields');
   }
 
   return errors;
-}
-
-export function isOfferPopupValid(popup: OfferPopup): boolean {
-  return Object.keys(validateOfferPopup(popup)).length === 0;
 }
 
 export function formatDiscountDisplay(
@@ -414,46 +400,60 @@ export function triggerNeedsScroll(type: OfferPopupTriggerType): boolean {
   return type === 'scroll_depth' || type === 'whichever_first';
 }
 
-export function formatUrlRulesSummary(rules: OfferPopupUrlRule[]): string {
+export function formatUrlRulesSummary(
+  rules: OfferPopupUrlRule[],
+  t: TFunction
+): string {
   const valid = rules.filter((r) => r.value.trim());
-  if (!valid.length) return 'no pages configured';
+  if (!valid.length) return t('no_pages');
   return valid
     .map((r) =>
-      r.match === 'equals' ? `equals ${r.value}` : `containing ${r.value}`
+      // \u2066…\u2069 keeps the URL left-to-right inside Arabic text
+      t(r.match === 'equals' ? 'rule_equals' : 'rule_contains', {
+        value: `\u2066${r.value}\u2069`,
+      })
     )
-    .join(', or ');
+    .join(t('rules_separator'));
 }
 
-export function formatTriggerSummary(popup: OfferPopup): string {
+export function formatTriggerSummary(popup: OfferPopup, t: TFunction): string {
+  const values = {
+    seconds: popup.show_after_seconds,
+    percent: popup.show_after_scroll_percent,
+  };
   switch (popup.trigger_type) {
     case 'time_delay':
-      return `after ${popup.show_after_seconds} seconds`;
+      return t('summary_time_delay', values);
     case 'scroll_depth':
-      return `after ${popup.show_after_scroll_percent}% scroll`;
+      return t('summary_scroll_depth', values);
     case 'exit_intent':
-      return 'on exit intent (desktop)';
+      return t('summary_exit_intent');
     case 'whichever_first':
     default:
-      return `after ${popup.show_after_seconds} seconds or ${popup.show_after_scroll_percent}% scroll, whichever comes first`;
+      return t('summary_whichever_first', values);
   }
 }
 
-export function formatFrequencySummary(popup: OfferPopup): string {
-  const max =
-    popup.max_times_per_visitor === 'once_per_session'
-      ? 'once per session'
-      : popup.max_times_per_visitor === 'once_per_day'
-        ? 'once per day'
-        : 'every visit';
-  return `${max}, hidden ${popup.hide_after_close_days} days after close`;
+export function formatFrequencySummary(
+  popup: OfferPopup,
+  t: TFunction
+): string {
+  return t('summary_frequency_value', {
+    frequency: t(`freq_${popup.max_times_per_visitor}`),
+    days: popup.hide_after_close_days,
+  });
 }
 
-export function formatDateRangeSummary(popup: OfferPopup): string {
-  if (!popup.start_date && !popup.end_date) return 'no date range set';
+export function formatDateRangeSummary(
+  popup: OfferPopup,
+  t: TFunction,
+  lang: string
+): string {
+  if (!popup.start_date && !popup.end_date) return t('no_date_range');
   const fmt = (d: string | null) => {
     if (!d) return '—';
     try {
-      return new Date(d).toLocaleDateString('en-GB', {
+      return new Date(d).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',

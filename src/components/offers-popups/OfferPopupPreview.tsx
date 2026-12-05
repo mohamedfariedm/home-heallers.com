@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { OfferPopup } from '@/types/settings';
 import {
   formatDiscountDisplay,
@@ -16,6 +17,7 @@ export default function OfferPopupPreview({
   popup,
   lang = 'ar',
 }: OfferPopupPreviewProps) {
+  const { t } = useTranslation('offers-popups');
   const p = normalizeOfferPopup(popup);
   const discount = formatDiscountDisplay(
     p.discount_type,
@@ -38,7 +40,7 @@ export default function OfferPopupPreview({
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
       <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-400">
-        Live preview ({lang.toUpperCase()})
+        {t('live_preview', { lang: lang.toUpperCase() })}
       </p>
       <div
         dir={isRtl ? 'rtl' : 'ltr'}
@@ -75,7 +77,7 @@ export default function OfferPopupPreview({
           ) : null}
           {p.form_fields.mobile.visible ? (
             <div className="flex overflow-hidden rounded-lg border border-gray-200 bg-white">
-              <span className="border-gray-200 bg-gray-100 px-2 text-[10px] leading-9 text-gray-600 ltr:border-r rtl:border-l">
+              <span dir="ltr" className="border-gray-200 bg-gray-100 px-2 text-[10px] leading-9 text-gray-600 ltr:border-r rtl:border-l">
                 +966
               </span>
               <span className="flex-1 px-2 text-[11px] leading-9 text-gray-400">

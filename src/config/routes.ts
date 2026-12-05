@@ -110,6 +110,13 @@ export const routes = {
   centers: {
     index: '/centers'
   },
+  b2bSessions: {
+    index: '/b2b-sessions',
+  },
+  b2bInvoices: {
+    index: '/b2b-invoices',
+    detail: (id: string | number) => `/b2b-invoices/${id}`,
+  },
   states: {
     index: '/states'
   },
@@ -406,6 +413,14 @@ export const routes = {
   },
   appAnalytics: {
     index: '/app-analytics',
+  },
+  insights: {
+    funnel: '/insights/funnel',
+    channelCohort: '/insights/channel-cohort',
+    reconciliation: '/insights/reconciliation',
+    coupons: '/insights/coupons',
+    cancellationQuality: '/insights/cancellation-quality',
+    capacityDemand: '/insights/capacity-demand',
   },
   work: {
     dashboard: '/work/dashboard',

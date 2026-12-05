@@ -11,7 +11,8 @@ import { DatePicker } from '@/components/ui/datepicker';
 import EyeIcon from '@/components/icons/eye';
 import Spinner from '@/components/ui/spinner';
 import { useMemo, useState } from 'react';
-import type { DoctorHistoryFilters } from '@/framework/doctors';
+import type { DoctorHistoryFilters, DoctorHistorySummary } from '@/framework/doctors';
+import DoctorPatientFilter from '@/app/shared/doctors/patient-filter';
 import {
   PiCalendarBold,
   PiPhoneBold,
@@ -75,6 +76,7 @@ type DoctorProfileViewProps = {
   historyFilters?: DoctorHistoryFilters;
   onHistoryFiltersChange?: (filters: DoctorHistoryFilters) => void;
   isHistoryLoading?: boolean;
+  defaultTab?: 'overview' | 'history' | 'attachments' | 'wallet';
 };
 
 export default function DoctorProfileView({
@@ -82,6 +84,7 @@ export default function DoctorProfileView({
   historyFilters = {},
   onHistoryFiltersChange,
   isHistoryLoading = false,
+  defaultTab = 'overview',
 }: DoctorProfileViewProps) {
   const name =
     doctor?.name?.en ?? doctor?.name?.ar ?? doctor?.name ?? '—';
@@ -90,11 +93,14 @@ export default function DoctorProfileView({
   const canViewWallet = permissions.includes('wallet.view');
   const [activeTab, setActiveTab] = useState<
     'overview' | 'history' | 'attachments' | 'wallet'
-  >('overview');
+  >(defaultTab);
 
   const history: HistoryItem[] = Array.isArray(doctor?.history)
     ? doctor.history
     : [];
+
+  // Backend totals for the active filters (date range, patient). Older backends don't send it.
+  const summary: DoctorHistorySummary | undefined = doctor?.history_summary;
 
   const kpis = useMemo(() => {
     const sessions = history.flatMap((r) => r.sessions || []);
@@ -103,10 +109,10 @@ export default function DoctorProfileView({
     ).length;
     return {
       bookingsCount: history.length,
-      sessionsCount: sessions.length,
-      completedSessions: completed,
+      sessionsCount: summary?.sessions_count ?? sessions.length,
+      completedSessions: summary?.completed_sessions_count ?? completed,
     };
-  }, [history]);
+  }, [history, summary]);
 
   const mobile = [doctor?.country_code, doctor?.mobile_number]
     .filter(Boolean)
@@ -144,14 +150,36 @@ export default function DoctorProfileView({
   function handleDateRangeChange(dates: [Date | null, Date | null]) {
     const [start, end] = dates;
     onHistoryFiltersChange?.({
+      ...historyFilters,
       history_date_from: start ? dayjs(start).format('YYYY-MM-DD') : undefined,
       history_date_to: end ? dayjs(end).format('YYYY-MM-DD') : undefined,
     });
   }
 
-  function clearDateRange() {
+  function handlePatientChange(patientId: number | undefined) {
+    onHistoryFiltersChange?.({
+      ...historyFilters,
+      history_client_id: patientId,
+    });
+  }
+
+  function clearFilters() {
     onHistoryFiltersChange?.({});
   }
+
+  const hasActiveFilters = Boolean(
+    historyFilters.history_date_from ||
+      historyFilters.history_date_to ||
+      historyFilters.history_client_id
+  );
+  const selectedPatient =
+    historyFilters.history_client_id != null
+      ? history.find((h) => h.patient?.id === historyFilters.history_client_id)
+          ?.patient
+      : null;
+  const selectedPatientName = selectedPatient?.name
+    ? resolveLocalizedNameOrFallback(selectedPatient.name)
+    : null;
 
   return (
     <div className="space-y-6">
@@ -432,6 +460,15 @@ export default function DoctorProfileView({
               ) : null}
             </div>
             <div className="flex flex-wrap items-end gap-2">
+              {doctor?.id != null ? (
+                <DoctorPatientFilter
+                  doctorId={doctor.id}
+                  value={historyFilters.history_client_id}
+                  dateFrom={historyFilters.history_date_from}
+                  dateTo={historyFilters.history_date_to}
+                  onChange={handlePatientChange}
+                />
+              ) : null}
               <div className="min-w-[240px]">
                 <DatePicker
                   selectsRange
@@ -445,18 +482,46 @@ export default function DoctorProfileView({
                   inputProps={{ size: 'sm', label: 'Session dates' }}
                 />
               </div>
-              {(historyFilters.history_date_from ||
-                historyFilters.history_date_to) && (
-                <Button size="sm" variant="outline" onClick={clearDateRange}>
+              {hasActiveFilters && (
+                <Button size="sm" variant="outline" onClick={clearFilters}>
                   Clear
                 </Button>
               )}
             </div>
           </div>
 
+          {historyFilters.history_client_id != null && summary ? (
+            <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+              <span className="font-semibold">{name}</span> completed{' '}
+              <span className="font-semibold">
+                {summary.completed_sessions_count}
+              </span>{' '}
+              {summary.completed_sessions_count === 1 ? 'session' : 'sessions'}
+              {' '}for{' '}
+              <span className="font-semibold">
+                {selectedPatientName ?? `patient #${historyFilters.history_client_id}`}
+              </span>
+              {' '}({summary.sessions_count} total
+              {historyFilters.history_date_from || historyFilters.history_date_to
+                ? ' in the selected dates'
+                : ''}
+              ).
+            </div>
+          ) : summary ? (
+            <div className="mb-4 text-sm text-gray-600">
+              <span className="font-semibold">{summary.completed_patients_count}</span>{' '}
+              {summary.completed_patients_count === 1 ? 'patient' : 'patients'} with
+              completed sessions ·{' '}
+              <span className="font-semibold">{summary.completed_sessions_count}</span>{' '}
+              completed of {summary.sessions_count} sessions
+            </div>
+          ) : null}
+
           {history.length === 0 ? (
             <div className="rounded-lg border border-dashed border-gray-200 p-8 text-center text-sm text-gray-600">
-              No bookings found for this doctor.
+              {historyFilters.history_client_id != null
+                ? 'No bookings found for this doctor and patient.'
+                : 'No bookings found for this doctor.'}
             </div>
           ) : (
             <div className="space-y-4">

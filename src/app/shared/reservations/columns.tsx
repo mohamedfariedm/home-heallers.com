@@ -375,6 +375,55 @@ export const getColumns = ({
     ),
   },
 
+  // ✅ Billing type
+  {
+    title: <HeaderCell title="Billing" />,
+    dataIndex: 'billing_type',
+    key: 'billing_type',
+    width: 90,
+    render: (billingType: string) => {
+      const type = billingType === 'b2b' ? 'b2b' : 'b2c';
+      return (
+        <Badge
+          color={type === 'b2b' ? 'info' : 'primary'}
+          className="uppercase"
+        >
+          {type}
+        </Badge>
+      );
+    },
+  },
+
+  // ✅ Referral ID (B2B)
+  {
+    title: <HeaderCell title="Referral ID" />,
+    dataIndex: 'referral_id',
+    key: 'referral_id',
+    width: 180,
+    render: (referralId: string | null) => (
+      <span className="font-mono text-xs">{referralId || '—'}</span>
+    ),
+  },
+
+  // ✅ Center
+  {
+    title: <HeaderCell title="Center" />,
+    dataIndex: 'center',
+    key: 'center',
+    width: 140,
+    render: (_: any, row: any) => {
+      const center = row?.center;
+      if (!center) return '—';
+      const name = resolveLocalizedNameOrFallback(center.name);
+      return (
+        <span>
+          {center.code ? `${center.code} · ` : ''}
+          {name}
+        </span>
+      );
+    },
+  },
+
   // ✅ Patient
   {
     title: (
