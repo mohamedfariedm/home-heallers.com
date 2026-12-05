@@ -164,7 +164,7 @@ export default function KpisPage() {
   if (!canAccessKpis(effectivePermissions)) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-        You do not have permission to view KPI reports.
+        You do not have permission to view KPI reports. Ask an admin to add the <code>user_reports</code> or <code>doctor_reports</code> permission to your role, then log out and log in again.
       </div>
     );
   }
@@ -172,7 +172,7 @@ export default function KpisPage() {
   if (activeView === 'users' && !kpisPermissions.viewUsers) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-        You do not have permission to view user KPI reports.
+        You do not have permission to view user KPI reports (requires the <code>user_reports</code> permission).
       </div>
     );
   }
@@ -180,7 +180,7 @@ export default function KpisPage() {
   if (activeView === 'doctors' && !kpisPermissions.viewDoctors) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-        You do not have permission to view doctor KPI reports.
+        You do not have permission to view doctor KPI reports (requires the <code>doctor_reports</code> permission).
       </div>
     );
   }

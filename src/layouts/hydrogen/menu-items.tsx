@@ -309,6 +309,13 @@ export const menuItemsHaydrogen = [
     permissions: 'packages',
   },
   {
+    name: 'Offers Popups',
+    href: routes.offersPopups.index,
+    icon: <PiChatTeardropTextDuotone />,
+    // Popups are saved inside site settings, so they share its permission.
+    permissions: 'settings',
+  },
+  {
     name: 'Services',
     href: routes.services.index,
     icon: <PiRoadHorizon />,
@@ -539,13 +546,7 @@ export const menuItemsHaydrogen = [
     icon: <PiBrowserDuotone />,
     permissions: 'landing_pages',
   },
-  {
-    name: 'Offers Popups',
-    href: routes.offersPopups.index,
-    icon: <PiChatTeardropTextDuotone />,
-    // Popups are saved inside site settings, so they share its permission.
-    permissions: 'settings',
-  },
+
   {
     name: 'Landing Page Generator',
     href: routes.landingBuilder.index,
