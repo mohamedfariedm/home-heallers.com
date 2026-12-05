@@ -85,5 +85,12 @@
   "Patients Management": "إدارة المرضى",
   "Doctors & Capacity": "الأطباء والطاقة الاستيعابية",
   "Finance & Collections": "المالية والتحصيل",
-  "KPIs & Audit": "مؤشرات الأداء والتدقيق"
+  "KPIs & Audit": "مؤشرات الأداء والتدقيق",
+  "Insights": "التحليلات",
+  "Booking Funnel": "مسار الحجز",
+  "Channels & Cohorts": "القنوات والأفواج",
+  "Payments Reconciliation": "مطابقة المدفوعات",
+  "Coupon ROI": "عائد الكوبونات",
+  "Cancellations & Quality": "الإلغاءات والجودة",
+  "Capacity vs Demand": "الطاقة مقابل الطلب"
 }

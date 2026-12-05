@@ -26,6 +26,11 @@ export function filterMenuItemsByPermissions(
       return true;
     }
 
+    // "a+b" means the user needs ALL of the listed permissions
+    if (item.permissions.includes('+')) {
+      return item.permissions.split('+').every((p) => userPermissions.includes(p.trim()));
+    }
+
     // Include items where the user has the required permission
     if (item.permissions.includes(',')) {
       return item.permissions.split(',').some((p) => userPermissions.includes(p.trim()));

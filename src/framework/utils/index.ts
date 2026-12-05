@@ -1073,6 +1073,22 @@ class Client {
             HttpClient.get('/analytics/active-users', params),
     };
 
+    /** Business insights — Laravel endpoints under /api/admin/insights (permission: insights). */
+    insights = {
+        funnel: (params?: Record<string, unknown>) =>
+            HttpClient.get('/insights/funnel', params),
+        channelCohort: (params?: Record<string, unknown>) =>
+            HttpClient.get('/insights/channel-cohort', params),
+        reconciliation: (params?: Record<string, unknown>) =>
+            HttpClient.get('/insights/reconciliation', params),
+        coupons: (params?: Record<string, unknown>) =>
+            HttpClient.get('/insights/coupons', params),
+        cancellationQuality: (params?: Record<string, unknown>) =>
+            HttpClient.get('/insights/cancellation-quality', params),
+        capacityDemand: (params?: Record<string, unknown>) =>
+            HttpClient.get('/insights/capacity-demand', params),
+    };
+
     /**
      * Work Management — Laravel endpoints under /api/admin/work.
      * Enable with NEXT_PUBLIC_WM_BACKEND=laravel (see docs/work-management-api.md).
