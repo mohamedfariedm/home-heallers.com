@@ -11,6 +11,8 @@ import CreateOrUpdateDoctors from '@/app/shared/doctors/doctors-form';
 import DoctorsBulkPrice from '@/app/shared/doctors/doctors-bulk-price';
 import CreateButton from '@/app/shared/create-button';
 import { PiCurrencyCircleDollarBold } from 'react-icons/pi';
+import { usePermissions } from '@/context/PermissionsContext';
+import { resolveExportAccess } from '@/app/shared/export-permissions';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
 import { ensureDefaultDateParams } from '@/utils/default-date-range';
 
@@ -29,6 +31,8 @@ const pageHeader = {
 
 export default function DoctorsTablePage() {
   const searchParams = useSearchParams();
+  const { permissions } = usePermissions();
+  const exportAccess = resolveExportAccess(permissions, 'doctors');
   useEnsureDefaultDateRange({ mode: 'last10Days' });
 
   const queryParams = new URLSearchParams();
@@ -59,6 +63,8 @@ export default function DoctorsTablePage() {
         rows: selectedRowKeys,
       }}
       fileName="doctors"
+      canExport={exportAccess.canExport}
+      exportHint={exportAccess.hint}
       header="Doctor,Created At"
       createName="Create Doctor"
       createElementButton={<CreateOrUpdateDoctors />}

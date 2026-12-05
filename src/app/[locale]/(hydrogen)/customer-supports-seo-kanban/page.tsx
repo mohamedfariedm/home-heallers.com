@@ -22,6 +22,7 @@ import KanbanStatisticsCards from '@/app/shared/customer-suport/kanban-statistic
 import ExportButton from '@/app/shared/export-button';
 import { usePermissions } from '@/context/PermissionsContext';
 import { resolveCustomerSupportKanbanPermissions } from '@/app/shared/customer-suport/permissions';
+import { resolveExportAccess } from '@/app/shared/export-permissions';
 import { useKanbanStatusChange } from '@/app/shared/customer-suport/use-kanban-status-change';
 import { KANBAN_FILTERABLE_COLUMNS } from '@/app/shared/customer-suport/kanban-filter-columns';
 import {
@@ -68,6 +69,7 @@ export default function CustomerSupportsOperationKanbanPage() {
   const { openModal } = useModal();
   const { permissions } = usePermissions();
   const { data: session } = useSession();
+  const exportAccess = resolveExportAccess(permissions, 'customer_supports');
   const kanbanPermissions = resolveCustomerSupportKanbanPermissions(
     permissions,
     'seo'
@@ -331,6 +333,7 @@ export default function CustomerSupportsOperationKanbanPage() {
               data={{ columns: [], rows: [] }}
               fileName="customer-supports-seo"
               header="excel"
+              hint={exportAccess.hint}
               type="operation"
               className={adminSecondaryButtonClass}
             />

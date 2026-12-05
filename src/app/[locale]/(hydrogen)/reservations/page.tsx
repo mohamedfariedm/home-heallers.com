@@ -10,6 +10,7 @@ import CreateReservationEntry from '@/app/shared/reservations/create-reservation
 import ReservationStatistics from '@/app/shared/reservations/reservation-statistics';
 import { usePermissions } from '@/context/PermissionsContext';
 import { resolveReservationsPermissions } from '@/app/shared/reservations/permissions';
+import { resolveExportAccess } from '@/app/shared/export-permissions';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
 import { ensureDefaultDateParams } from '@/utils/default-date-range';
 
@@ -30,6 +31,7 @@ export default function ReservationsTablePage() {
   const searchParams = useSearchParams();
   const { permissions } = usePermissions();
   const reservationPermissions = resolveReservationsPermissions(permissions);
+  const exportAccess = resolveExportAccess(permissions, 'reservations');
 
   useEnsureDefaultDateRange({ mode: 'monthToDate' });
   
@@ -78,6 +80,7 @@ export default function ReservationsTablePage() {
         canCreate={reservationPermissions.create}
         canImport={reservationPermissions.import}
         canExport={reservationPermissions.export}
+        exportHint={exportAccess.hint}
       >
 
 

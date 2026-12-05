@@ -9,6 +9,7 @@ import ClientStatistics from '@/app/shared/patients/client-statistics';
 import { usePatients } from '@/framework/patients';
 import CreateOrUpdatePationts from '@/app/shared/patients/pationts-form';
 import { usePermissions } from '@/context/PermissionsContext';
+import { resolveExportAccess } from '@/app/shared/export-permissions';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
 import { ensureDefaultDateParams } from '@/utils/default-date-range';
 // export const metadata = {
@@ -32,6 +33,7 @@ export default function PatientsTablePage() {
   const searchParams = useSearchParams();
   const { permissions } = usePermissions();
   const canManageCoupons = permissions.includes('coupons');
+  const exportAccess = resolveExportAccess(permissions, 'clients');
   useEnsureDefaultDateRange({ mode: 'last10Days' });
 
   const queryParams = new URLSearchParams();
@@ -60,6 +62,8 @@ export default function PatientsTablePage() {
         rows: selectedRowKeys,
       }}
       fileName="clients"
+      canExport={exportAccess.canExport}
+      exportHint={exportAccess.hint}
       header="User,Created At"
       createName="Create Patients"
       createElementButton={<CreateOrUpdatePationts />}
