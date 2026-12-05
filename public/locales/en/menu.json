@@ -85,5 +85,12 @@
   "Patients Management": "Patients Management",
   "Doctors & Capacity": "Doctors & Capacity",
   "Finance & Collections": "Finance & Collections",
-  "KPIs & Audit": "KPIs & Audit"
+  "KPIs & Audit": "KPIs & Audit",
+  "Insights": "Insights",
+  "Booking Funnel": "Booking Funnel",
+  "Channels & Cohorts": "Channels & Cohorts",
+  "Payments Reconciliation": "Payments Reconciliation",
+  "Coupon ROI": "Coupon ROI",
+  "Cancellations & Quality": "Cancellations & Quality",
+  "Capacity vs Demand": "Capacity vs Demand"
 }

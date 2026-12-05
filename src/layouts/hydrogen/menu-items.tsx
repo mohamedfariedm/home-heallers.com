@@ -87,6 +87,14 @@ import { FaUserShield } from 'react-icons/fa6';
 import { TbUserShield } from 'react-icons/tb';
 import { RiUserStarLine } from 'react-icons/ri';
 import { BsPinMapFill } from 'react-icons/bs';
+import {
+  PiFunnelBold,
+  PiUsersThreeBold,
+  PiScalesBold,
+  PiTicketBold,
+  PiWarningCircleBold,
+  PiGaugeBold,
+} from 'react-icons/pi';
 
 // Note: do not add href in the label object, it is rendering as label
 export const menuItemsHaydrogen = [
@@ -103,6 +111,45 @@ export const menuItemsHaydrogen = [
     href: routes.appAnalytics.index,
     icon: <PiDeviceMobileBold />,
     permissions: 'app_analytics',
+  },
+
+  { name: 'Insights' },
+  {
+    name: 'Booking Funnel',
+    href: routes.insights.funnel,
+    icon: <PiFunnelBold />,
+    permissions: 'insights',
+  },
+  {
+    name: 'Channels & Cohorts',
+    href: routes.insights.channelCohort,
+    icon: <PiUsersThreeBold />,
+    permissions: 'insights',
+  },
+  {
+    name: 'Payments Reconciliation',
+    href: routes.insights.reconciliation,
+    icon: <PiScalesBold />,
+    permissions: 'insights',
+  },
+  {
+    name: 'Coupon ROI',
+    href: routes.insights.coupons,
+    icon: <PiTicketBold />,
+    // Coupon ROI is money data: needs both permissions.
+    permissions: 'insights+dashboard.total_revenue',
+  },
+  {
+    name: 'Cancellations & Quality',
+    href: routes.insights.cancellationQuality,
+    icon: <PiWarningCircleBold />,
+    permissions: 'insights',
+  },
+  {
+    name: 'Capacity vs Demand',
+    href: routes.insights.capacityDemand,
+    icon: <PiGaugeBold />,
+    permissions: 'insights',
   },
 
   { name: 'Home Management' },

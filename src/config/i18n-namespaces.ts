@@ -4,6 +4,7 @@ export const I18N_NAMESPACES = [
   'menu',
   'onboarding-screens',
   'app-analytics',
+  'insights',
   'attachments',
   'statistics',
   'highlights',

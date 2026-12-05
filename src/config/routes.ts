@@ -414,6 +414,14 @@ export const routes = {
   appAnalytics: {
     index: '/app-analytics',
   },
+  insights: {
+    funnel: '/insights/funnel',
+    channelCohort: '/insights/channel-cohort',
+    reconciliation: '/insights/reconciliation',
+    coupons: '/insights/coupons',
+    cancellationQuality: '/insights/cancellation-quality',
+    capacityDemand: '/insights/capacity-demand',
+  },
   work: {
     dashboard: '/work/dashboard',
     departments: '/work/departments',
