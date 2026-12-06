@@ -3,10 +3,13 @@ import { PiCircleDashedBold } from 'react-icons/pi';
 import TableLayout from '@/app/[locale]/(hydrogen)/tables/table-layout';
 import Spinner from '@/components/ui/spinner';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import PationtsTable from '@/app/shared/patients/table';
 import ClientStatistics from '@/app/shared/patients/client-statistics';
-import { usePatients } from '@/framework/patients';
+import {
+  PATIENTS_PAGE_SIZE,
+  useInfinitePatients,
+} from '@/framework/patients';
 import CreateOrUpdatePationts from '@/app/shared/patients/pationts-form';
 import { usePermissions } from '@/context/PermissionsContext';
 import { resolveExportAccess } from '@/app/shared/export-permissions';
@@ -38,13 +41,29 @@ export default function PatientsTablePage() {
 
   const queryParams = new URLSearchParams();
   searchParams.forEach((value, key) => {
+    if (key === 'page') return;
     queryParams.set(key, value);
   });
-  if (!queryParams.get('page')) queryParams.set('page', '1');
-  if (!queryParams.get('limit')) queryParams.set('limit', '10');
-  queryParams.set('include_statistics', 'true');
+  if (!queryParams.get('limit')) {
+    queryParams.set('limit', String(PATIENTS_PAGE_SIZE));
+  }
   ensureDefaultDateParams(queryParams, { mode: 'last10Days' });
-  const { data, isLoading } = usePatients(queryParams.toString());
+
+  const {
+    data,
+    isLoading,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+  } = useInfinitePatients(queryParams.toString());
+
+  const patients = useMemo(
+    () => data?.pages?.flatMap((page) => page?.data ?? []) ?? [],
+    [data]
+  );
+  const statistics = data?.pages?.[0]?.statistics;
+  const totalItems = data?.pages?.[0]?.meta?.total ?? patients.length;
+
   const [selectedColumns, setSelectedColumns] = useState<any[]>([]);
   const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
   return (
@@ -75,13 +94,20 @@ export default function PatientsTablePage() {
         </div>
       ) : (
         <>
-          <ClientStatistics statistics={data?.statistics} className="mb-6" />
+          <ClientStatistics statistics={statistics} className="mb-6" />
           <PationtsTable
-            data={data?.data}
+            data={patients}
             getSelectedColumns={setSelectedColumns}
             getSelectedRowKeys={setSelectedRowKeys}
-            totalItems={data?.meta?.total}
+            totalItems={totalItems}
             canPersonalCoupons={canManageCoupons}
+            hasMore={Boolean(hasNextPage)}
+            isFetchingMore={isFetchingNextPage}
+            onLoadMore={() => {
+              if (hasNextPage && !isFetchingNextPage) {
+                fetchNextPage();
+              }
+            }}
           />
         </>
       )}

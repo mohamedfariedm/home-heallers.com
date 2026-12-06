@@ -1,13 +1,60 @@
-import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useQuery,
+  useMutation,
+  useQueryClient,
+  useInfiniteQuery,
+} from '@tanstack/react-query';
 import client from '@/framework/utils'
 import toast from 'react-hot-toast';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import { routes } from '@/config/routes';
 
+export const PATIENTS_PAGE_SIZE = 20;
+
 export function usePatients(param:string) {
 
   return useQuery<any, Error>({queryKey: [routes.patients.index,param], queryFn: () => client.patients.all(param)});
 };
+
+/**
+ * Infinite clients list — loads PATIENTS_PAGE_SIZE rows per page.
+ * Statistics are requested only on the first page.
+ */
+export function useInfinitePatients(param: string) {
+  const baseParams = new URLSearchParams(param);
+  baseParams.delete('page');
+  const limit = Number(baseParams.get('limit')) || PATIENTS_PAGE_SIZE;
+  baseParams.set('limit', String(limit));
+
+  return useInfiniteQuery<any, Error>({
+    queryKey: [routes.patients.index, 'infinite', baseParams.toString()],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => {
+      const page = Number(pageParam) || 1;
+      const requestParams = new URLSearchParams(baseParams.toString());
+      requestParams.set('page', String(page));
+      requestParams.set('limit', String(limit));
+      if (page === 1) {
+        requestParams.set('include_statistics', 'true');
+      } else {
+        requestParams.delete('include_statistics');
+      }
+      return client.patients.all(requestParams.toString());
+    },
+    getNextPageParam: (lastPage) => {
+      const current =
+        lastPage?.meta?.current_page ?? lastPage?.meta?.currentPage;
+      const last = lastPage?.meta?.last_page ?? lastPage?.meta?.lastPage;
+      if (typeof current === 'number' && typeof last === 'number') {
+        return current < last ? current + 1 : undefined;
+      }
+      const rows = lastPage?.data?.length ?? 0;
+      if (rows < limit) return undefined;
+      return (Number(current) || 1) + 1;
+    },
+  });
+}
 
 export type PatientHistoryFilters = {
   /** Only the sessions this doctor delivered to the patient. */
