@@ -37,7 +37,7 @@ import {
 } from '@/framework/reservations';
 import { useServices } from '@/framework/services';
 import { useDoctors } from '@/framework/doctors';
-import { usePatients } from '@/framework/patients';
+import PatientSelect from '@/app/shared/patients/patient-select';
 import {
   type ReservationFormInput,
   reservationFormSchema,
@@ -355,7 +355,6 @@ export default function CreateOrUpdateReservation({
   const { mutate: updateReservation, isPending: isUpdating } =
     useUpdateReservation();
 
-  const { data: patients, isLoading: isPatientsLoading } = usePatients('');
   const { data: services, isLoading: isServicesLoading } = useServices('limit=1000');
   const { data: doctors, isLoading: isDoctorsLoading } = useDoctors('');
   const { data: categories, isLoading: isCategoriesLoading } =
@@ -806,10 +805,10 @@ export default function CreateOrUpdateReservation({
   }, [watchFeesType, watchSubTotal, setValue]);
 
   useEffect(() => {
-    if (patients?.data?.length && initValues?.patient?.id) {
+    if (initValues?.patient?.id) {
       setValue('patient_id', initValues.patient.id.toString());
     }
-  }, [patients?.data, initValues?.patient?.id, setValue]);
+  }, [initValues?.patient?.id, setValue]);
 
   // Initialize default customer tier (falls back to 'عادي')
   useEffect(() => {
@@ -993,8 +992,7 @@ export default function CreateOrUpdateReservation({
 
   const inputProps = { disabled: !canEdit };
 
-  return isPatientsLoading ||
-    isServicesLoading ||
+  return isServicesLoading ||
     isDoctorsLoading ||
     isCategoriesLoading ||
     isCentersLoading ? (
@@ -1207,31 +1205,22 @@ export default function CreateOrUpdateReservation({
                 contentClassName="sm:grid-cols-1"
               >
                 <div>
-                  <label className="text-sm text-gray-700">
+                  <label className="mb-1.5 block text-sm text-gray-700">
                     Select Existing Patient
                   </label>
-                  <select
-                    {...inputProps}
-                    {...register('patient_id')}
-                    className="w-full rounded-lg border border-gray-300 p-2"
-                    disabled={isPatientsLoading || !canEdit}
-                  >
-                    <option value="">
-                      {isPatientsLoading
-                        ? 'Loading patients...'
-                        : 'Select Patient'}
-                    </option>
-                    {patients?.data?.map((patient: any) => (
-                      <option key={patient.id} value={String(patient.id)}>
-                        {getName(patient.name) || `Patient #${patient.id}`}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.patient_id && (
-                    <p className="text-sm text-red-500">
-                      {errors.patient_id.message}
-                    </p>
-                  )}
+                  <Controller
+                    name="patient_id"
+                    control={control}
+                    render={({ field }) => (
+                      <PatientSelect
+                        value={field.value || ''}
+                        onChange={field.onChange}
+                        disabled={!canEdit}
+                        initialPatient={initValues?.patient}
+                        error={errors.patient_id?.message}
+                      />
+                    )}
+                  />
                 </div>
               </ModalFormTabPanelCard>
             )}
