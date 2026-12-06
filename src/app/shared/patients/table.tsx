@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
@@ -11,9 +11,13 @@ import toast from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ActionIcon } from 'rizzui';
 import { PiCaretDownBold, PiCaretUpBold } from 'react-icons/pi';
-import { useDeletePatients } from '@/framework/patients';
+import {
+  PATIENTS_PAGE_SIZE,
+  useDeletePatients,
+} from '@/framework/patients';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import { Button } from '@/components/ui/button';
+import Spinner from '@/components/ui/spinner';
 import BulkPersonalCouponsForm from '@/app/shared/reservations/bulk-personal-coupons-panel';
 import {
   applyDateRangeToParams,
@@ -57,18 +61,27 @@ export default function PationtsTable({
   getSelectedRowKeys,
   totalItems,
   canPersonalCoupons = false,
+  hasMore = false,
+  isFetchingMore = false,
+  onLoadMore,
 }: {
   data: any[];
   getSelectedColumns: React.Dispatch<React.SetStateAction<any[]>>;
   getSelectedRowKeys: React.Dispatch<React.SetStateAction<any[]>>;
   totalItems: number;
   canPersonalCoupons?: boolean;
+  hasMore?: boolean;
+  isFetchingMore?: boolean;
+  onLoadMore?: () => void;
 }) {
   const { mutate: deletePatient } = useDeletePatients();
   const { openModal } = useModal();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [pageSize, setPageSize] = useState(Number(searchParams.get('limit')) || 10);
+  const [pageSize] = useState(
+    Number(searchParams.get('limit')) || PATIENTS_PAGE_SIZE
+  );
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [columnFilters, setColumnFilters] = useState<Record<string, any>>({});
   const defaultDates = getLast10DaysRange();
   const skipDateDefault = shouldSkipDefaultDateRange(searchParams);
@@ -80,6 +93,24 @@ export default function PationtsTable({
       searchParams.get('date_to') ||
       (!skipDateDefault ? defaultDates.to : undefined),
   });
+
+  useEffect(() => {
+    if (!hasMore || !onLoadMore) return;
+    const node = loadMoreRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !isFetchingMore) {
+          onLoadMore();
+        }
+      },
+      { root: null, rootMargin: '240px', threshold: 0 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, isFetchingMore, onLoadMore, data.length]);
 
   useEffect(() => {
     const from = searchParams.get('date_from');
@@ -146,8 +177,6 @@ export default function PationtsTable({
     isLoading,
     isFiltered,
     tableData,
-    currentPage,
-    handlePaginate,
     filters,
     updateFilter,
     searchTerm,
@@ -241,7 +270,8 @@ export default function PationtsTable({
   const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(columns);
 
   const clearAllFilters = () => {
-    const currentLimit = searchParams.get('limit') || '10';
+    const currentLimit =
+      searchParams.get('limit') || String(PATIENTS_PAGE_SIZE);
     const params = buildClearedFiltersParams({
       limit: currentLimit,
     });
@@ -286,13 +316,6 @@ export default function PationtsTable({
           onExpandedRowsChange() {},
           expandIcon: CustomExpandIcon,
         }}
-        paginatorOptions={{
-          pageSize: pageSize || 10,
-          setPageSize,
-          total: totalItems,
-          current: currentPage,
-          onChange: (page: number) => handlePaginate(page),
-        }}
         filterOptions={{
           searchTerm,
           onSearchClear: () => handleSearch(''),
@@ -335,6 +358,23 @@ export default function PationtsTable({
         }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
       />
+
+      <div ref={loadMoreRef} className="flex min-h-10 items-center justify-center py-4">
+        {isFetchingMore ? (
+          <div className="flex items-center gap-2 text-sm text-gray-500">
+            <Spinner size="sm" />
+            Loading more patients...
+          </div>
+        ) : hasMore ? (
+          <Text className="text-sm text-gray-400">
+            Showing {data.length} of {totalItems} — scroll for more
+          </Text>
+        ) : data.length > 0 ? (
+          <Text className="text-sm text-gray-400">
+            Showing all {data.length} patients
+          </Text>
+        ) : null}
+      </div>
     </>
   );
 }
