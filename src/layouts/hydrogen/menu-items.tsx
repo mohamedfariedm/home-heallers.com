@@ -96,6 +96,53 @@ import {
   PiGaugeBold,
 } from 'react-icons/pi';
 
+// Insights screens stay in the codebase, but stay out of the production sidebar
+// until explicitly enabled (NEXT_PUBLIC_ENABLE_INSIGHTS=true).
+const ENABLE_INSIGHTS = process.env.NEXT_PUBLIC_ENABLE_INSIGHTS === 'true';
+
+const insightsMenuItems = ENABLE_INSIGHTS
+  ? [
+      { name: 'Insights' },
+      {
+        name: 'Booking Funnel',
+        href: routes.insights.funnel,
+        icon: <PiFunnelBold />,
+        permissions: 'insights',
+      },
+      {
+        name: 'Channels & Cohorts',
+        href: routes.insights.channelCohort,
+        icon: <PiUsersThreeBold />,
+        permissions: 'insights',
+      },
+      {
+        name: 'Payments Reconciliation',
+        href: routes.insights.reconciliation,
+        icon: <PiScalesBold />,
+        permissions: 'insights',
+      },
+      {
+        name: 'Coupon ROI',
+        href: routes.insights.coupons,
+        icon: <PiTicketBold />,
+        // Coupon ROI is money data: needs both permissions.
+        permissions: 'insights+dashboard.total_revenue',
+      },
+      {
+        name: 'Cancellations & Quality',
+        href: routes.insights.cancellationQuality,
+        icon: <PiWarningCircleBold />,
+        permissions: 'insights',
+      },
+      {
+        name: 'Capacity vs Demand',
+        href: routes.insights.capacityDemand,
+        icon: <PiGaugeBold />,
+        permissions: 'insights',
+      },
+    ]
+  : [];
+
 // Note: do not add href in the label object, it is rendering as label
 export const menuItemsHaydrogen = [
   { name: 'Home' },
@@ -113,44 +160,7 @@ export const menuItemsHaydrogen = [
     permissions: 'app_analytics',
   },
 
-  { name: 'Insights' },
-  {
-    name: 'Booking Funnel',
-    href: routes.insights.funnel,
-    icon: <PiFunnelBold />,
-    permissions: 'insights',
-  },
-  {
-    name: 'Channels & Cohorts',
-    href: routes.insights.channelCohort,
-    icon: <PiUsersThreeBold />,
-    permissions: 'insights',
-  },
-  {
-    name: 'Payments Reconciliation',
-    href: routes.insights.reconciliation,
-    icon: <PiScalesBold />,
-    permissions: 'insights',
-  },
-  {
-    name: 'Coupon ROI',
-    href: routes.insights.coupons,
-    icon: <PiTicketBold />,
-    // Coupon ROI is money data: needs both permissions.
-    permissions: 'insights+dashboard.total_revenue',
-  },
-  {
-    name: 'Cancellations & Quality',
-    href: routes.insights.cancellationQuality,
-    icon: <PiWarningCircleBold />,
-    permissions: 'insights',
-  },
-  {
-    name: 'Capacity vs Demand',
-    href: routes.insights.capacityDemand,
-    icon: <PiGaugeBold />,
-    permissions: 'insights',
-  },
+  ...insightsMenuItems,
 
   { name: 'Home Management' },
   {
