@@ -1,7 +1,10 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
-import Select, { type InputActionMeta, type StylesConfig } from 'react-select';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Select, {
+  type InputActionMeta,
+  type StylesConfig,
+} from 'react-select';
 import { usePatients } from '@/framework/patients';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 
@@ -25,6 +28,8 @@ type PatientSelectProps = {
   placeholder?: string;
   error?: string;
 };
+
+const PAGE_SIZE = 20;
 
 const selectStyles: StylesConfig<PatientOption, false> = {
   control: (base, state) => ({
@@ -52,6 +57,10 @@ const selectStyles: StylesConfig<PatientOption, false> = {
     fontSize: 13,
     color: '#9ca3af',
   }),
+  singleValue: (base) => ({
+    ...base,
+    color: '#111827',
+  }),
 };
 
 function toOption(patient: PatientLike): PatientOption {
@@ -65,10 +74,10 @@ function toOption(patient: PatientLike): PatientOption {
   };
 }
 
-function buildSearchQuery(term: string) {
+function buildSearchQuery(term: string, page: number) {
   const params = new URLSearchParams();
-  params.set('limit', '50');
-  params.set('page', '1');
+  params.set('limit', String(PAGE_SIZE));
+  params.set('page', String(page));
   params.set('lite', '1');
 
   const q = term.trim();
@@ -85,25 +94,19 @@ function buildSearchQuery(term: string) {
   return params.toString();
 }
 
-function useDebouncedSearch(delayMs = 300) {
-  const [debounced, setDebounced] = useState('');
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+function useDebouncedValue(value: string, delayMs = 300) {
+  const [debounced, setDebounced] = useState(value);
 
-  const setSearch = useCallback(
-    (next: string) => {
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setDebounced(next), delayMs);
-    },
-    [delayMs]
-  );
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delayMs);
+    return () => clearTimeout(timer);
+  }, [value, delayMs]);
 
-  return [debounced, setSearch] as const;
+  return debounced;
 }
 
 /**
- * Searchable patient picker for reservation/invoice forms.
- * Loads a lite page of patients and searches the API as the user types
- * (avoids loading every client into a native <select>).
+ * Searchable patient picker with server pagination on menu scroll.
  */
 export default function PatientSelect({
   value,
@@ -114,46 +117,126 @@ export default function PatientSelect({
   error,
 }: PatientSelectProps) {
   const [searchInput, setSearchInput] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useDebouncedSearch();
+  const [page, setPage] = useState(1);
+  const [listed, setListed] = useState<PatientOption[]>([]);
+  const [selectedOption, setSelectedOption] = useState<PatientOption | null>(
+    null
+  );
   const optionCache = useRef<Map<string, PatientOption>>(new Map());
 
+  const debouncedSearch = useDebouncedValue(searchInput.trim(), 300);
+
+  // Reset paging when the search term changes.
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch]);
+
   const query = useMemo(
-    () => buildSearchQuery(debouncedSearch),
-    [debouncedSearch]
+    () => buildSearchQuery(debouncedSearch, page),
+    [debouncedSearch, page]
   );
   const { data, isFetching } = usePatients(query);
 
-  const options = useMemo(() => {
+  useEffect(() => {
     const rows = ((data?.data ?? []) as PatientLike[]).map(toOption);
     rows.forEach((option) => optionCache.current.set(option.value, option));
 
-    if (initialPatient?.id != null) {
+    setListed((prev) => {
+      if (page === 1) return rows;
+      const seen = new Set(prev.map((item) => item.value));
+      return [...prev, ...rows.filter((item) => !seen.has(item.value))];
+    });
+  }, [data, page]);
+
+  // Keep a stable selected option so the control never goes blank after pick.
+  useEffect(() => {
+    if (!value) {
+      setSelectedOption(null);
+      return;
+    }
+
+    const fromList = listed.find((option) => option.value === value);
+    if (fromList) {
+      setSelectedOption(fromList);
+      optionCache.current.set(fromList.value, fromList);
+      return;
+    }
+
+    const cached = optionCache.current.get(value);
+    if (cached) {
+      setSelectedOption(cached);
+      return;
+    }
+
+    if (initialPatient?.id != null && String(initialPatient.id) === value) {
       const seeded = toOption(initialPatient);
       optionCache.current.set(seeded.value, seeded);
+      setSelectedOption(seeded);
+      return;
+    }
+
+    setSelectedOption({ value, label: `Patient #${value}` });
+  }, [value, listed, initialPatient]);
+
+  const options = useMemo(() => {
+    const rows = [...listed];
+    if (
+      selectedOption &&
+      !rows.some((row) => row.value === selectedOption.value)
+    ) {
+      rows.unshift(selectedOption);
+    }
+    if (initialPatient?.id != null) {
+      const seeded = toOption(initialPatient);
       if (!rows.some((row) => row.value === seeded.value)) {
         rows.unshift(seeded);
       }
     }
-
     return rows;
-  }, [data?.data, initialPatient]);
+  }, [listed, selectedOption, initialPatient]);
 
-  const selected =
-    value && value !== ''
-      ? (options.find((option) => option.value === value) ??
-        optionCache.current.get(value) ??
-        (initialPatient?.id != null && String(initialPatient.id) === value
-          ? toOption(initialPatient)
-          : { value, label: `Patient #${value}` }))
-      : null;
+  const lastPage = Number(data?.meta?.last_page ?? 1);
+  const hasMore = page < lastPage;
 
-  const onInputChange = (input: string, meta: InputActionMeta) => {
+  const onInputChange = useCallback((input: string, meta: InputActionMeta) => {
+    // Only track real typing. Clearing on set-value/menu-close keeps the
+    // selected label visible (controlled inputValue must not stay as the
+    // typed query after a pick).
     if (meta.action === 'input-change') {
       setSearchInput(input);
-      setDebouncedSearch(input);
+      return input;
+    }
+    if (
+      meta.action === 'set-value' ||
+      meta.action === 'menu-close' ||
+      meta.action === 'input-blur'
+    ) {
+      setSearchInput('');
+      return '';
     }
     return input;
-  };
+  }, []);
+
+  const handleChange = useCallback(
+    (option: PatientOption | null) => {
+      if (option) {
+        optionCache.current.set(option.value, option);
+        setSelectedOption(option);
+        setSearchInput('');
+        onChange(option.value);
+        return;
+      }
+      setSelectedOption(null);
+      setSearchInput('');
+      onChange('');
+    },
+    [onChange]
+  );
+
+  const loadMore = useCallback(() => {
+    if (isFetching || !hasMore) return;
+    setPage((current) => current + 1);
+  }, [isFetching, hasMore]);
 
   return (
     <div>
@@ -163,14 +246,21 @@ export default function PatientSelect({
         isDisabled={disabled}
         isLoading={isFetching}
         options={options}
-        value={selected}
+        value={selectedOption}
+        // Keep input uncontrolled for set-value; only drive it while typing.
         inputValue={searchInput}
         onInputChange={onInputChange}
-        onChange={(option) => onChange(option?.value ?? '')}
+        onChange={handleChange}
+        onMenuScrollToBottom={loadMore}
         filterOption={null}
-        placeholder={isFetching ? 'Loading patients...' : placeholder}
+        placeholder={isFetching && page === 1 ? 'Loading patients...' : placeholder}
         noOptionsMessage={() =>
-          debouncedSearch.trim() ? 'No patients found' : 'Type to search patients'
+          debouncedSearch
+            ? 'No patients found'
+            : 'Type to search, or scroll for more'
+        }
+        loadingMessage={() =>
+          page > 1 ? 'Loading more patients...' : 'Loading patients...'
         }
         menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
         styles={selectStyles}
