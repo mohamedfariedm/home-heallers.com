@@ -13,6 +13,9 @@ import { resolveReservationsPermissions } from '@/app/shared/reservations/permis
 import { resolveExportAccess } from '@/app/shared/export-permissions';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
 import { ensureDefaultDateParams } from '@/utils/default-date-range';
+import AutoCancelledExportButton from '@/app/shared/reservations/auto-cancelled-export-button';
+import { adminSecondaryButtonClass } from '@/components/ui/admin-page-shell';
+import cn from '@/utils/class-names';
 
 const pageHeader = {
   title: 'Reservations',
@@ -81,6 +84,13 @@ export default function ReservationsTablePage() {
         canImport={reservationPermissions.import}
         canExport={reservationPermissions.export}
         exportHint={exportAccess.hint}
+        headerActions={
+          reservationPermissions.export ? (
+            <AutoCancelledExportButton
+              className={cn(adminSecondaryButtonClass, 'text-xs sm:text-sm')}
+            />
+          ) : null
+        }
       >
 
 

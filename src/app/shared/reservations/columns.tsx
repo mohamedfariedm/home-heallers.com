@@ -24,6 +24,7 @@ import {
   resolveLocalizedNameOrFallback,
 } from '@/utils/resolve-localized-name';
 import { reservationRelationLabel } from './reservation-relations';
+import { formatStatusReasonLabel } from '@/config/dashboard-enums';
 import {
   getPaymentStatusBadgeClasses,
   getPaymentStatusBadgeLabel,
@@ -582,9 +583,11 @@ export const getColumns = ({
         <div className="flex flex-wrap items-center justify-center gap-1.5">
           <Badge variant="outline">{status_label ?? '—'}</Badge>
           {reason && (
-            <Badge variant="outline" className="max-w-[140px] truncate text-xs">
-              {String(reason).replace(/_/g, ' ')}
-            </Badge>
+            <span title={formatStatusReasonLabel(reason)}>
+              <Badge variant="outline" className="max-w-[140px] truncate text-xs">
+                {formatStatusReasonLabel(reason)}
+              </Badge>
+            </span>
           )}
           {paymentStatusBadge && (
             <Badge
