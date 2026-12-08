@@ -22,8 +22,6 @@ import BulkPersonalCouponsForm from '@/app/shared/reservations/bulk-personal-cou
 import {
   applyDateRangeToParams,
   buildClearedFiltersParams,
-  getLast10DaysRange,
-  shouldSkipDefaultDateRange,
 } from '@/utils/default-date-range';
 
 const FilterElement = dynamic(
@@ -83,15 +81,9 @@ export default function PationtsTable({
   );
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [columnFilters, setColumnFilters] = useState<Record<string, any>>({});
-  const defaultDates = getLast10DaysRange();
-  const skipDateDefault = shouldSkipDefaultDateRange(searchParams);
   const [dateFilters, setDateFilters] = useState<{ date_from?: string; date_to?: string }>({
-    date_from:
-      searchParams.get('date_from') ||
-      (!skipDateDefault ? defaultDates.from : undefined),
-    date_to:
-      searchParams.get('date_to') ||
-      (!skipDateDefault ? defaultDates.to : undefined),
+    date_from: searchParams.get('date_from') || undefined,
+    date_to: searchParams.get('date_to') || undefined,
   });
 
   useEffect(() => {
@@ -113,21 +105,10 @@ export default function PationtsTable({
   }, [hasMore, isFetchingMore, onLoadMore, data.length]);
 
   useEffect(() => {
-    const from = searchParams.get('date_from');
-    const to = searchParams.get('date_to');
-    if (from || to) {
-      setDateFilters({
-        date_from: from || undefined,
-        date_to: to || undefined,
-      });
-      return;
-    }
-    if (!shouldSkipDefaultDateRange(searchParams)) {
-      const range = getLast10DaysRange();
-      setDateFilters({ date_from: range.from, date_to: range.to });
-    } else {
-      setDateFilters({ date_from: undefined, date_to: undefined });
-    }
+    setDateFilters({
+      date_from: searchParams.get('date_from') || undefined,
+      date_to: searchParams.get('date_to') || undefined,
+    });
   }, [searchParams]);
 
   const handleFilterChange = (key: string, value: any) =>

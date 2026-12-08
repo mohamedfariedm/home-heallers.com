@@ -14,6 +14,7 @@ export interface CustomerSupportLead {
   rework: number;
   communication_times: number;
   communication_channel: string | null;
+  reason_call?: string | null;
   [key: string]: unknown;
 }
 

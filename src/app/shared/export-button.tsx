@@ -8,6 +8,7 @@ import { useSearchParams } from 'next/navigation';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import request from '@/framework/utils/request';
+import { ALL_DATES_PARAM } from '@/utils/default-date-range';
 
 type ExportButtonProps = {
   data: { columns: unknown[]; rows: unknown[] };
@@ -128,7 +129,8 @@ export default function ExportButton({
         key !== 'page' &&
         key !== 'limit' &&
         key !== 'per_page' &&
-        key !== 'tab'
+        key !== 'tab' &&
+        key !== ALL_DATES_PARAM
       ) {
         params.set(key, value);
       }

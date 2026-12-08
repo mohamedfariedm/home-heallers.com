@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import DateCell from '@/components/ui/date-cell';
 import { useIncrementLeadCommunication } from '@/framework/customer-suport';
+import { LEAD_REASON_CALL_OPTIONS } from '@/config/dashboard-enums';
 
 interface KanbanCardViewModalProps {
   item: any;
@@ -221,6 +222,15 @@ export default function KanbanCardViewModal({
             {item?.communication_channel || '-'}
           </Text>
         </div>
+
+        {item?.type === 'operation' && (
+          <div>
+            <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Reason Call</Title>
+            <Text as="p" className="pb-2 leading-relaxed">
+              {LEAD_REASON_CALL_OPTIONS.find((o) => o.value === item?.reason_call)?.label || '-'}
+            </Text>
+          </div>
+        )}
 
         <div>
           <Title as="h6" className="mt-6 font-inter text-sm font-semibold">CC</Title>

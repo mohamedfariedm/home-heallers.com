@@ -60,6 +60,7 @@ export const leadFormSchema = z
     created_by: z.string().optional(),
     event_agent_name: z.string().optional(),
     communication_channel: z.string().min(1, 'Communication Channel is required'),
+    reason_call: z.string().optional(),
     cc: z
       .string()
       .optional()

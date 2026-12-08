@@ -24,7 +24,10 @@ import { usePermissions } from '@/context/PermissionsContext';
 import { resolveCustomerSupportKanbanPermissions } from '@/app/shared/customer-suport/permissions';
 import { resolveExportAccess } from '@/app/shared/export-permissions';
 import { useKanbanStatusChange } from '@/app/shared/customer-suport/use-kanban-status-change';
-import { KANBAN_FILTERABLE_COLUMNS } from '@/app/shared/customer-suport/kanban-filter-columns';
+import {
+  KANBAN_FILTERABLE_COLUMNS,
+  isFilterParamOfColumn,
+} from '@/app/shared/customer-suport/kanban-filter-columns';
 import {
   STATUS_COLUMNS,
   buildKanbanColumnData,
@@ -121,7 +124,7 @@ export default function CustomerSupportsOperationKanbanPage() {
     filterableColumns.forEach((key) => {
       const params: any = {};
       Array.from(searchParams.entries()).forEach(([paramKey, paramValue]) => {
-        if (!paramKey.startsWith(`${key}_`)) return;
+        if (!isFilterParamOfColumn(paramKey, key)) return;
         const rest = paramKey.slice(key.length + 1); // after `${key}_`
         let op = rest;
         let logic: 'and' | 'or' | undefined;
@@ -215,7 +218,7 @@ export default function CustomerSupportsOperationKanbanPage() {
   const handleCreateClick = () => {
     if (!kanbanPermissions.create) return;
     openModal({
-      view: <CreateOrUpdateCustomerSupport type="operation" />,
+      view: <CreateOrUpdateCustomerSupport type="seo" />,
       customSize: '900px',
     });
   };

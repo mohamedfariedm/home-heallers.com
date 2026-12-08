@@ -27,7 +27,10 @@ import {
 import { isDraftStatus } from '@/app/shared/customer-suport/kanban-status-columns';
 import { CC_OPTIONS } from '@/app/shared/cc-options';
 import { SOURCE_CAMPAIGN_OPTIONS } from '@/app/shared/source-campaign-options';
-import { LEAD_STATUS_REASONS } from '@/config/dashboard-enums';
+import {
+  LEAD_REASON_CALL_OPTIONS,
+  LEAD_STATUS_REASONS,
+} from '@/config/dashboard-enums';
 import {
   kanbanOutboundCommunicationChannelOptions,
   kanbanOperationCommunicationChannelOptions,
@@ -235,6 +238,7 @@ const LEAD_ERROR_KEYS = [
   'status_reason',
   'source_campaign',
   'communication_channel',
+  'reason_call',
   'cc',
   'rework',
   'communication_times',
@@ -455,6 +459,7 @@ export default function CreateOrUpdateLead({ initValues,type }: { initValues?: a
         communication_channel: isSeo ? 'Lead Form' : data.communication_channel || '',
         rework: Number(data.rework ?? 0),
         communication_times: Number(data.communication_times ?? 0),
+        ...(isInbound ? { reason_call: data.reason_call || null } : {}),
         ...(data.cc ? { cc: data.cc } : {}),
       };
 
@@ -557,6 +562,7 @@ export default function CreateOrUpdateLead({ initValues,type }: { initValues?: a
           communication_channel: isSeo
             ? 'Lead Form'
             : initValues?.communication_channel || (isInbound ? 'Call' : ''),
+          reason_call: initValues?.reason_call || '',
           cc: initValues?.cc || '',
           rework: initValues?.rework ?? 0,
           communication_times: initValues?.communication_times ?? 0,
@@ -748,6 +754,26 @@ export default function CreateOrUpdateLead({ initValues,type }: { initValues?: a
                       </select>
                       {errors.communication_channel && <p className="text-sm text-red-500 mt-1">{errors.communication_channel.message}</p>}
                     </div>
+
+                    {isInbound && (
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-gray-900">Reason Call</label>
+                        <select
+                          {...register('reason_call')}
+                          className="h-10 w-full rounded-md border border-gray-300 bg-white p-2 outline-none transition-all focus:border-[#143087] focus:ring-2 focus:ring-[#143087]/20"
+                        >
+                          <option value="">Select Reason Call</option>
+                          {LEAD_REASON_CALL_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.reason_call && (
+                          <p className="mt-1 text-sm text-red-500">{errors.reason_call.message}</p>
+                        )}
+                      </div>
+                    )}
 
                     <div>
                       <label className="mb-1 block text-sm font-medium text-gray-900">CC</label>
