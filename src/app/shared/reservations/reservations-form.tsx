@@ -1648,6 +1648,14 @@ export default function CreateOrUpdateReservation({
                     setValue('status', next as any, { shouldValidate: true });
                     if (Number(next) !== 4 && Number(next) !== 6) {
                       setValue('status_reason', '', { shouldValidate: false });
+                    } else if (
+                      initValues?.status_reason === 'session_expired' &&
+                      next === initValues?.status?.toString()
+                    ) {
+                      // Not selectable by hand, so restore it when staff switch back.
+                      setValue('status_reason', 'session_expired', {
+                        shouldValidate: false,
+                      });
                     }
                   }}
                 >
@@ -1686,9 +1694,10 @@ export default function CreateOrUpdateReservation({
                           {r.label}
                         </option>
                       ))}
-                      {watchStatusReason === 'payment_timeout' && (
-                        <option value="payment_timeout" disabled>
-                          {formatStatusReasonLabel('payment_timeout')}
+                      {(watchStatusReason === 'payment_timeout' ||
+                        watchStatusReason === 'session_expired') && (
+                        <option value={watchStatusReason} disabled>
+                          {formatStatusReasonLabel(watchStatusReason)}
                         </option>
                       )}
                     </select>

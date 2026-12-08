@@ -58,7 +58,10 @@ export const COMMUNICATION_CHANNEL_OPTIONS = [
   { value: 'Lead Form', label: 'Lead Form' },
 ] as const;
 
-/** Staff-selectable reservation cancel/fail reasons. Never send payment_timeout from FE. */
+/**
+ * Staff-selectable reservation cancel/fail reasons. The system-only ones
+ * (payment_timeout, session_expired) are never offered here.
+ */
 export const RESERVATION_STATUS_REASONS = [
   { value: 'client_request', label: 'Client request' },
   { value: 'price_too_high', label: 'Price too high' },
@@ -107,6 +110,7 @@ export function formatStatusReasonLabel(value: string | null | undefined): strin
   const res = RESERVATION_STATUS_REASONS.find((r) => r.value === value);
   if (res) return res.label;
   if (value === 'payment_timeout') return 'Payment timeout (system)';
+  if (value === 'session_expired') return 'Session time passed without update';
   return value
     .split('_')
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))

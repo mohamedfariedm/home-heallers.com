@@ -318,5 +318,6 @@
   "risk_unknown": "غير معروف",
   "insights_source_Application": "تطبيق الجوال",
   "insights_source_Website": "الموقع",
-  "insights_source_Dashboard": "لوحة التحكم"
+  "insights_source_Dashboard": "لوحة التحكم",
+  "reason_session_expired": "انتهى موعد الجلسة دون تحديث"
 }

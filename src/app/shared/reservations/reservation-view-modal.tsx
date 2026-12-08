@@ -26,6 +26,7 @@ import { useServices } from '@/framework/services';
 import { useCategories } from '@/framework/categories';
 import toast from 'react-hot-toast';
 import ChatSolidIcon from '@/components/icons/chat-solid';
+import { formatStatusReasonLabel } from '@/config/dashboard-enums';
 
 import {
   getReservationPatientName,
@@ -526,6 +527,15 @@ export function ReservationViewContent({
               label={t('reservation_view_pain_location')}
               value={reservation?.pain_location}
             />
+            {reservation?.status_reason && (
+              <DetailItem
+                label={t('reservation_view_status_reason', 'Status reason')}
+                value={t(
+                  `status_reason_${reservation.status_reason}`,
+                  formatStatusReasonLabel(reservation.status_reason)
+                )}
+              />
+            )}
           </div>
         </Section>
 

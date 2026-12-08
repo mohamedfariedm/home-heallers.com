@@ -318,5 +318,6 @@
   "risk_unknown": "Unknown",
   "insights_source_Application": "Mobile app",
   "insights_source_Website": "Website",
-  "insights_source_Dashboard": "Dashboard"
+  "insights_source_Dashboard": "Dashboard",
+  "reason_session_expired": "Session time passed without update"
 }
