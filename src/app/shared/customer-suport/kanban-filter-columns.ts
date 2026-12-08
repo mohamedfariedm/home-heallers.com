@@ -27,6 +27,7 @@ export const KANBAN_STANDARD_FILTER_COLUMNS = [
   'notes',
   'ads_name',
   'communication_channel',
+  'reason_call',
   'rework',
   'communication_times',
   'specialtie_1',
@@ -50,6 +51,22 @@ export function isLeadsQualificationFilterKey(
   key: string
 ): key is LeadsQualificationFieldKey {
   return qualificationKeySet.has(key);
+}
+
+/**
+ * Whether a URL param such as `reason_equal` filters `columnKey`. A param belongs
+ * to the longest matching column: `reason_call_equal` is not a `reason` filter.
+ */
+export function isFilterParamOfColumn(
+  paramKey: string,
+  columnKey: string
+): boolean {
+  if (!paramKey.startsWith(`${columnKey}_`)) return false;
+
+  return !KANBAN_FILTERABLE_COLUMNS.some(
+    (other) =>
+      other.length > columnKey.length && paramKey.startsWith(`${other}_`)
+  );
 }
 
 export function getKanbanFilterColumnLabel(columnKey: string): string {

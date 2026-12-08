@@ -39,6 +39,8 @@ interface KanbanFiltersProps {
   currentAssignment?: KanbanAssignmentFilters;
   /** Range restored on Clear All (page default). */
   defaultDates?: { date_from?: string; date_to?: string };
+  /** `reason_call` is collected for inbound leads only. */
+  showReasonCall?: boolean;
 }
 
 const ASSIGNMENT_STATE_OPTIONS = [
@@ -54,6 +56,7 @@ export default function KanbanFilters({
   currentDates,
   currentAssignment,
   defaultDates,
+  showReasonCall = false,
 }: KanbanFiltersProps) {
   const { data: packagesData, isLoading: offerOptionsLoading } = usePackages('limit=1000');
   const offerOptions = useMemo(() => {
@@ -361,7 +364,9 @@ export default function KanbanFilters({
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              {KANBAN_FILTERABLE_COLUMNS.map((columnKey) => {
+              {KANBAN_FILTERABLE_COLUMNS.filter(
+                (columnKey) => showReasonCall || columnKey !== 'reason_call'
+              ).map((columnKey) => {
                 const columnLabel = getKanbanFilterColumnLabel(columnKey);
                 const hasFilter =
                   mergedFilters[columnKey]?.c1?.value ||

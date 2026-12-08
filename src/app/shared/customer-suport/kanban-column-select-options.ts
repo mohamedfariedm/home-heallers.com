@@ -1,6 +1,7 @@
 /** Options aligned with `suport-form.tsx` selects — used for kanban column filters. */
 
 import { SOURCE_CAMPAIGN_OPTIONS } from '@/app/shared/source-campaign-options';
+import { LEAD_REASON_CALL_OPTIONS } from '@/config/dashboard-enums';
 import { isLeadsQualificationFilterKey } from './kanban-filter-columns';
 
 export const kanbanStatusOptions = [
@@ -63,6 +64,7 @@ export function getKanbanColumnSelectPlaceholder(columnKey: string): string {
   if (columnKey === 'lead_source') return 'Select lead source';
   if (columnKey === 'source_campaign') return 'Select source';
   if (columnKey === 'communication_channel') return 'Select channel';
+  if (columnKey === 'reason_call') return 'Select reason call';
   if (columnKey === 'nationality_name') return 'Select nationality';
   if (columnKey === 'country_name') return 'Select country';
   if (columnKey === 'city_name') return 'Select city';
@@ -85,6 +87,8 @@ export function getKanbanStaticSelectOptions(
       return SOURCE_CAMPAIGN_OPTIONS;
     case 'communication_channel':
       return kanbanCommunicationChannelOptions;
+    case 'reason_call':
+      return LEAD_REASON_CALL_OPTIONS;
     case 'specialtie_1':
     case 'specialtie_2':
     case 'specialtie_3':

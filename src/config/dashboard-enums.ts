@@ -34,6 +34,14 @@ export const LEAD_STATUS_REASONS = [
 
 export type LeadStatusReason = (typeof LEAD_STATUS_REASONS)[number]['value'];
 
+/** Why the lead called (`reason_call`) - inbound leads only. */
+export const LEAD_REASON_CALL_OPTIONS = [
+  { value: 'specialist', label: 'Specialist' },
+  { value: 'inquiry', label: 'Inquiry' },
+  { value: 'companies', label: 'Companies' },
+  { value: 'session_confirmation', label: 'Session Confirmation' },
+];
+
 export const SOURCE_CAMPAIGN_OPTIONS = [
   { value: 'google', label: 'Google' },
   { value: 'instagram', label: 'Instagram' },
