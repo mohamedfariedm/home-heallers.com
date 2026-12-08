@@ -218,7 +218,7 @@ export default function CustomerSupportsOperationKanbanPage() {
   const handleCreateClick = () => {
     if (!kanbanPermissions.create) return;
     openModal({
-      view: <CreateOrUpdateCustomerSupport type="operation" />,
+      view: <CreateOrUpdateCustomerSupport type="seo" />,
       customSize: '900px',
     });
   };
