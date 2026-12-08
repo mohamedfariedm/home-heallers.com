@@ -13,8 +13,7 @@ import {
 import CreateOrUpdatePationts from '@/app/shared/patients/pationts-form';
 import { usePermissions } from '@/context/PermissionsContext';
 import { resolveExportAccess } from '@/app/shared/export-permissions';
-import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
-import { ensureDefaultDateParams } from '@/utils/default-date-range';
+import { ALL_DATES_PARAM } from '@/utils/default-date-range';
 // export const metadata = {
 //   ...metaObject('Enhanced Table'),
 // };
@@ -37,17 +36,18 @@ export default function PatientsTablePage() {
   const { permissions } = usePermissions();
   const canManageCoupons = permissions.includes('coupons');
   const exportAccess = resolveExportAccess(permissions, 'clients');
-  useEnsureDefaultDateRange({ mode: 'last10Days' });
 
+  // No default date range: the dates filter the list by registration date,
+  // so a default would hide every older patient.
   const queryParams = new URLSearchParams();
   searchParams.forEach((value, key) => {
-    if (key === 'page') return;
+    // all_dates is a UI marker: the API would read it as a client column.
+    if (key === 'page' || key === ALL_DATES_PARAM) return;
     queryParams.set(key, value);
   });
   if (!queryParams.get('limit')) {
     queryParams.set('limit', String(PATIENTS_PAGE_SIZE));
   }
-  ensureDefaultDateParams(queryParams, { mode: 'last10Days' });
 
   const {
     data,

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { PiTrashDuotone } from 'react-icons/pi';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -69,6 +70,8 @@ export default function FilterElement({
   currentDates,
 }: FilterElementProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
+  // With a special `filter`, the backend reads the dates as its booking period.
+  const dateLabel = useSearchParams().get('filter') ? 'Booked' : 'Registered';
   const [dateFrom, setDateFrom] = useState(currentDates?.date_from || '');
   const [dateTo, setDateTo] = useState(currentDates?.date_to || '');
 
@@ -124,6 +127,9 @@ export default function FilterElement({
       />
 
       <div className="flex items-center gap-2">
+        <Text className="whitespace-nowrap text-xs font-medium text-gray-700">
+          {dateLabel}
+        </Text>
         <Input
           type="date"
           value={dateFrom}
