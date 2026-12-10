@@ -11,6 +11,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -80,6 +81,7 @@ export default function OtpCodeForm({
   const [dirtyOtp, setDirtyOtp] = useState(false);
   const [dirtyExpires, setDirtyExpires] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: OTP_TABS, tabHasErrors: otpTabHasErrors, activeTab, setActiveTab });
 
   const displayName = resolveLocalizedNameOrFallback(initValues?.name);
 
@@ -183,6 +185,7 @@ export default function OtpCodeForm({
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -246,6 +249,7 @@ export default function OtpCodeForm({
               tabCount={OTP_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={isPending}
               disabled={isPending}

@@ -22,6 +22,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -239,6 +240,7 @@ export default function CreateOrUpdateExercise({
   const { data: filterOptionsData, isLoading: isLoadingFilterOptions } =
     useExercisesFilterOptions();
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: EXERCISE_TABS, tabHasErrors: exerciseTabHasErrors, activeTab, setActiveTab });
   const [file, setFile] = useState<File | null>(null);
   const [thumbnail, setThumbnail] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState<string | null>(
@@ -397,6 +399,7 @@ export default function CreateOrUpdateExercise({
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -675,6 +678,7 @@ export default function CreateOrUpdateExercise({
               tabCount={EXERCISE_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={isCreating || isUpdating}
               submitLabel={initValues ? 'Update Exercise' : 'Create Exercise'}

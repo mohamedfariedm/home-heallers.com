@@ -32,6 +32,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -90,6 +91,7 @@ export default function UpdateCreateBrand({
   const { mutate: create, isPending } = useCreateClientReview();
   const [isoading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: REVIEW_TABS, tabHasErrors: reviewTabHasErrors, activeTab, setActiveTab });
   const [isImageData, setImage] = useState(
     initValues ? initValues?.image : null
   );
@@ -252,6 +254,7 @@ export default function UpdateCreateBrand({
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -422,6 +425,7 @@ export default function UpdateCreateBrand({
               tabCount={REVIEW_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               cancelLabel={t('client_review_cancel')}
               isLoading={isLoading || isPending}

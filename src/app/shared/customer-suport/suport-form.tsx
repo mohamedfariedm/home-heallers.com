@@ -15,6 +15,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -322,6 +323,7 @@ export default function CreateOrUpdateLead({ initValues,type }: { initValues?: a
   const [selectedOffer, setSelectedOffer] = useState<string>('');
   const [selectedCityId, setSelectedCityId] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: LEAD_TABS, tabHasErrors: leadTabHasErrors, activeTab, setActiveTab });
 
   const { data: citiesData, isLoading: isCitiesLoading } = useCities('limit=1000');
   const { data: statesData, isLoading: isStatesLoading } = useStates('limit=1000');
@@ -606,6 +608,7 @@ export default function CreateOrUpdateLead({ initValues,type }: { initValues?: a
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               {/* ── Contact ── */}
               <ModalFormTabPanel>
@@ -965,6 +968,7 @@ export default function CreateOrUpdateLead({ initValues,type }: { initValues?: a
               tabCount={LEAD_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={isCreating || isUpdating}
               disabled={isCreating || isUpdating}

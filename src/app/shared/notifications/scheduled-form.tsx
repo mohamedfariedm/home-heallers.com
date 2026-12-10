@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Controller, type SubmitHandler, useForm, type FieldErrors } from 'react-hook-form';
+import { Controller, type SubmitHandler, useForm, FormProvider, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import { PiUsers, PiArticle, PiXBold } from 'react-icons/pi';
@@ -12,6 +12,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -156,6 +157,7 @@ export default function ScheduledNotificationForm({
     useUpdateScheduledNotification();
   const isEdit = Boolean(initValues?.id);
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: SCHEDULED_TABS, tabHasErrors: scheduledTabHasErrors, activeTab, setActiveTab });
 
   const schema = useMemo(
     () => createScheduledNotificationSchema({ requireFuture: !isEdit }),
@@ -176,6 +178,9 @@ export default function ScheduledNotificationForm({
     setValue,
     handleSubmit,
     formState: { errors },
+    trigger: gateTrigger,
+    clearErrors: gateClearErrors,
+    control: gateControl,
   } = useForm<ScheduledNotificationInput>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -252,6 +257,7 @@ export default function ScheduledNotificationForm({
   }));
 
   return (
+    <FormProvider {...({ control: gateControl, trigger: gateTrigger, clearErrors: gateClearErrors } as any)}>
     <form
       noValidate
       onSubmit={handleSubmit(onSubmit, onInvalid)}
@@ -290,6 +296,7 @@ export default function ScheduledNotificationForm({
         tabs={tabsWithErrors}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+ gate={stepGate}
       >
         <ModalFormTabPanel>
           <div className="space-y-5">
@@ -377,11 +384,13 @@ export default function ScheduledNotificationForm({
         tabCount={SCHEDULED_TABS.length}
         onPrev={() => goToTab(activeTab - 1)}
         onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
         onCancel={closeModal}
         isLoading={isCreating || isUpdating}
         disabled={isCreating || isUpdating}
         submitLabel={initValues ? 'Save changes' : 'Schedule notification'}
       />
     </form>
+    </FormProvider>
   );
 }

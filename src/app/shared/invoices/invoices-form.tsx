@@ -5,6 +5,7 @@ import {
   type FieldErrors,
   type SubmitHandler,
   useForm,
+  FormProvider,
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -36,6 +37,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -255,6 +257,7 @@ export default function InvoiceManager({
 }) {
   const { closeModal } = useModal();
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: INVOICE_TABS, tabHasErrors: invoiceTabHasErrors, activeTab, setActiveTab });
   const [editingDetail, setEditingDetail] = useState<InvoiceDetail | null>(
     null
   );
@@ -293,6 +296,9 @@ export default function InvoiceManager({
     handleSubmit,
     formState: { errors },
     reset,
+    trigger: gateTrigger,
+    clearErrors: gateClearErrors,
+    control: gateControl,
   } = useForm<InvoiceFormInput>({
     resolver: zodResolver(InvoiceFormSchema),
     defaultValues: {
@@ -600,6 +606,7 @@ export default function InvoiceManager({
   }
 
   return (
+    <FormProvider {...({ control: gateControl, trigger: gateTrigger, clearErrors: gateClearErrors } as any)}>
     <form
       onSubmit={handleSubmit(onSubmit, onInvalid)}
       className={modalFormTabsClassName}
@@ -645,6 +652,7 @@ export default function InvoiceManager({
         tabs={tabsWithErrors}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+ gate={stepGate}
       >
         {/* ── Header ── */}
         <ModalFormTabPanel>
@@ -1178,10 +1186,12 @@ export default function InvoiceManager({
         tabCount={INVOICE_TABS.length}
         onPrev={() => goToTab(activeTab - 1)}
         onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
         onCancel={closeModal}
         isLoading={isCreating || isUpdating}
         submitLabel={initValues ? 'Update Invoice' : 'Create Invoice'}
       />
     </form>
+    </FormProvider>
   );
 }

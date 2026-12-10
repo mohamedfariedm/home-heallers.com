@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   useForm,
+  FormProvider,
   useFieldArray,
   type SubmitHandler,
   type FieldErrors,
@@ -46,6 +47,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -113,6 +115,7 @@ export default function B2bReservationForm({
     null
   );
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: true, tabs: B2B_TABS, tabHasErrors: tabHasErrors, activeTab, setActiveTab });
 
   const {
     register,
@@ -121,6 +124,9 @@ export default function B2bReservationForm({
     watch,
     setError,
     formState: { errors },
+    trigger: gateTrigger,
+    clearErrors: gateClearErrors,
+    control: gateControl,
   } = useForm<B2bReservationFormInput>({
     resolver: zodResolver(b2bReservationFormSchema),
     defaultValues: {
@@ -342,6 +348,7 @@ export default function B2bReservationForm({
   const submitDisabled = isPending || !!priceBlockMessage || !context?.price;
 
   return (
+    <FormProvider {...({ control: gateControl, trigger: gateTrigger, clearErrors: gateClearErrors } as any)}>
     <form
       noValidate
       onSubmit={handleSubmit(onSubmit, onInvalid)}
@@ -385,6 +392,7 @@ export default function B2bReservationForm({
         tabs={tabsWithErrors}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+ gate={stepGate}
       >
         <ModalFormTabPanel>
           <div className="space-y-5">
@@ -661,11 +669,13 @@ export default function B2bReservationForm({
         tabCount={B2B_TABS.length}
         onPrev={() => goToTab(activeTab - 1)}
         onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
         onCancel={closeModal}
         isLoading={isPending}
         disabled={submitDisabled}
         submitLabel={t('create_b2b', 'Create B2B booking')}
       />
     </form>
+    </FormProvider>
   );
 }

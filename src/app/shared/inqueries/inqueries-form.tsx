@@ -10,6 +10,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -62,6 +63,7 @@ export default function UpdateCreateInquerie({
   const { mutate: update } = useUpdateInquerie();
   const [seen, setseen] = useState<number>(1);
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: FORM_TABS, tabHasErrors: tabHasErrors, activeTab, setActiveTab });
 
   const onSubmit: SubmitHandler<InquerieFormInput> = (data) => {
     if (initValues) {
@@ -139,6 +141,7 @@ export default function UpdateCreateInquerie({
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -183,6 +186,7 @@ export default function UpdateCreateInquerie({
               tabCount={FORM_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={isLoading}
               disabled={isLoading}

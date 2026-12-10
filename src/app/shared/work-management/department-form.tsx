@@ -22,6 +22,8 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
+  scopeErrorsToTab,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -61,6 +63,20 @@ export default function DepartmentForm({
   const { mutate: create, isPending: creating } = useCreateDepartment();
   const { mutate: update, isPending: updating } = useUpdateDepartment();
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({
+    enabled: !initValues,
+    tabs: DEPT_TABS,
+    tabHasErrors: deptTabHasErrors,
+    activeTab,
+    setActiveTab,
+    validateStep: (index) => {
+      const errors: Record<string, unknown> = {};
+      if (!name.trim()) errors.name = true;
+      const own = deptTabHasErrors(DEPT_TABS[index].id, errors);
+      setFieldErrors(scopeErrorsToTab(DEPT_TABS[index].id, errors, deptTabHasErrors));
+      return !own;
+    },
+  });
   const [fieldErrors, setFieldErrors] = useState<Record<string, unknown>>({});
 
   const [name, setName] = useState(initValues?.name ?? '');
@@ -146,6 +162,7 @@ export default function DepartmentForm({
         tabs={tabsWithErrors}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+ gate={stepGate}
       >
         <ModalFormTabPanel>
           <div className="space-y-5">
@@ -238,6 +255,7 @@ export default function DepartmentForm({
         tabCount={DEPT_TABS.length}
         onPrev={() => goToTab(activeTab - 1)}
         onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
         onCancel={closeModal}
         isLoading={isBusy}
         disabled={isBusy}

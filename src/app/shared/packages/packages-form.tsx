@@ -20,6 +20,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -82,6 +83,7 @@ export default function CreateOrUpdatePackages({
   const { mutate: updatePackage, isPending: isUpdating } = useUpdatePackages();
   const [lang] = useState<'en' | 'ar'>('en');
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: PACKAGE_TABS, tabHasErrors: packageTabHasErrors, activeTab, setActiveTab });
   const { data: categories, isLoading: isLoadingCategories } = useCategories('');
 
   const [loading, setLoading] = useState(false);
@@ -233,6 +235,7 @@ export default function CreateOrUpdatePackages({
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -429,6 +432,7 @@ export default function CreateOrUpdatePackages({
               tabCount={PACKAGE_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={loading || isCreating || isUpdating}
               submitLabel={initValues ? 'Update Package' : 'Create Package'}

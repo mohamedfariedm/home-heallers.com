@@ -15,6 +15,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -64,6 +65,7 @@ export default function EditDoctorTargetForm({
   const { closeModal } = useModal();
   const { mutate, isPending } = useUpdateDoctorTarget();
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: EDIT_TABS, tabHasErrors: editTabHasErrors, activeTab, setActiveTab });
 
   if (isFrozenStatus(initValues?.status)) {
     return (
@@ -159,6 +161,7 @@ export default function EditDoctorTargetForm({
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -230,6 +233,7 @@ export default function EditDoctorTargetForm({
               tabCount={EDIT_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={isPending}
               disabled={isPending}

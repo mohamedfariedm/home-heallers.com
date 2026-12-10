@@ -25,6 +25,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -69,6 +70,7 @@ export default function EventForm({
   const { closeModal } = useModal();
   const { createEvent, updateEvent } = useEventCalendar();
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !event?.id, tabs: EVENT_TABS, tabHasErrors: eventTabHasErrors, activeTab, setActiveTab });
 
   const isUpdateEvent = event !== undefined;
 
@@ -167,6 +169,7 @@ export default function EventForm({
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -252,6 +255,7 @@ export default function EventForm({
               tabCount={EVENT_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               submitLabel="Save"
             />

@@ -1,6 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useFormContext } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { PiCaretLeft, PiCaretRight } from 'react-icons/pi';
 import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -12,6 +14,111 @@ export type ModalFormTabItem = {
   icon?: React.ComponentType<{ className?: string }>;
   hasError?: boolean;
 };
+
+export type TabStepGate = {
+  /** True while the form is being created: tabs must be completed in order. */
+  enabled: boolean;
+  /** Tab strip clicks are ignored while gated; use Next / Previous. */
+  onTabChange: (index: number) => void;
+  /** Validates the current tab, then moves to the next one when it passes. */
+  next: (methods?: ReturnType<typeof useFormContext> | null) => Promise<void>;
+  isValidating: boolean;
+};
+
+type UseTabStepGateOptions = {
+  /** Pass `!initValues` (create only). Edit forms keep free navigation. */
+  enabled: boolean;
+  tabs: ReadonlyArray<{ id: string }>;
+  /** The form's own per-tab error check (the one that drives the red dots). */
+  tabHasErrors?: (tabId: any, errors: any) => boolean;
+  /** For forms without react-hook-form: return true when the tab is complete. */
+  validateStep?: (tabIndex: number) => boolean | Promise<boolean>;
+  activeTab: number;
+  setActiveTab: (index: number) => void;
+};
+
+/**
+ * Step-by-step create flow. On create only the current tab is open: Next validates
+ * it and unlocks the following one. On edit (`enabled` false) nothing changes.
+ */
+export function useTabStepGate({
+  enabled,
+  tabs,
+  tabHasErrors,
+  validateStep,
+  activeTab,
+  setActiveTab,
+}: UseTabStepGateOptions): TabStepGate {
+  const [maxStep, setMaxStep] = useState(0);
+  const [isValidating, setIsValidating] = useState(false);
+
+  // A submit error (or any caller) must never land on a tab that isn't unlocked yet.
+  useEffect(() => {
+    if (enabled && activeTab > maxStep) setActiveTab(maxStep);
+  }, [enabled, activeTab, maxStep, setActiveTab]);
+
+  const onTabChange = useCallback(
+    (index: number) => {
+      if (!enabled) setActiveTab(index);
+    },
+    [enabled, setActiveTab]
+  );
+
+  const next = useCallback(
+    async (methods?: ReturnType<typeof useFormContext> | null) => {
+      if (activeTab >= tabs.length - 1) return;
+      if (!enabled) {
+        setActiveTab(activeTab + 1);
+        return;
+      }
+
+      setIsValidating(true);
+      try {
+        let ok = true;
+        if (validateStep) {
+          ok = await validateStep(activeTab);
+        } else if (methods && tabHasErrors) {
+          await methods.trigger();
+          const errors: Record<string, unknown> =
+            (methods.control as any)?._formState?.errors ?? {};
+          const tabId = tabs[activeTab].id;
+          ok = !tabHasErrors(tabId, errors);
+          // Validation covers the whole form; only this tab's errors should show now.
+          Object.keys(errors).forEach((key) => {
+            if (!tabHasErrors(tabId, { [key]: errors[key] })) {
+              methods.clearErrors(key as any);
+            }
+          });
+        }
+
+        if (!ok) {
+          toast.error('Please complete the required fields on this tab first.');
+          return;
+        }
+        setMaxStep((m) => Math.max(m, activeTab + 1));
+        setActiveTab(activeTab + 1);
+      } finally {
+        setIsValidating(false);
+      }
+    },
+    [enabled, tabs, tabHasErrors, validateStep, activeTab, setActiveTab]
+  );
+
+  return { enabled, onTabChange, next, isValidating };
+}
+
+/** Keeps only the errors that belong to one tab (for forms that validate by hand). */
+export function scopeErrorsToTab<T extends Record<string, unknown>>(
+  tabId: string,
+  errors: T,
+  tabHasErrors: (tabId: any, errors: any) => boolean
+): Partial<T> {
+  const scoped: Partial<T> = {};
+  (Object.keys(errors) as Array<keyof T>).forEach((key) => {
+    if (tabHasErrors(tabId, { [key]: errors[key] })) scoped[key] = errors[key];
+  });
+  return scoped;
+}
 
 /** Outer form class: tall modal so tab panels fit with less inner scroll */
 export const modalFormTabsClassName =
@@ -56,6 +163,7 @@ type ModalFormTabsProps = {
   onTabChange: (index: number) => void;
   children: React.ReactNode;
   className?: string;
+  gate?: TabStepGate;
 };
 
 /** Tab strip + scrollable panel area. Pass TabPanel children via TabPanels children. */
@@ -65,26 +173,31 @@ export function ModalFormTabs({
   onTabChange,
   children,
   className,
+  gate,
 }: ModalFormTabsProps) {
+  const gated = Boolean(gate?.enabled);
   return (
     <Tabs
       selectedIndex={activeTab}
-      onChange={onTabChange}
+      onChange={gated ? gate!.onTabChange : onTabChange}
       className={cn('flex min-h-0 flex-1 flex-col', className)}
     >
       <div className="shrink-0 border-b border-gray-200 bg-white px-6">
         <TabList className="inline-flex w-full justify-start gap-1 overflow-x-auto border-0 p-0">
-          {tabs.map((tab) => {
+          {tabs.map((tab, index) => {
             const Icon = tab.icon;
             return (
               <Tab
                 key={tab.id}
+                disabled={gated && index !== activeTab}
                 className={({ selected }: { selected: boolean }) =>
                   cn(
                     'relative flex shrink-0 items-center gap-2 rounded-t-lg px-4 py-3 text-sm font-medium outline-none transition-all',
                     selected
                       ? 'border-b-2 border-[#143087] bg-blue-50/60 text-[#143087]'
-                      : 'text-gray-600 hover:bg-blue-50/40 hover:text-[#143087]'
+                      : gated
+                        ? 'cursor-not-allowed text-gray-400'
+                        : 'text-gray-600 hover:bg-blue-50/40 hover:text-[#143087]'
                   )
                 }
               >
@@ -130,6 +243,7 @@ type ModalFormTabsFooterProps = {
   isLoading?: boolean;
   disabled?: boolean;
   onCancel?: () => void;
+  gate?: TabStepGate;
 };
 
 export function ModalFormTabsFooter({
@@ -142,7 +256,18 @@ export function ModalFormTabsFooter({
   isLoading,
   disabled,
   onCancel,
+  gate,
 }: ModalFormTabsFooterProps) {
+  const methods = useFormContext();
+  const gated = Boolean(gate?.enabled);
+  const isLast = activeTab === tabCount - 1;
+  // While creating, save only appears on the last step and Next is the primary action before it.
+  const showSubmit = !gated || isLast;
+  const handleNext = () => {
+    if (gated) void gate!.next(methods);
+    else onNext();
+  };
+
   return (
     <div className="flex shrink-0 items-center justify-between border-t border-gray-100 bg-gray-50/80 px-6 py-4">
       <div className="flex gap-2">
@@ -157,17 +282,19 @@ export function ModalFormTabsFooter({
           <PiCaretLeft className="me-1 h-4 w-4" />
           Previous
         </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={activeTab === tabCount - 1}
-          onClick={onNext}
-          className="border-gray-200 hover:border-[#143087]/40 hover:text-[#143087]"
-        >
-          Next
-          <PiCaretRight className="ms-1 h-4 w-4" />
-        </Button>
+        {!gated ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isLast}
+            onClick={handleNext}
+            className="border-gray-200 hover:border-[#143087]/40 hover:text-[#143087]"
+          >
+            Next
+            <PiCaretRight className="ms-1 h-4 w-4" />
+          </Button>
+        ) : null}
       </div>
       <div className="flex gap-3">
         {onCancel ? (
@@ -180,14 +307,27 @@ export function ModalFormTabsFooter({
             {cancelLabel}
           </Button>
         ) : null}
-        <Button
-          type="submit"
-          isLoading={isLoading}
-          disabled={disabled}
-          className="bg-[#143087] hover:bg-[#0F2466]"
-        >
-          {submitLabel}
-        </Button>
+        {gated && !isLast ? (
+          <Button
+            type="button"
+            onClick={handleNext}
+            isLoading={gate!.isValidating}
+            className="bg-[#143087] hover:bg-[#0F2466]"
+          >
+            Next
+            <PiCaretRight className="ms-1 h-4 w-4" />
+          </Button>
+        ) : null}
+        {showSubmit ? (
+          <Button
+            type="submit"
+            isLoading={isLoading}
+            disabled={disabled}
+            className="bg-[#143087] hover:bg-[#0F2466]"
+          >
+            {submitLabel}
+          </Button>
+        ) : null}
       </div>
     </div>
   );

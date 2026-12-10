@@ -35,6 +35,10 @@ import { Button } from '@/components/ui/button';
 import { Title, Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui/tabs';
+import {
+  ModalFormTabsFooter,
+  useTabStepGate,
+} from '@/components/ui/modal-form-tabs';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import {
   couponFormValidationSchema,
@@ -955,6 +959,13 @@ export default function CreateOrUpdateCoupon({
     useCategories('');
   const [lang] = useState<'en' | 'ar'>('en');
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({
+    enabled: !initValues,
+    tabs: TABS,
+    tabHasErrors,
+    activeTab,
+    setActiveTab,
+  });
   const [insuranceTypes, setInsuranceTypes] = useState<CouponInsuranceFilter[]>(
     initValues?.insurance_types?.length
       ? initValues.insurance_types.map((row: CouponInsuranceFilter) => ({
@@ -1192,7 +1203,7 @@ export default function CreateOrUpdateCoupon({
             {/* Tabs */}
             <Tabs
               selectedIndex={activeTab}
-              onChange={setActiveTab}
+              onChange={stepGate.enabled ? stepGate.onTabChange : setActiveTab}
               className="flex min-h-0 flex-1 flex-col"
             >
               <div className="shrink-0 border-b border-gray-200 bg-white px-6">
@@ -1203,12 +1214,15 @@ export default function CreateOrUpdateCoupon({
                     return (
                       <Tab
                         key={tab.id}
+                        disabled={stepGate.enabled && tab.id !== TABS[activeTab].id}
                         className={({ selected }) =>
                           cn(
                             'relative flex items-center gap-2 rounded-t-lg px-4 py-3 text-sm font-medium outline-none transition-all',
                             selected
                               ? 'border-b-2 border-[#143087] bg-blue-50/60 text-[#143087]'
-                              : 'text-gray-600 hover:bg-blue-50/40 hover:text-[#143087]'
+                              : stepGate.enabled
+                                ? 'cursor-not-allowed text-gray-400'
+                                : 'text-gray-600 hover:bg-blue-50/40 hover:text-[#143087]'
                           )
                         }
                       >
@@ -1248,48 +1262,16 @@ export default function CreateOrUpdateCoupon({
             </Tabs>
 
             {/* Footer */}
-            <div className="flex shrink-0 items-center justify-between border-t border-gray-100 bg-gray-50/80 px-6 py-4">
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={activeTab === 0}
-                  onClick={() => goToTab(activeTab - 1)}
-                  className="border-gray-200 hover:border-[#143087]/40 hover:text-[#143087]"
-                >
-                  <PiCaretLeft className="me-1 h-4 w-4" />
-                  Previous
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={activeTab === TABS.length - 1}
-                  onClick={() => goToTab(activeTab + 1)}
-                  className="border-gray-200 hover:border-[#143087]/40 hover:text-[#143087]"
-                >
-                  Next
-                  <PiCaretRight className="ms-1 h-4 w-4" />
-                </Button>
-              </div>
-              <div className="flex gap-3">
-                <Button
-                  variant="outline"
-                  onClick={closeModal}
-                  className="border-gray-200 hover:border-[#143087]/40 hover:text-[#143087]"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  isLoading={isCreating || isUpdating}
-                  className="bg-[#143087] hover:bg-[#0F2466]"
-                >
-                  {initValues ? 'Save changes' : 'Create coupon'}
-                </Button>
-              </div>
-            </div>
+            <ModalFormTabsFooter
+              activeTab={activeTab}
+              tabCount={TABS.length}
+              onPrev={() => goToTab(activeTab - 1)}
+              onNext={() => goToTab(activeTab + 1)}
+              gate={stepGate}
+              onCancel={closeModal}
+              isLoading={isCreating || isUpdating}
+              submitLabel={initValues ? 'Save changes' : 'Create coupon'}
+            />
           </>
         );
       }}

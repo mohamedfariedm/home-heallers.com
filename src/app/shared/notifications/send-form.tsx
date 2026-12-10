@@ -7,6 +7,7 @@ import {
   Controller,
   type SubmitHandler,
   useForm,
+  FormProvider,
   type FieldErrors,
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,6 +18,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -76,6 +78,7 @@ export default function SendNotificationForm() {
   const localePrefix = `/${pathname.split('/')[1] || 'en'}`;
   const { mutate: send, isPending } = useSendNotification();
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: true, tabs: SEND_TABS, tabHasErrors: sendTabHasErrors, activeTab, setActiveTab });
   const [lastResult, setLastResult] = useState<{
     logId: number;
     queuedCount: number;
@@ -89,6 +92,9 @@ export default function SendNotificationForm() {
     setValue,
     handleSubmit,
     formState: { errors },
+    trigger: gateTrigger,
+    clearErrors: gateClearErrors,
+    control: gateControl,
   } = useForm<SendNotificationInput>({
     resolver: zodResolver(sendNotificationSchema),
     defaultValues: {
@@ -145,6 +151,7 @@ export default function SendNotificationForm() {
   }));
 
   return (
+    <FormProvider {...({ control: gateControl, trigger: gateTrigger, clearErrors: gateClearErrors } as any)}>
     <form
       noValidate
       onSubmit={handleSubmit(onSubmit, onInvalid)}
@@ -181,6 +188,7 @@ export default function SendNotificationForm() {
         tabs={tabsWithErrors}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+ gate={stepGate}
       >
         <ModalFormTabPanel>
           <div className="space-y-5">
@@ -278,11 +286,13 @@ export default function SendNotificationForm() {
         tabCount={SEND_TABS.length}
         onPrev={() => goToTab(activeTab - 1)}
         onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
         onCancel={closeModal}
         isLoading={isPending}
         disabled={isPending}
         submitLabel="Queue notification"
       />
     </form>
+    </FormProvider>
   );
 }

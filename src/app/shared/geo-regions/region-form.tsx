@@ -23,6 +23,8 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
+  scopeErrorsToTab,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -157,6 +159,21 @@ export default function RegionForm({ initialValues }: RegionFormProps) {
   const uiLang: GeoLang = i18n.language?.startsWith('ar') ? 'ar' : 'en';
   const isEdit = Boolean(initialValues?.id);
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({
+    enabled: !isEdit,
+    tabs: REGION_TABS,
+    tabHasErrors: regionTabHasErrors,
+    activeTab,
+    setActiveTab,
+    validateStep: (index) => {
+      const found = validate();
+      const own = regionTabHasErrors(REGION_TABS[index].id, found);
+      setErrors(
+        scopeErrorsToTab(REGION_TABS[index].id, found, regionTabHasErrors) as FieldErrors
+      );
+      return !own;
+    },
+  });
 
   const [name, setName] = useState<GeoBilingual>(
     toBilingual(initialValues?.name)
@@ -377,6 +394,7 @@ export default function RegionForm({ initialValues }: RegionFormProps) {
         tabs={tabsWithErrors}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+ gate={stepGate}
       >
         <ModalFormTabPanel>
           <div className="space-y-5">
@@ -683,6 +701,7 @@ export default function RegionForm({ initialValues }: RegionFormProps) {
         tabCount={REGION_TABS.length}
         onPrev={() => goToTab(activeTab - 1)}
         onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
         onCancel={() => router.push(routes.geoRegions.index)}
         cancelLabel={t('geo_cancel', 'Cancel')}
         isLoading={isSaving}

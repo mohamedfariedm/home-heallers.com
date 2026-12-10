@@ -13,6 +13,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -67,6 +68,7 @@ export default function CreateDoctorTargetsForm() {
     'page=1&limit=500'
   );
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: true, tabs: CREATE_TABS, tabHasErrors: createTabHasErrors, activeTab, setActiveTab });
 
   const doctorOptions: SelectOption[] = useMemo(() => {
     const list = doctorsRes?.data;
@@ -153,6 +155,7 @@ export default function CreateDoctorTargetsForm() {
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -270,6 +273,7 @@ export default function CreateDoctorTargetsForm() {
               tabCount={CREATE_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={isPending}
               disabled={isPending}

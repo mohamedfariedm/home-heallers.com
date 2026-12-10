@@ -18,6 +18,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -53,6 +54,22 @@ export default function HighlightForm({
   const locale = (params?.locale as string) === 'ar' ? 'ar' : 'en';
   const isEdit = Boolean(initialValues?.id);
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({
+    enabled: !isEdit,
+    tabs: HIGHLIGHT_TABS,
+    activeTab,
+    setActiveTab,
+    validateStep: (index) => {
+      const ok =
+        index === 0
+          ? Boolean(titleAr.trim() && titleEn.trim())
+          : index === 1
+            ? Boolean(coverFile)
+            : true;
+      setTabErrors((prev) => ({ ...prev, [HIGHLIGHT_TABS[index].id]: !ok }));
+      return ok;
+    },
+  });
   const [tabErrors, setTabErrors] = useState<Record<HighlightTabId, boolean>>({
     content: false,
     media: false,
@@ -223,6 +240,7 @@ export default function HighlightForm({
         tabs={tabsWithErrors}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+ gate={stepGate}
       >
         <ModalFormTabPanel>
           <div className="space-y-5">
@@ -415,6 +433,7 @@ export default function HighlightForm({
         tabCount={HIGHLIGHT_TABS.length}
         onPrev={() => goToTab(activeTab - 1)}
         onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
         onCancel={() => router.push(routes.highlights.index)}
         cancelLabel={t('highlights_cancel')}
         isLoading={isLoading}
