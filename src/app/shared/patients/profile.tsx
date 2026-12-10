@@ -80,11 +80,8 @@ export default function PatientProfileView({
   isHistoryLoading = false,
   defaultTab = 'overview',
 }: PatientProfileViewProps) {
-  const name =
-    patient?.name?.en ??
-    patient?.name?.ar ??
-    patient?.name ??
-    '—';
+  // `name` can arrive as a plain string, an {ar, en} object, or a JSON string of that object.
+  const name = resolveLocalizedNameOrFallback(patient?.name);
   const isFemale = patient?.gender === 'female';
   const { permissions } = usePermissions();
   const canViewWallet = permissions.includes('wallet.view');
@@ -246,9 +243,9 @@ export default function PatientProfileView({
             <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
               <Text className="mb-4 text-base font-semibold">Location</Text>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <InfoIconRow icon={<PiGlobeHemisphereEastBold className="h-4 w-4" />} label="Nationality" value={patient?.nationality?.name?.en ?? '—'} />
-                <InfoIconRow icon={<PiMapTrifoldBold className="h-4 w-4" />} label="Country" value={patient?.country?.name?.en ?? '—'} />
-                <InfoIconRow icon={<PiMapPinBold className="h-4 w-4" />} label="City" value={patient?.city?.name?.en ?? '—'} />
+                <InfoIconRow icon={<PiGlobeHemisphereEastBold className="h-4 w-4" />} label="Nationality" value={resolveLocalizedNameOrFallback(patient?.nationality?.name)} />
+                <InfoIconRow icon={<PiMapTrifoldBold className="h-4 w-4" />} label="Country" value={resolveLocalizedNameOrFallback(patient?.country?.name)} />
+                <InfoIconRow icon={<PiMapPinBold className="h-4 w-4" />} label="City" value={resolveLocalizedNameOrFallback(patient?.city?.name)} />
               </div>
             </section>
           </div>
