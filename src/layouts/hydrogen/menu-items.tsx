@@ -309,12 +309,12 @@ export const menuItemsHaydrogen = [
     icon: <PiPhoneCall />,
     permissions: 'customer_supports_outbound',
   },
-  {
-    name: 'SEO Leads',
-    href: '/customer-supports-seo-kanban',
-    icon: <PiGlobe />,
-    permissions: 'customer_supports_seo',
-  },
+  // {
+  //   name: 'SEO Leads',
+  //   href: '/customer-supports-seo-kanban',
+  //   icon: <PiGlobe />,
+  //   permissions: 'customer_supports_seo',
+  // },
   {
     name: 'Support Tickets',
     href: routes.supportTickets.index,

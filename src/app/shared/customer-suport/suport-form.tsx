@@ -33,6 +33,7 @@ import {
   LEAD_STATUS_REASONS,
 } from '@/config/dashboard-enums';
 import {
+  kanbanMarketingSystemCommunicationChannelOptions,
   kanbanOutboundCommunicationChannelOptions,
   kanbanOperationCommunicationChannelOptions,
   kanbanSeoCommunicationChannelOptions,
@@ -302,18 +303,37 @@ function leadTabHasErrors(
   }
 }
 
-export default function CreateOrUpdateLead({ initValues,type }: { initValues?: any,type: string }) {
-
-    
+export default function CreateOrUpdateLead({
+  initValues,
+  type,
+  showSystemChannels = false,
+}: {
+  initValues?: any;
+  type: string;
+  /** Marketing kanban edit only — Blog Lead Form and Offer Popup. */
+  showSystemChannels?: boolean;
+}) {
   const { closeModal } = useModal();
   const isInbound = type === 'operation';
   const isSeo = type === 'seo';
+  const isMarketingEdit = !isSeo && !isInbound && Boolean(initValues);
   const sourceCampaignOptions = SOURCE_CAMPAIGN_OPTIONS;
+  const currentChannel = String(initValues?.communication_channel || '');
+  const preservedSystemChannel = kanbanMarketingSystemCommunicationChannelOptions.filter(
+    (option) => option.value === currentChannel
+  );
   const communicationChannelOptions = isSeo
     ? kanbanSeoCommunicationChannelOptions
     : isInbound
       ? kanbanOperationCommunicationChannelOptions
-      : kanbanOutboundCommunicationChannelOptions;
+      : isMarketingEdit && showSystemChannels
+        ? [
+            ...kanbanOutboundCommunicationChannelOptions,
+            ...kanbanMarketingSystemCommunicationChannelOptions,
+          ]
+        : isMarketingEdit && preservedSystemChannel.length > 0
+          ? [...kanbanOutboundCommunicationChannelOptions, ...preservedSystemChannel]
+          : kanbanOutboundCommunicationChannelOptions;
   const [lang, setLang] = useState<'en' | 'ar'>('en');
     const { mutate: createSupport, isPending: isCreating } = useCreateCustomerSupport();
     const { mutate: updateSupport, isPending: isUpdating } = useUpdateCustomerSupport();

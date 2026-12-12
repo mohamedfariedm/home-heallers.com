@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import DateCell from '@/components/ui/date-cell';
 import { useIncrementLeadCommunication } from '@/framework/customer-suport';
 import { LEAD_REASON_CALL_OPTIONS } from '@/config/dashboard-enums';
+import { formatCommunicationChannelLabel } from '@/app/shared/customer-suport/kanban-column-select-options';
 
 interface KanbanCardViewModalProps {
   item: any;
@@ -219,7 +220,7 @@ export default function KanbanCardViewModal({
         <div>
           <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Communication Channel</Title>
           <Text as="p" className="pb-2 leading-relaxed">
-            {item?.communication_channel || '-'}
+            {formatCommunicationChannelLabel(item?.communication_channel) || '-'}
           </Text>
         </div>
 
