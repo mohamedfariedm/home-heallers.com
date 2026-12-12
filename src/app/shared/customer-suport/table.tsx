@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTable } from '@/hooks/use-table';
@@ -36,42 +36,6 @@ export default function CustomerSuportTable({ data = [], getSelectedColumns, get
   const router = useRouter();
   const params = new URLSearchParams(searchParams);
   const [pageSize, setPageSize] = useState(Number(params.get('limit')) || 10);
-  const [filters, setFilters] = useState<Record<string, any>>({});
-
-  const handleFilterChange = (key: string, value: any) => setFilters((prev) => ({ ...prev, [key]: value }));
-
-  const applyAllFilters = () => {
-    const params = new URLSearchParams(searchParams);
-
-    // clear old filters
-    for (const [key] of params.entries()) {
-      const [prefix] = key.split('_');
-      if (filters[prefix]) params.delete(key);
-    }
-
-    // build clean query params
-    Object.entries(filters).forEach(([key, val]) => {
-      const { c1, c2, logic } = val;
-      if (c1.value) params.set(`${key}_${c1.op}`, c1.value);
-      if (c2.value)
-        params.set(`${key}_${c2.op}_${logic === 'or' ? 'or' : 'and'}`, c2.value);
-    });
-
-    params.set('page', '1');
-    router.push(`?${params.toString()}`);
-  };
-
-  const clearAllFilters = () => {
-    const params = new URLSearchParams(searchParams);
-    Object.keys(filters).forEach((key) => {
-      for (const [paramKey] of params.entries()) {
-        if (paramKey.startsWith(`${key}_`)) params.delete(paramKey);
-      }
-    });
-    router.push(`?${params.toString()}`);
-    setFilters({});
-  };
-
   // === Table basics ===
   const filterState = { activation: params.get('activation') || '' };
 
@@ -105,7 +69,6 @@ export default function CustomerSuportTable({ data = [], getSelectedColumns, get
         onDeleteItem: (id: string[]) => handleDelete(id),
         onChecked: handleRowSelect,
         handleSelectAll,
-        onFilterChange: handleFilterChange,
       }),
     [selectedRowKeys, sortConfig.key, sortConfig.direction, handleRowSelect, handleSelectAll]
   );
@@ -129,22 +92,6 @@ export default function CustomerSuportTable({ data = [], getSelectedColumns, get
 
   return (
     <>
-      {/* 🔹 Filter control buttons */}
-      <div className="flex justify-end gap-3 mb-3">
-        <button
-          onClick={clearAllFilters}
-          className="px-4 py-2 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100 transition"
-        >
-          Clear Filters
-        </button>
-        <button
-          onClick={applyAllFilters}
-          className="px-4 py-2 text-sm rounded-md bg-[#143087] text-white hover:bg-[#0F2466] transition"
-        >
-          Apply Filters
-        </button>
-      </div>
-
       {/* 🔹 Table */}
       <ControlledTable
         variant="modern"

@@ -39,6 +39,9 @@ import {
   ensureDefaultDateParams,
 } from '@/utils/default-date-range';
 import cn from '@/utils/class-names';
+import { useCustomerSupportView } from '@/app/shared/customer-suport/view-switcher';
+import CustomerSupportHeaderActions from '@/app/shared/customer-suport/header-actions';
+import CustomerSupportTableView from '@/app/shared/customer-suport/table-view';
 import { useSession } from 'next-auth/react';
 import {
   isAdminRole,
@@ -66,13 +69,12 @@ const parseSafePage = (value: string | null): number => {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
 };
 
-export default function CustomerSupportsOperationKanbanPage() {
+function CustomerSupportsKanbanView() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { openModal } = useModal();
   const { permissions } = usePermissions();
   const { data: session } = useSession();
-  const exportAccess = resolveExportAccess(permissions, 'customer_supports');
   const kanbanPermissions = resolveCustomerSupportKanbanPermissions(
     permissions,
     'operation'
@@ -85,20 +87,9 @@ export default function CustomerSupportsOperationKanbanPage() {
   );
   const currentUserId = sessionUser?.id ?? null;
 
-  const { defaults: dateDefaults, skip: skipDateDefault } =
-    useEnsureDefaultDateRange({
-      mode: 'monthToDate',
-    });
-  const defaultDates = {
-    date_from: dateDefaults.from,
-    date_to: dateDefaults.to,
-  };
-
   // Single page state for all columns
   const currentPage = parseSafePage(searchParams.get('page'));
   const [page, setPage] = useState(currentPage);
-  const [filters, setFilters] = useState<Record<string, any>>({});
-
   // Sync page state with URL params
   useEffect(() => {
     const urlPage = parseSafePage(searchParams.get('page'));
@@ -115,47 +106,6 @@ export default function CustomerSupportsOperationKanbanPage() {
       router.replace(`?${params.toString()}`);
     }
   }, [searchParams, router]);
-
-  // Initialize filters from URL params - sync whenever searchParams changes
-  useEffect(() => {
-    const initialFilters: Record<string, any> = {};
-    const filterableColumns = [...KANBAN_FILTERABLE_COLUMNS];
-
-    filterableColumns.forEach((key) => {
-      const params: any = {};
-      Array.from(searchParams.entries()).forEach(([paramKey, paramValue]) => {
-        if (!isFilterParamOfColumn(paramKey, key)) return;
-        const rest = paramKey.slice(key.length + 1); // after `${key}_`
-        let op = rest;
-        let logic: 'and' | 'or' | undefined;
-        if (/_or$/.test(rest)) {
-          op = rest.replace(/_or$/, '');
-          logic = 'or';
-        } else if (/_and$/.test(rest)) {
-          op = rest.replace(/_and$/, '');
-          logic = 'and';
-        }
-        if (!params.c1) {
-          params.c1 = { op: op || 'equal', value: paramValue };
-        } else if (!params.c2) {
-          params.c2 = { op: op || 'equal', value: paramValue };
-          params.logic = logic || params.logic || 'and';
-        } else {
-          // ignore extra conditions
-        }
-      });
-      if (params.c1 || params.c2) {
-        initialFilters[key] = {
-          c1: params.c1 || { op: 'equal', value: '' },
-          c2: params.c2 || { op: 'equal', value: '' },
-          logic: params.logic || 'and',
-        };
-      }
-    });
-
-    // Always update filters to sync with URL (even if empty, to clear old filters)
-    setFilters(initialFilters);
-  }, [searchParams]);
 
   // Build filter params - single call without status filter
   // Read directly from searchParams to ensure filters from URL (e.g., from KanbanStatisticsCards links) are included
@@ -215,68 +165,6 @@ export default function CustomerSupportsOperationKanbanPage() {
     router.push(`?${params.toString()}`, { scroll: false });
   };
 
-  const handleCreateClick = () => {
-    if (!kanbanPermissions.create) return;
-    openModal({
-      view: <CreateOrUpdateCustomerSupport type="operation" />,
-      customSize: '900px',
-    });
-  };
-
-  const handleFilterChange = (
-    newFilters: Record<string, any>,
-    dates?: { date_from?: string; date_to?: string },
-    assignment?: { assigned_to_id?: string; assignment_state?: string }
-  ) => {
-    setFilters(newFilters);
-    setPage(1); // Reset to first page when filters change
-
-    // Update URL params
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('page', '1');
-
-    // Clear old filter params
-    Object.keys(filters).forEach((key) => {
-      Array.from(params.keys()).forEach((paramKey) => {
-        if (paramKey.startsWith(`${key}_`)) params.delete(paramKey);
-      });
-    });
-
-    if (dates) {
-      applyDateRangeToParams(params, dates);
-    }
-
-    // Add new filter params
-    Object.entries(newFilters).forEach(([key, val]) => {
-      const { c1, c2, logic } = val;
-      if (c1?.value) params.set(`${key}_${c1.op}`, c1.value);
-      if (c2?.value)
-        params.set(`${key}_${c2.op}_${logic === 'or' ? 'or' : 'and'}`, c2.value);
-    });
-
-    params.delete('assigned_to_id');
-    params.delete('assignment_state');
-    if (assignment?.assigned_to_id) {
-      params.set('assigned_to_id', assignment.assigned_to_id);
-    }
-    if (assignment?.assignment_state) {
-      params.set('assignment_state', assignment.assignment_state);
-    }
-
-    params.set('type', KANBAN_TYPE);
-    router.push(`?${params.toString()}`, { scroll: false });
-  };
-
-  const handleClearFilters = () => {
-    setFilters({});
-    setPage(1);
-
-    const params = buildClearedFiltersParams({
-      extra: { type: KANBAN_TYPE },
-    });
-    router.replace(`?${params.toString()}`);
-  };
-
   // Calculate total items from single API response
   const totalItems = allData.data?.meta?.total || 0;
   const pageSize = Number(allData.data?.meta?.per_page || 25);
@@ -310,49 +198,7 @@ export default function CustomerSupportsOperationKanbanPage() {
       icon={<PiHeadsetDuotone />}
       breadcrumb={pageHeader.breadcrumb}
       maxWidth="full"
-      actions={
-        <>
-          {kanbanPermissions.filter && (
-            <KanbanFilters
-              showReasonCall
-              onFilterChange={handleFilterChange}
-              onClearFilters={handleClearFilters}
-              currentFilters={filters}
-              currentDates={{
-                date_from:
-                  searchParams.get('date_from') ||
-                  (!skipDateDefault ? defaultDates.date_from : undefined),
-                date_to:
-                  searchParams.get('date_to') ||
-                  (!skipDateDefault ? defaultDates.date_to : undefined),
-              }}
-              currentAssignment={{
-                assigned_to_id: searchParams.get('assigned_to_id') || '',
-                assignment_state: searchParams.get('assignment_state') || '',
-              }}
-            />
-          )}
-          {kanbanPermissions.export && (
-            <ExportButton
-              data={{ columns: [], rows: [] }}
-              fileName="customer-supports-operation"
-              header="excel"
-              hint={exportAccess.hint}
-              type="operation"
-              className={adminSecondaryButtonClass}
-            />
-          )}
-          {kanbanPermissions.create && (
-            <Button
-              onClick={handleCreateClick}
-              className={cn(adminPrimaryButtonClass, 'w-full @lg:w-auto')}
-            >
-              <PiPlusBold className="me-1.5 h-[17px] w-[17px]" />
-              Create New Customer Support
-            </Button>
-          )}
-        </>
-      }
+      actions={<CustomerSupportHeaderActions type={KANBAN_TYPE} />}
     >
       {isLoading ? (
         <div className="flex h-96 items-center justify-center">
@@ -402,4 +248,21 @@ export default function CustomerSupportsOperationKanbanPage() {
       )}
     </AdminPageShell>
   );
+}
+
+export default function CustomerSupportsKanbanPage() {
+  const view = useCustomerSupportView();
+
+  if (view === 'table') {
+    return (
+      <CustomerSupportTableView
+        type={KANBAN_TYPE}
+        title={pageHeader.title}
+        description={pageHeader.description}
+        breadcrumb={pageHeader.breadcrumb}
+      />
+    );
+  }
+
+  return <CustomerSupportsKanbanView />;
 }

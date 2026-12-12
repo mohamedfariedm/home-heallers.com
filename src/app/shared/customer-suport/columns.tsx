@@ -142,7 +142,9 @@ export const getColumns = ({
     title: (
       <div className="flex items-center gap-1">
         <HeaderCell title={key.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())} />
-        <ColumnFilterPopover columnKey={key} onFilterChange={onFilterChange!} />
+        {onFilterChange ? (
+          <ColumnFilterPopover columnKey={key} onFilterChange={onFilterChange} />
+        ) : null}
       </div>
     ),
     dataIndex: key,
