@@ -27,6 +27,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -76,6 +77,22 @@ export default function ScreenForm({ initialValues }: ScreenFormProps) {
   const { t } = useTranslation('onboarding-screens');
   const isEdit = Boolean(initialValues?.id);
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({
+    enabled: !isEdit,
+    tabs: SCREEN_TABS,
+    activeTab,
+    setActiveTab,
+    validateStep: (index) => {
+      const ok =
+        index === 0
+          ? LANGS.every(({ key }) => langs[key].title.trim())
+          : index === 1
+            ? LANGS.every(({ key }) => langs[key].description.trim())
+            : LANGS.every(({ key }) => langs[key].file);
+      setTabErrors((prev) => ({ ...prev, [SCREEN_TABS[index].id]: !ok }));
+      return Boolean(ok);
+    },
+  });
   const [tabErrors, setTabErrors] = useState<
     Record<ScreenTabId, boolean>
   >({
@@ -271,6 +288,7 @@ export default function ScreenForm({ initialValues }: ScreenFormProps) {
         tabs={tabsWithErrors}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+ gate={stepGate}
       >
         <ModalFormTabPanel>
           <div className="space-y-5">
@@ -475,6 +493,7 @@ export default function ScreenForm({ initialValues }: ScreenFormProps) {
         tabCount={SCREEN_TABS.length}
         onPrev={() => goToTab(activeTab - 1)}
         onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
         onCancel={() => router.push(routes.onboardingScreens.index)}
         cancelLabel={t('tutorial_cancel', 'Cancel')}
         isLoading={isLoading}

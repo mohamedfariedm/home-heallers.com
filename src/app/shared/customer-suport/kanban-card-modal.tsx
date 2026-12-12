@@ -219,6 +219,7 @@ export default function KanbanCardModal({
               <CreateOrUpdateCustomerSupport
                 initValues={item}
                 type={supportType}
+                showSystemChannels={supportType === 'marketing'}
               />
             </div>
           </TabPanel>

@@ -26,6 +26,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -65,6 +66,7 @@ export default function UpdateCreateTarget({
   const [reset, setReset] = useState({});
   const [isLoading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: TARGET_TABS, tabHasErrors: targetTabHasErrors, activeTab, setActiveTab });
   const { data: AllTargets, isLoading: isDataLoading } = useAllTargets();
   const { mutate: update } = useUpdateTarget();
   const { mutate: create, isPending } = useCreateTarget();
@@ -163,6 +165,7 @@ export default function UpdateCreateTarget({
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -301,6 +304,7 @@ export default function UpdateCreateTarget({
               tabCount={TARGET_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={isLoading || isPending}
               disabled={isLoading || isPending}

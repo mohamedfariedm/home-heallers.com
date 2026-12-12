@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useForm,
+  FormProvider,
   type SubmitHandler,
   Controller,
   useWatch,
@@ -27,6 +28,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -294,6 +296,7 @@ export default function CreateOrUpdateReservation({
   const { permissions } = usePermissions();
 
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: RESERVATION_TABS, tabHasErrors: reservationTabHasErrors, activeTab, setActiveTab });
 
   // ── Cascading location state ──────────────────────────────────
   const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
@@ -398,6 +401,9 @@ export default function CreateOrUpdateReservation({
     resetField,
     watch,
     getValues,
+    trigger: gateTrigger,
+    clearErrors: gateClearErrors,
+    control: gateControl,
   } = useForm<ReservationFormInput>({
     resolver: zodResolver(reservationFormSchema),
 
@@ -542,14 +548,11 @@ export default function CreateOrUpdateReservation({
     setActiveTab(Math.max(0, Math.min(RESERVATION_TABS.length - 1, index)));
   };
 
-  const tabsWithErrors: ModalFormTabItem[] = useMemo(
-    () =>
-      RESERVATION_TABS.map((tab) => ({
-        ...tab,
-        hasError: reservationTabHasErrors(tab.id, errors),
-      })),
-    [errors]
-  );
+  // Not memoised: clearErrors (step gating) mutates `errors` in place, so its identity can stay the same.
+  const tabsWithErrors: ModalFormTabItem[] = RESERVATION_TABS.map((tab) => ({
+    ...tab,
+    hasError: reservationTabHasErrors(tab.id, errors),
+  }));
 
   // Pretty badge (same mapping as table) for live preview
   function CustomerTierBadge({ value }: { value?: string }) {
@@ -1000,6 +1003,7 @@ export default function CreateOrUpdateReservation({
       <Spinner size="lg" />
     </div>
   ) : (
+    <FormProvider {...({ control: gateControl, trigger: gateTrigger, clearErrors: gateClearErrors } as any)}>
     <form
       onSubmit={handleSubmit(onSubmit as any, onInvalid)}
       className={modalFormTabsClassName}
@@ -1034,6 +1038,7 @@ export default function CreateOrUpdateReservation({
         tabs={tabsWithErrors}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+ gate={stepGate}
       >
         {/* ── Patient ── */}
         <ModalFormTabPanel>
@@ -1876,6 +1881,7 @@ export default function CreateOrUpdateReservation({
         tabCount={RESERVATION_TABS.length}
         onPrev={() => goToTab(activeTab - 1)}
         onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
         onCancel={closeModal}
         isLoading={isCreating || isUpdating}
         disabled={isCreating || isUpdating || !canEdit}
@@ -1884,5 +1890,6 @@ export default function CreateOrUpdateReservation({
         }
       />
     </form>
+    </FormProvider>
   );
 }

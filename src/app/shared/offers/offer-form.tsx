@@ -20,6 +20,7 @@ import { Title, Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui/tabs';
+import { useTabStepGate } from '@/components/ui/modal-form-tabs';
 import Spinner from '@/components/ui/spinner';
 import {
   offerFormSchema,
@@ -590,6 +591,16 @@ export default function OfferForm({
   const methodsRef = useRef<UseFormReturn<OfferFormInput> | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const isEdit = Boolean(initValues?.id);
+  // Creating walks through the six form tabs in order; FAQs / Reviews need a saved offer.
+  const createSteps = TABS.slice(0, 6);
+  const stepGate = useTabStepGate({
+    enabled: !isEdit,
+    tabs: createSteps,
+    tabHasErrors: (tabId, errs) => countTabErrors(tabId, errs) > 0,
+    activeTab,
+    setActiveTab,
+  });
+  const isLastCreateStep = activeTab >= createSteps.length - 1;
   const { mutateAsync: createOffer, isPending: creating } = useCreateOffer();
   const { mutateAsync: updateOffer, isPending: updating } = useUpdateOffer();
   const { data: categories, isLoading: categoriesLoading } = useCategories('limit=200');
@@ -761,7 +772,7 @@ export default function OfferForm({
                 </div>
               )}
 
-              <Tabs selectedIndex={activeTab} onChange={setActiveTab}>
+              <Tabs selectedIndex={activeTab} onChange={stepGate.enabled ? stepGate.onTabChange : setActiveTab}>
                 <div className="overflow-x-auto border-b px-4">
                   <TabList className="inline-flex gap-1 border-0 p-0">
                     {visibleTabs.map((tab) => {
@@ -770,12 +781,12 @@ export default function OfferForm({
                       return (
                         <Tab
                           key={tab.id}
-                          disabled={faqDisabled}
+                          disabled={faqDisabled || (stepGate.enabled && tab.id !== TABS[activeTab]?.id)}
                           className={({ selected }) =>
                             cn(
                               'relative px-4 py-3 text-sm font-medium outline-none',
                               selected ? 'border-b-2 border-primary text-primary' : 'text-gray-600',
-                              faqDisabled && 'cursor-not-allowed opacity-50'
+                              (faqDisabled || (stepGate.enabled && tab.id !== TABS[activeTab]?.id)) && 'cursor-not-allowed opacity-50'
                             )
                           }
                         >
@@ -811,6 +822,17 @@ export default function OfferForm({
               </Tabs>
 
               <div className="sticky bottom-0 flex justify-end gap-3 border-t bg-white px-6 py-4">
+                {stepGate.enabled && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={activeTab === 0}
+                    onClick={() => setActiveTab(Math.max(0, activeTab - 1))}
+                    className="me-auto"
+                  >
+                    Previous
+                  </Button>
+                )}
                 <Button
                   type="button"
                   variant="outline"
@@ -821,13 +843,24 @@ export default function OfferForm({
                 >
                   Cancel
                 </Button>
-                <Button
-                  type="submit"
-                  isLoading={creating || updating}
-                  disabled={readOnly}
-                >
-                  {isEdit ? 'Save changes' : 'Create offer'}
-                </Button>
+                {stepGate.enabled && !isLastCreateStep && (
+                  <Button
+                    type="button"
+                    isLoading={stepGate.isValidating}
+                    onClick={() => void stepGate.next(methodsRef.current as any)}
+                  >
+                    Next
+                  </Button>
+                )}
+                {(!stepGate.enabled || isLastCreateStep) && (
+                  <Button
+                    type="submit"
+                    isLoading={creating || updating}
+                    disabled={readOnly}
+                  >
+                    {isEdit ? 'Save changes' : 'Create offer'}
+                  </Button>
+                )}
               </div>
             </div>
 

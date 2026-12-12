@@ -55,6 +55,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -148,6 +149,7 @@ function BlogFormFields({ initValues }: { initValues?: any }) {
   const { data, isLoading: isBlogsLoading } = useBlogs('');
   const [locale, setLocale] = useState<SeoLocale>('en');
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: BLOG_TABS, tabHasErrors: blogTabHasErrors, activeTab, setActiveTab });
   const [isLoading, setLoading] = useState(false);
   const [isImageData, setImage] = useState(() => {
     const img = initValues?.image;
@@ -355,6 +357,7 @@ function BlogFormFields({ initValues }: { initValues?: any }) {
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -611,6 +614,7 @@ function BlogFormFields({ initValues }: { initValues?: any }) {
               tabCount={BLOG_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               cancelLabel={t('blogs_cancel')}
               isLoading={isPending}

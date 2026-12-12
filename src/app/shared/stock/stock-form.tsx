@@ -24,6 +24,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -63,6 +64,7 @@ export default function UpdateCreateStock({
   const [reset, setReset] = useState({});
   const [isLoading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: STOCK_TABS, tabHasErrors: stockTabHasErrors, activeTab, setActiveTab });
   const { data: allData, isLoading: isAllStockLoading } = useCreateAllStock();
   const { mutate: update } = useUpdateStock();
   const { mutate: create, isPending } = useCreateStock();
@@ -162,6 +164,7 @@ export default function UpdateCreateStock({
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -273,6 +276,7 @@ export default function UpdateCreateStock({
               tabCount={STOCK_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={isLoading || isPending}
               disabled={isLoading || isPending}

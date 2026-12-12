@@ -45,6 +45,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -128,6 +129,7 @@ function ServiceForm({ initValues }: { initValues?: any }) {
   const [active, setActive] = useState<number>(initValues?.active !== undefined ? initValues.active : 1);
   const [locale, setLocale] = useState<SeoLocale>('en');
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: SERVICE_TABS, tabHasErrors: serviceTabHasErrors, activeTab, setActiveTab });
   const loadedSlug = initValues ? asLocaleTextMap(initValues.slug) : null;
 
   const handleFileUpload = (event: any, type: 'Image' | 'Icon' | 'File') => {
@@ -306,6 +308,7 @@ function ServiceForm({ initValues }: { initValues?: any }) {
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               {/* ── General ── */}
               <ModalFormTabPanel>
@@ -522,6 +525,7 @@ function ServiceForm({ initValues }: { initValues?: any }) {
               tabCount={SERVICE_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={loading || isCreating || isUpdating}
               submitLabel={initValues ? 'Update Service' : 'Create Service'}

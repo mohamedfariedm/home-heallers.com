@@ -27,6 +27,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -335,6 +336,7 @@ export default function ContractForm({ initValues }: { initValues?: Contract }) 
   const { data: usersData } = useUsers('page=1&limit=200');
   const isEditing = !!initValues;
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: CONTRACT_TABS, tabHasErrors: contractTabHasErrors, activeTab, setActiveTab });
   const [pending, setPending] = useState<PendingFile[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const loading = isCreating || isUpdating || isUploading || isSubmitting;
@@ -476,6 +478,7 @@ export default function ContractForm({ initValues }: { initValues?: Contract }) 
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               {/* ── General ── */}
               <ModalFormTabPanel>
@@ -883,6 +886,7 @@ export default function ContractForm({ initValues }: { initValues?: Contract }) 
               tabCount={CONTRACT_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={loading}
               disabled={loading}

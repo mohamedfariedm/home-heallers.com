@@ -12,6 +12,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -75,6 +76,7 @@ export default function UpdateCreateRegion({
   const [nameEn, setNameEn] = useState(initValues ? initValues?.en_name : '');
   const [nameAr, setNameAr] = useState(initValues ? initValues?.ar_name : '');
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: FORM_TABS, tabHasErrors: tabHasErrors, activeTab, setActiveTab });
 
   const onSubmit: SubmitHandler<CategoryFormInput> = (data) => {
     const formatedName = JSON.stringify({
@@ -182,6 +184,7 @@ export default function UpdateCreateRegion({
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -250,6 +253,7 @@ export default function UpdateCreateRegion({
               tabCount={FORM_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={isLoading || isPending}
               disabled={isLoading || isPending}

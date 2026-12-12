@@ -24,6 +24,8 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
+  scopeErrorsToTab,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -68,6 +70,22 @@ export default function ProjectForm({ initValues }: { initValues?: Project }) {
   const { mutate: create, isPending: creating } = useCreateProject();
   const { mutate: update, isPending: updating } = useUpdateProject();
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({
+    enabled: !initValues,
+    tabs: PROJECT_TABS,
+    tabHasErrors: projectTabHasErrors,
+    activeTab,
+    setActiveTab,
+    validateStep: (index) => {
+      const errors: Record<string, unknown> = {};
+      if (!key.trim()) errors.key = true;
+      if (!name.trim()) errors.name = true;
+      if (!departmentId) errors.departmentId = true;
+      const own = projectTabHasErrors(PROJECT_TABS[index].id, errors);
+      setFieldErrors(scopeErrorsToTab(PROJECT_TABS[index].id, errors, projectTabHasErrors));
+      return !own;
+    },
+  });
   const [fieldErrors, setFieldErrors] = useState<Record<string, unknown>>({});
 
   const activeDepts = departments.filter((d) => d.status === 'active');
@@ -178,6 +196,7 @@ export default function ProjectForm({ initValues }: { initValues?: Project }) {
         tabs={tabsWithErrors}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+ gate={stepGate}
       >
         <ModalFormTabPanel>
           <div className="space-y-5">
@@ -332,6 +351,7 @@ export default function ProjectForm({ initValues }: { initValues?: Project }) {
         tabCount={PROJECT_TABS.length}
         onPrev={() => goToTab(activeTab - 1)}
         onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
         onCancel={closeModal}
         isLoading={isBusy}
         disabled={isBusy}

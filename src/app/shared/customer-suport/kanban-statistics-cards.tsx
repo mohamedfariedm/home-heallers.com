@@ -24,6 +24,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import KpiStatCard, { KPI_STAT_GRID_CLASS } from '@/app/shared/kpis/kpi-stat-card';
 import type { CustomerSupportStatistics } from '@/types/customer-support-statistics';
 import { KANBAN_FILTERABLE_COLUMNS } from './kanban-filter-columns';
+import { formatCommunicationChannelLabel } from './kanban-column-select-options';
 import {
   formatPercent,
   getStatusCountFromStats,
@@ -801,7 +802,9 @@ export default function KanbanStatisticsCards({
   const allCommunicationChannelCards = (statistics.by_communication_channel || [])
     .sort((a, b) => (b.count || 0) - (a.count || 0)) // Sort by count descending
     .map((channel) => ({
-      title: channel.communication_channel || 'Unknown',
+      title:
+        formatCommunicationChannelLabel(channel.communication_channel) ||
+        'Unknown',
       value: channel.count || 0,
       icon: PiPhoneBold,
       bgColor: 'bg-blue-50',

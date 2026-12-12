@@ -2,6 +2,7 @@ import type { Schema } from 'zod';
 import { useEffect } from 'react';
 import {
   useForm,
+  FormProvider,
   SubmitErrorHandler,
   SubmitHandler,
   UseFormReturn,
@@ -59,7 +60,7 @@ export const Form = <
       {...formProps}
       className={className}
     >
-      {children(methods)}
+      <FormProvider {...methods}>{children(methods)}</FormProvider>
     </form>
   );
 };

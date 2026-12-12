@@ -12,6 +12,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -60,6 +61,7 @@ export default function GroupsForm({ initValues }: { initValues?: any }) {
     'page=1&limit=500'
   );
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: GROUP_TABS, tabHasErrors: groupTabHasErrors, activeTab, setActiveTab });
 
   const doctorOptions: SelectOption[] = useMemo(() => {
     const list = doctorsRes?.data;
@@ -151,6 +153,7 @@ export default function GroupsForm({ initValues }: { initValues?: any }) {
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -231,6 +234,7 @@ export default function GroupsForm({ initValues }: { initValues?: any }) {
               tabCount={GROUP_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={isCreating || isUpdating}
               disabled={isCreating || isUpdating}

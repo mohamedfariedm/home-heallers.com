@@ -19,6 +19,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -147,6 +148,7 @@ export default function CreateOrUpdateDoctors({ initValues }: { initValues?: any
   const { mutate: updateDoctor, isPending: isUpdating } = useUpdateDoctors();
   const [lang] = useState<"en" | "ar">("en");
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: DOCTOR_TABS, tabHasErrors: doctorTabHasErrors, activeTab, setActiveTab });
 
   const { data: nationalities, isLoading } = useNationality("");
   const { data: cities, isLoading: isLoadingCities } = useCities('');
@@ -387,6 +389,7 @@ export default function CreateOrUpdateDoctors({ initValues }: { initValues?: any
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               {/* ── Profile ── */}
               <ModalFormTabPanel>
@@ -714,6 +717,7 @@ export default function CreateOrUpdateDoctors({ initValues }: { initValues?: any
               tabCount={DOCTOR_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={isCreating || isUpdating}
               submitLabel={initValues ? 'Update Doctor' : 'Create Doctor'}

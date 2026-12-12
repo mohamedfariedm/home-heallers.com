@@ -11,6 +11,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -70,6 +71,7 @@ export default function CreateOrUpdateUser({
   const [selectedRoles, setSelectedRoles] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: USER_TABS, tabHasErrors: userTabHasErrors, activeTab, setActiveTab });
 
   useEffect(() => {
     if (initValues?.Roles && rolesData?.data) {
@@ -188,6 +190,7 @@ export default function CreateOrUpdateUser({
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -282,6 +285,7 @@ export default function CreateOrUpdateUser({
               tabCount={USER_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={loading || isCreating || isUpdating}
               disabled={loading || isCreating || isUpdating}

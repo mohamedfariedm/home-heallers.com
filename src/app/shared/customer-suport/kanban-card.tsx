@@ -19,6 +19,10 @@ import KanbanCardViewModal from './kanban-card-view-modal';
 import ActivityLogsModal from './activity-logs-modal';
 import LeadsQualificationModal from './leads-qualification-modal';
 import KanbanAssignFlag from './kanban-assign-flag';
+import {
+  formatCommunicationChannelLabel,
+  isMarketingSystemCommunicationChannel,
+} from './kanban-column-select-options';
 import { useState, useRef } from 'react';
 
 interface KanbanItem {
@@ -409,6 +413,13 @@ export default function KanbanCard({
             Source: {item.lead_source}
           </div>
         )}
+
+        {supportType === 'marketing' &&
+          isMarketingSystemCommunicationChannel(item.communication_channel) && (
+            <div className="text-xs text-gray-500 dark:text-gray-400">
+              Channel: {formatCommunicationChannelLabel(item.communication_channel)}
+            </div>
+          )}
 
         {(Number(item.communication_times) > 0 || Number(item.rework) > 0) && (
           <div className="flex flex-wrap gap-1.5">

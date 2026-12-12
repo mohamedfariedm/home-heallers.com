@@ -25,10 +25,19 @@ export const kanbanCommunicationChannelOptions = [
   { label: 'Lead Form', value: 'Lead Form' },
 ];
 
-/** Outbound (marketing) create/update — Call + WhatsApp only. */
+/** Outbound (marketing) create — Call + WhatsApp only. */
 export const kanbanOutboundCommunicationChannelOptions = [
   { label: 'Call', value: 'Call' },
   { label: 'WhatsApp', value: 'WhatsApp' },
+];
+
+/**
+ * Set by the blog lead form and offer popup.
+ * Shown on marketing kanban edit, view, and cards — not on create.
+ */
+export const kanbanMarketingSystemCommunicationChannelOptions = [
+  { label: 'Blog Lead Form', value: 'blog_lead_form' },
+  { label: 'Offer Popup', value: 'offer_popup' },
 ];
 
 export const kanbanOperationCommunicationChannelOptions = [
@@ -54,6 +63,31 @@ export const kanbanYesNoOptions = [
 
 /** No separate list in the lead form; same channel set as Source for consistent filtering. */
 export const kanbanLeadSourceOptions = SOURCE_CAMPAIGN_OPTIONS;
+
+const communicationChannelLabelByValue = new Map(
+  [
+    ...kanbanCommunicationChannelOptions,
+    ...kanbanOutboundCommunicationChannelOptions,
+    ...kanbanMarketingSystemCommunicationChannelOptions,
+    ...kanbanOperationCommunicationChannelOptions,
+    ...kanbanSeoCommunicationChannelOptions,
+  ].map((option) => [option.value, option.label])
+);
+
+export function isMarketingSystemCommunicationChannel(
+  value?: string | null
+): boolean {
+  const raw = String(value ?? '').trim();
+  return kanbanMarketingSystemCommunicationChannelOptions.some(
+    (option) => option.value === raw
+  );
+}
+
+export function formatCommunicationChannelLabel(value?: string | null): string {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+  return communicationChannelLabelByValue.get(raw) ?? raw;
+}
 
 const specialtyKeys = new Set(['specialtie_1', 'specialtie_2', 'specialtie_3']);
 

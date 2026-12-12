@@ -12,6 +12,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -85,6 +86,7 @@ export default function AddressForm({ initValues }: { initValues?: any }) {
   const [isGeocoding, setIsGeocoding] = useState(false);
   const [googleMapsUrl, setGoogleMapsUrl] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: ADDRESS_TABS, tabHasErrors: addressTabHasErrors, activeTab, setActiveTab });
 
   useEffect(() => {
     if (initValues) {
@@ -222,6 +224,7 @@ export default function AddressForm({ initValues }: { initValues?: any }) {
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -369,6 +372,7 @@ export default function AddressForm({ initValues }: { initValues?: any }) {
               tabCount={ADDRESS_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={loading || isCreating || isUpdating}
               disabled={loading || isCreating || isUpdating}

@@ -11,6 +11,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -66,6 +67,7 @@ export default function CreateOrUpdateCountry({
   const [lang, setLang] = useState<'en' | 'ar'>('en');
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: !initValues, tabs: COUNTRY_TABS, tabHasErrors: countryTabHasErrors, activeTab, setActiveTab });
 
   useEffect(() => {
     if (initValues) {
@@ -156,6 +158,7 @@ export default function CreateOrUpdateCountry({
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -222,6 +225,7 @@ export default function CreateOrUpdateCountry({
               tabCount={COUNTRY_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={loading || isCreating || isUpdating}
               disabled={loading || isCreating || isUpdating}

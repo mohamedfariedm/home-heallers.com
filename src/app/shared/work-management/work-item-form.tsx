@@ -44,6 +44,8 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
+  scopeErrorsToTab,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -117,6 +119,21 @@ export default function WorkItemForm({
   const isEdit = !!initValues;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({
+    enabled: !initValues,
+    tabs: WORK_ITEM_TABS,
+    tabHasErrors: workItemTabHasErrors,
+    activeTab,
+    setActiveTab,
+    validateStep: (index) => {
+      const errors: Record<string, unknown> = {};
+      if (!title.trim()) errors.title = true;
+      if (!isEdit && !projectId) errors.projectId = true;
+      const own = workItemTabHasErrors(WORK_ITEM_TABS[index].id, errors);
+      setFieldErrors(scopeErrorsToTab(WORK_ITEM_TABS[index].id, errors, workItemTabHasErrors));
+      return !own;
+    },
+  });
   const [fieldErrors, setFieldErrors] = useState<Record<string, unknown>>({});
 
   const activeProjects = projects.filter(
@@ -359,6 +376,7 @@ export default function WorkItemForm({
         tabs={tabsWithErrors}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+ gate={stepGate}
       >
         <ModalFormTabPanel>
           <div className="space-y-5">
@@ -655,6 +673,7 @@ export default function WorkItemForm({
         tabCount={WORK_ITEM_TABS.length}
         onPrev={() => goToTab(activeTab - 1)}
         onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
         onCancel={closeModal}
         isLoading={isBusy}
         disabled={isBusy}

@@ -29,6 +29,7 @@ import {
   ModalFormTabPanel,
   ModalFormTabPanelCard,
   ModalFormTabsFooter,
+  useTabStepGate,
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
@@ -62,6 +63,7 @@ function importTabHasErrors(
 export default function ImportExerciseForm() {
   const { closeModal } = useModal();
   const [activeTab, setActiveTab] = useState(0);
+  const stepGate = useTabStepGate({ enabled: true, tabs: IMPORT_TABS, tabHasErrors: importTabHasErrors, activeTab, setActiveTab });
   const { mutate: importExercises, isPending } = useImportExercises();
   const { data: filterOptionsData, isLoading: isLoadingFilterOptions } =
     useExercisesFilterOptions();
@@ -164,6 +166,7 @@ export default function ImportExerciseForm() {
               tabs={tabsWithErrors}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+ gate={stepGate}
             >
               <ModalFormTabPanel>
                 <div className="space-y-5">
@@ -278,6 +281,7 @@ export default function ImportExerciseForm() {
               tabCount={IMPORT_TABS.length}
               onPrev={() => goToTab(activeTab - 1)}
               onNext={() => goToTab(activeTab + 1)}
+ gate={stepGate}
               onCancel={closeModal}
               isLoading={isPending}
               disabled={isPending}
