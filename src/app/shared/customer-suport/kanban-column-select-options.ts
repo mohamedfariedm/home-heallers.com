@@ -33,7 +33,7 @@ export const kanbanOutboundCommunicationChannelOptions = [
 
 /**
  * Set by the blog lead form and offer popup.
- * Shown on marketing kanban edit, view, and cards — not on create.
+ * Display only on marketing kanban edit, view, and cards — not selectable, and not on create.
  */
 export const kanbanMarketingSystemCommunicationChannelOptions = [
   { label: 'Blog Lead Form', value: 'blog_lead_form' },

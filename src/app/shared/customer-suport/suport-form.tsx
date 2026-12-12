@@ -33,7 +33,8 @@ import {
   LEAD_STATUS_REASONS,
 } from '@/config/dashboard-enums';
 import {
-  kanbanMarketingSystemCommunicationChannelOptions,
+  formatCommunicationChannelLabel,
+  isMarketingSystemCommunicationChannel,
   kanbanOutboundCommunicationChannelOptions,
   kanbanOperationCommunicationChannelOptions,
   kanbanSeoCommunicationChannelOptions,
@@ -310,7 +311,7 @@ export default function CreateOrUpdateLead({
 }: {
   initValues?: any;
   type: string;
-  /** Marketing kanban edit only — Blog Lead Form and Offer Popup. */
+  /** Marketing kanban edit shows Blog Lead Form and Offer Popup as text only. */
   showSystemChannels?: boolean;
 }) {
   const { closeModal } = useModal();
@@ -319,21 +320,15 @@ export default function CreateOrUpdateLead({
   const isMarketingEdit = !isSeo && !isInbound && Boolean(initValues);
   const sourceCampaignOptions = SOURCE_CAMPAIGN_OPTIONS;
   const currentChannel = String(initValues?.communication_channel || '');
-  const preservedSystemChannel = kanbanMarketingSystemCommunicationChannelOptions.filter(
-    (option) => option.value === currentChannel
-  );
+  const viewOnlySystemChannel =
+    showSystemChannels &&
+    isMarketingEdit &&
+    isMarketingSystemCommunicationChannel(currentChannel);
   const communicationChannelOptions = isSeo
     ? kanbanSeoCommunicationChannelOptions
     : isInbound
       ? kanbanOperationCommunicationChannelOptions
-      : isMarketingEdit && showSystemChannels
-        ? [
-            ...kanbanOutboundCommunicationChannelOptions,
-            ...kanbanMarketingSystemCommunicationChannelOptions,
-          ]
-        : isMarketingEdit && preservedSystemChannel.length > 0
-          ? [...kanbanOutboundCommunicationChannelOptions, ...preservedSystemChannel]
-          : kanbanOutboundCommunicationChannelOptions;
+      : kanbanOutboundCommunicationChannelOptions;
   const [lang, setLang] = useState<'en' | 'ar'>('en');
     const { mutate: createSupport, isPending: isCreating } = useCreateCustomerSupport();
     const { mutate: updateSupport, isPending: isUpdating } = useUpdateCustomerSupport();
@@ -764,17 +759,26 @@ export default function CreateOrUpdateLead({
 
                     <div>
                       <label className="block text-sm font-medium text-gray-900 mb-1">Communication Channel <span className="text-red-500">*</span></label>
-                      <select
-                        {...register('communication_channel')}
-                        className="w-full border border-gray-300 rounded-md p-2 h-10 bg-white focus:ring-2 focus:ring-[#143087]/20 focus:border-[#143087] outline-none transition-all"
-                      >
-                        {!isInbound && !isSeo && <option value="">Select Communication Channel</option>}
-                        {communicationChannelOptions.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
+                      {viewOnlySystemChannel ? (
+                        <>
+                          <p className="flex h-10 items-center rounded-md border border-gray-200 bg-gray-50 px-3 text-sm text-gray-900">
+                            {formatCommunicationChannelLabel(currentChannel)}
+                          </p>
+                          <input type="hidden" {...register('communication_channel')} />
+                        </>
+                      ) : (
+                        <select
+                          {...register('communication_channel')}
+                          className="w-full border border-gray-300 rounded-md p-2 h-10 bg-white focus:ring-2 focus:ring-[#143087]/20 focus:border-[#143087] outline-none transition-all"
+                        >
+                          {!isInbound && !isSeo && <option value="">Select Communication Channel</option>}
+                          {communicationChannelOptions.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                      )}
                       {errors.communication_channel && <p className="text-sm text-red-500 mt-1">{errors.communication_channel.message}</p>}
                     </div>
 
