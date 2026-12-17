@@ -71,6 +71,56 @@ export interface SupportTicketLastMessage {
   at: string;
 }
 
+/** A record the customer had selected when they opened the chat. `name` is null if it was deleted. */
+export interface SupportContextEntity {
+  id: number;
+  name: string | null;
+}
+
+export interface SupportContextReservation {
+  id: number;
+  exists: boolean;
+  status: string | null;
+  payment_status: string | null;
+  payment_method: string | null;
+  total_amount: string | number | null;
+  created_at: string | null;
+}
+
+export interface SupportContextDevice {
+  platform?: 'android' | 'ios';
+  app_version?: string;
+  app_build?: number;
+  os_version?: string;
+  device_model?: string;
+}
+
+/**
+ * Where the customer was when they opened the chat. `screen`, `extra` and `page_url`
+ * come from the customer's device: render as plain text only.
+ */
+export interface SupportTicketContext {
+  id: number;
+  is_origin: boolean;
+  channel: SupportChannel | null;
+  screen: string | null;
+  screen_label: string | null;
+  action: string | null;
+  action_label: string | null;
+  entry_point: string | null;
+  entry_point_label: string | null;
+  category: SupportContextEntity | null;
+  service: SupportContextEntity | null;
+  package: SupportContextEntity | null;
+  doctor: SupportContextEntity | null;
+  city: SupportContextEntity | null;
+  reservation: SupportContextReservation | null;
+  extra: Record<string, string | number | boolean> | null;
+  page_url: string | null;
+  device: SupportContextDevice | null;
+  at: string | null;
+}
+
 export interface SupportTicket {
   id: number;
   number: number;
@@ -103,6 +153,12 @@ export interface SupportTicket {
   created_at: string;
   updated_at: string;
   last_message: SupportTicketLastMessage | null;
+  /** Where the ticket was opened from (origin visit). Null for tickets created before this field. */
+  context?: SupportTicketContext | null;
+  /** The customer's most recent visit; same `id` as `context` until they come back. */
+  latest_context?: SupportTicketContext | null;
+  /** GET {id} only: every visit, oldest first (max 50). Not sent over realtime. */
+  context_history?: SupportTicketContext[];
 }
 
 export interface SupportMessage {

@@ -9,6 +9,7 @@ import type { SupportTicket } from '@/types/support-tickets';
 import { STAGE_COLORS, formatDateTime, isGuestTicket, localizedName, stageLabel } from '../utils';
 import TicketChannelBadges from './channel-badges';
 import VisitorPanel from './visitor-panel';
+import TicketContextPanel from './context-panel';
 
 function Row({ label, value, ltr }: { label: string; value: React.ReactNode; ltr?: boolean }) {
   return (
@@ -38,6 +39,8 @@ export default function TicketSidePanel({ ticket }: { ticket: SupportTicket }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <TicketContextPanel ticket={ticket} />
+
       {guest ? (
         <VisitorPanel ticket={ticket} />
       ) : (

@@ -21,6 +21,15 @@ import {
 import { SUPPORT_INBOX_CHANNEL } from '@/lib/support-tickets/realtime';
 import type { SupportTicketsStats } from '@/types/support-tickets';
 import TicketRow from './ticket-row';
+import {
+  CONTEXT_ACTIONS,
+  CONTEXT_ENTRY_POINTS,
+  CONTEXT_FILTER_KEYS,
+  CONTEXT_NAME_PATTERN,
+  CONTEXT_SCREENS,
+  contextLabel,
+  type ContextKind,
+} from '../context';
 
 type TabKey =
   | 'open'
@@ -45,7 +54,41 @@ const TABS: { key: TabKey; params: Record<string, string>; stat?: keyof SupportT
   { key: 'all', params: { status: 'all' } },
 ];
 
-const FILTER_KEYS = ['search', 'unread', 'has_client_messages', 'from', 'to', 'sort', 'client_id', 'channel', 'guest_id'];
+const FILTER_KEYS = [
+  'search',
+  'unread',
+  'has_client_messages',
+  'from',
+  'to',
+  'sort',
+  'client_id',
+  'channel',
+  'guest_id',
+  ...CONTEXT_FILTER_KEYS,
+];
+
+/** Context filters set from links (doctor page, ticket side panel), shown as removable chips. */
+const CONTEXT_ID_FILTERS = [
+  ['doctor_id', 'st_ctx_filter_doctor'],
+  ['category_id', 'st_ctx_filter_category'],
+  ['service_id', 'st_ctx_filter_service'],
+  ['package_id', 'st_ctx_filter_package'],
+  ['reservation_id', 'st_ctx_filter_reservation'],
+  ['city_id', 'st_ctx_filter_city'],
+] as const;
+
+const CONTEXT_SELECTS: { key: ContextKind; values: readonly string[]; all: string }[] = [
+  { key: 'screen', values: CONTEXT_SCREENS, all: 'st_ctx_filter_screen_all' },
+  { key: 'action', values: CONTEXT_ACTIONS, all: 'st_ctx_filter_action_all' },
+  { key: 'entry_point', values: CONTEXT_ENTRY_POINTS, all: 'st_ctx_filter_entry_point_all' },
+];
+
+/** Drops values the API would reject (422), e.g. a hand-edited URL. */
+function validFilterValue(key: string, value: string): boolean {
+  if (key === 'screen' || key === 'action' || key === 'entry_point') return CONTEXT_NAME_PATTERN.test(value);
+  if ((CONTEXT_FILTER_KEYS as readonly string[]).includes(key)) return /^[1-9]\d*$/.test(value);
+  return true;
+}
 const DEFAULT_PER_PAGE = 20;
 
 export default function SupportTicketsInbox() {
@@ -78,7 +121,7 @@ export default function SupportTicketsInbox() {
     const params = new URLSearchParams(tab.params);
     FILTER_KEYS.forEach((key) => {
       const value = searchParams.get(key);
-      if (value) params.set(key, value);
+      if (value && validFilterValue(key, value)) params.set(key, value);
     });
     params.set('page', String(page));
     params.set('per_page', String(perPage));
@@ -224,6 +267,26 @@ export default function SupportTicketsInbox() {
           value={channelOptions.find((o) => o.value === currentChannel)?.name}
           onChange={(opt: any) => setParams({ channel: opt?.value || null })}
         />
+        {CONTEXT_SELECTS.map(({ key, values, all }) => {
+          const current = searchParams.get(key) ?? '';
+          const options = [
+            { value: '', name: t(all) },
+            ...values.map((value) => ({ value, name: contextLabel(t, key, value) ?? value })),
+          ];
+          // A value from a link that is not in the known list (new app screen).
+          if (current && !values.includes(current)) {
+            options.push({ value: current, name: contextLabel(t, key, current) ?? current });
+          }
+          return (
+            <SelectBox
+              key={key}
+              className="w-48"
+              options={options}
+              value={options.find((o) => o.value === current)?.name}
+              onChange={(opt: any) => setParams({ [key]: opt?.value || null })}
+            />
+          );
+        })}
         <SelectBox
           className="w-48"
           options={clientMessagesOptions}
@@ -279,6 +342,21 @@ export default function SupportTicketsInbox() {
             </button>
           </span>
         )}
+        {CONTEXT_ID_FILTERS.map(([key, label]) => {
+          const id = searchParams.get(key);
+          if (!id) return null;
+          return (
+            <span
+              key={key}
+              className="flex h-10 items-center gap-2 rounded-md bg-primary-lighter/40 px-3 text-sm text-gray-800"
+            >
+              {t(label, { id })}
+              <button type="button" onClick={() => setParams({ [key]: null })} aria-label="clear">
+                <PiXBold className="h-3.5 w-3.5" />
+              </button>
+            </span>
+          );
+        })}
         {hasFilters && (
           <Button
             variant="text"

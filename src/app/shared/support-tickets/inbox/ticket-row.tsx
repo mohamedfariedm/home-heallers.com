@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import {
   PiImageDuotone,
   PiMapPinDuotone,
+  PiMapTrifoldDuotone,
   PiMicrophoneDuotone,
   PiUserCircleDuotone,
 } from 'react-icons/pi';
@@ -13,6 +14,7 @@ import { routes } from '@/config/routes';
 import type { SupportTicket } from '@/types/support-tickets';
 import { STAGE_COLORS, formatRelative, localizedName, stageLabel, ticketTitle } from '../utils';
 import TicketChannelBadges from '../thread/channel-badges';
+import { contextSummary } from '../context';
 
 function LastMessagePreview({ ticket }: { ticket: SupportTicket }) {
   const { t } = useTranslation();
@@ -58,6 +60,7 @@ export default function TicketRow({ ticket }: { ticket: SupportTicket }) {
   const { t, i18n } = useTranslation();
   const unread = ticket.unread_count > 0;
   const closed = ticket.status === 'closed';
+  const openedFrom = contextSummary(t, ticket.context);
 
   return (
     <Link
@@ -101,6 +104,13 @@ export default function TicketRow({ ticket }: { ticket: SupportTicket }) {
           <span className="font-medium text-gray-800">{localizedName(ticket.client?.name, i18n.language) || '—'}</span>
           {ticket.client?.mobile && <span dir="ltr">{ticket.client.mobile}</span>}
         </div>
+        {openedFrom && (
+          <div className="flex min-w-0 items-center gap-1 text-xs text-gray-500" data-testid="ticket-opened-from">
+            <PiMapTrifoldDuotone className="h-3.5 w-3.5 shrink-0" />
+            <span className="shrink-0">{t('st_ctx_opened_from')}:</span>
+            <span className="truncate text-gray-700">{openedFrom}</span>
+          </div>
+        )}
         <div className="min-w-0 text-xs text-gray-500">
           <LastMessagePreview ticket={ticket} />
         </div>
