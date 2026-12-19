@@ -15,6 +15,7 @@ import { usePermissions } from '@/context/PermissionsContext';
 import { resolveExportAccess } from '@/app/shared/export-permissions';
 import { ALL_DATES_PARAM } from '@/utils/default-date-range';
 import { useTranslation } from 'react-i18next';
+import CustomerLookup from '@/app/shared/customer-lookup';
 
 export default function PatientsTablePage() {
   const { t } = useTranslation('pages');
@@ -88,6 +89,7 @@ export default function PatientsTablePage() {
       ) : (
         <>
           <ClientStatistics statistics={statistics} className="mb-6" />
+          <CustomerLookup scope="patients" placeholder="Search patient by name or phone" />
           <PationtsTable
             data={patients}
             getSelectedColumns={setSelectedColumns}

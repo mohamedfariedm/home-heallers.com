@@ -32,6 +32,7 @@
   "reservation_view_address": "العنوان",
   "reservation_view_open_in_maps": "فتح في الخرائط",
   "reservation_view_payment_method": "طريقة الدفع",
+  "reservation_view_actual_payment_method": "وسيلة الدفع الفعلية",
   "reservation_view_payment_status": "حالة الدفع",
   "reservation_view_payment_discount": "خصم الدفع",
   "reservation_view_provider_fee": "رسوم مزود الخدمة",

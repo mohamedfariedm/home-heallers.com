@@ -32,6 +32,7 @@ import {
   parseZatcaValidationError,
   validateNationalId,
 } from '@/app/shared/zatca/zatca-fix-error';
+import { NATIONAL_ID_TYPE_OPTIONS, type NationalIdType } from '@/utils/national-id';
 import ZatcaInvoiceEditor from '@/app/shared/zatca/zatca-invoice-editor';
 import type { ZatcaFixErrorPayload } from '@/types/zatca';
 
@@ -39,6 +40,7 @@ type ClientRecord = {
   id?: number;
   name?: unknown;
   national_id?: string | null;
+  national_id_type?: string | null;
   nationality?: { id?: number; name?: unknown } | null;
   nationality_id?: number | string | null;
 };
@@ -131,6 +133,7 @@ export default function ZatcaFixPopup({
   const [awaitingReissue, setAwaitingReissue] = useState(awaitingReissueProp);
   const [nationalityId, setNationalityId] = useState<number | ''>('');
   const [nationalId, setNationalId] = useState('');
+  const [nationalIdType, setNationalIdType] = useState<NationalIdType | ''>('');
   const [nationalIdError, setNationalIdError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [issuing, setIssuing] = useState(false);
@@ -207,26 +210,29 @@ export default function ZatcaFixPopup({
     }
     if (needsNationalId) {
       setNationalId(client.national_id ? String(client.national_id) : '');
+      setNationalIdType((client.national_id_type as NationalIdType) || '');
     }
   }, [client, needsNationality, needsNationalId]);
 
   const originalNationalityId = client?.nationality?.id ?? client?.nationality_id ?? '';
   const originalNationalId = client?.national_id ? String(client.national_id) : '';
+  const originalNationalIdType = client?.national_id_type || '';
 
   const buildChangedFields = (): {
     nationality_id?: number;
     national_id?: string;
+    national_id_type?: string | null;
   } | null => {
     if (!clientId || !allowClientEdit || !needsClientForm) return {};
     if (needsNationalId) {
-      const idError = validateNationalId(nationalId, isSaudi);
+      const idError = validateNationalId(nationalId, isSaudi, nationalIdType);
       setNationalIdError(idError);
       if (idError) return null;
     }
     if (needsNationality && nationalityId === '') {
       return null;
     }
-    const changed: { nationality_id?: number; national_id?: string } = {};
+    const changed: { nationality_id?: number; national_id?: string; national_id_type?: string | null } = {};
     if (needsNationality && Number(nationalityId) !== Number(originalNationalityId)) {
       changed.nationality_id = Number(nationalityId);
     }
@@ -234,6 +240,9 @@ export default function ZatcaFixPopup({
       const normalized = normalizeNationalId(nationalId);
       if (normalized !== normalizeNationalId(originalNationalId)) {
         changed.national_id = normalized;
+      }
+      if ((nationalIdType || '') !== originalNationalIdType) {
+        changed.national_id_type = nationalIdType || null;
       }
     }
     return changed;
@@ -417,8 +426,28 @@ export default function ZatcaFixPopup({
                 </div>
               ) : null}
               {needsNationalId ? (
+                <>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium">نوع الهوية</label>
+                  <select
+                    value={nationalIdType}
+                    onChange={(event) => {
+                      setNationalIdType(event.target.value as NationalIdType | '');
+                      setNationalIdError(null);
+                    }}
+                    className="w-full rounded-lg border border-gray-300 p-2"
+                    disabled={busy}
+                  >
+                    <option value="">استنتاج من الرقم</option>
+                    {NATIONAL_ID_TYPE_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <Input
-                  label="رقم الهوية / الإقامة"
+                  label="رقم الهوية / الإقامة / التأشيرة"
                   value={nationalId}
                   dir="ltr"
                   className="text-left"
@@ -428,12 +457,13 @@ export default function ZatcaFixPopup({
                   }}
                   onBlur={() => {
                     if (nationalId) {
-                      setNationalIdError(validateNationalId(nationalId, isSaudi));
+                      setNationalIdError(validateNationalId(nationalId, isSaudi, nationalIdType));
                     }
                   }}
                   error={nationalIdError ?? undefined}
                   disabled={busy}
                 />
+                </>
               ) : null}
             </>
           )}

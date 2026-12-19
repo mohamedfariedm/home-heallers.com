@@ -41,6 +41,7 @@ import {
 import cn from '@/utils/class-names';
 import { useCustomerSupportView } from '@/app/shared/customer-suport/view-switcher';
 import CustomerSupportHeaderActions from '@/app/shared/customer-suport/header-actions';
+import CustomerLookup from '@/app/shared/customer-lookup';
 import CustomerSupportTableView from '@/app/shared/customer-suport/table-view';
 import { useSession } from 'next-auth/react';
 import {
@@ -212,6 +213,7 @@ function CustomerSupportsKanbanView() {
             statistics={allData.data?.statistics}
             supportType={KANBAN_TYPE}
           />
+          <CustomerLookup scope="inbound" placeholder="Search inbound lead by name or phone" />
 
           <div className="flex w-full gap-4 overflow-x-auto pb-4">
             <CustomerSupportKanban

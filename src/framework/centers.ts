@@ -82,7 +82,7 @@ export const useGetCenter = (id: number) => {
 
 export function useCenterServicePrices(centerId: number | null | undefined) {
     return useQuery<any, Error>({
-        queryKey: [routes.centers.index, centerId, 'service-prices'],
+        queryKey: [routes.centers.index, centerId, 'category-prices'],
         queryFn: () => client.centers.servicePrices(Number(centerId)),
         enabled: !!centerId,
     });
@@ -95,7 +95,7 @@ export function useUpsertCenterServicePrice(centerId: number) {
             client.centers.upsertServicePrice(centerId, input),
         onSuccess: () => {
             queryClient.invalidateQueries({
-                queryKey: [routes.centers.index, centerId, 'service-prices'],
+                queryKey: [routes.centers.index, centerId, 'category-prices'],
             });
             toast.success('Price saved');
         },
@@ -116,7 +116,7 @@ export function useDeleteCenterServicePrice(centerId: number) {
             client.centers.deleteServicePrice(centerId, priceId),
         onSuccess: () => {
             queryClient.invalidateQueries({
-                queryKey: [routes.centers.index, centerId, 'service-prices'],
+                queryKey: [routes.centers.index, centerId, 'category-prices'],
             });
             toast.success('Price removed');
         },

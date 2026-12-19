@@ -10,6 +10,7 @@ import DateFiled from '@/components/controlled-table/date-field';
 import StatusField from '@/components/controlled-table/status-field';
 import { formatDate } from '@/utils/format-date';
 import { useTranslation } from 'react-i18next';
+import { ACTUAL_PAYMENT_METHOD_OPTIONS } from '@/utils/actual-payment-method';
 
 const statusOptions = [
   {
@@ -101,6 +102,21 @@ export default function FilterElement({
             )
           }
         />
+
+        {/* 💳 Method the customer really used */}
+        <select
+          aria-label="Payment Method"
+          value={filters['actual_payment_method'] ?? ''}
+          onChange={(e) => updateFilter('actual_payment_method', e.target.value)}
+          className="h-9 w-full rounded-md border border-gray-200 bg-transparent px-2 text-sm"
+        >
+          <option value="">Payment Method: All</option>
+          {ACTUAL_PAYMENT_METHOD_OPTIONS.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
 
         {/* ⚙️ Activation Status */}
         {/* Uncomment if you want status filter visible */}

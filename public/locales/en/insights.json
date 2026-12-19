@@ -159,6 +159,8 @@
   "insights_secured": "Secured",
   "insights_secured_rate": "Secured rate",
   "insights_payment_method": "Payment method",
+  "insights_by_actual_method": "By payment method used",
+  "insights_by_actual_method_desc": "Paid reservations by the method the gateway reported. \"Not reported\" means the gateway gave no method.",
   "insights_paid": "Paid",
   "insights_recovery_title": "Abandoned booking recovery",
   "insights_recovery_desc": "Bookings that received the abandoned-booking reminder, with and without the automatic coupon.",

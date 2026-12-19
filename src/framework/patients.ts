@@ -172,6 +172,7 @@ export const useCreatePatients = () => {
     id: number | string;
     nationality_id?: number;
     national_id?: string;
+    national_id_type?: string | null;
   };
 
   export const useUpdateClientFields = () => {

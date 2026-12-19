@@ -38,8 +38,11 @@ import {
   useUpdateReservation,
 } from '@/framework/reservations';
 import { useServices } from '@/framework/services';
+import LeadPhoneWarning from '@/app/shared/reservations/lead-phone-warning';
 import { useDoctors } from '@/framework/doctors';
 import PatientSelect from '@/app/shared/patients/patient-select';
+import { NATIONAL_ID_TYPE_OPTIONS } from '@/utils/national-id';
+import { useNationality } from '@/framework/nationality';
 import {
   type ReservationFormInput,
   reservationFormSchema,
@@ -178,6 +181,8 @@ const PATIENT_ERROR_KEYS = [
   'patient_name',
   'patient_email',
   'patient_national_id',
+  'patient_national_id_type',
+  'patient_nationality_id',
   'patient_gender',
   'patient_country',
   'patient_mobile',
@@ -487,6 +492,14 @@ export default function CreateOrUpdateReservation({
       patient_email: guest?.email || initValues?.patient?.email || '',
       patient_national_id:
         guest?.national_id || initValues?.patient?.national_id || '',
+      patient_national_id_type:
+        guest?.national_id_type || initValues?.patient?.national_id_type || '',
+      patient_nationality_id: String(
+        guest?.nationality_id ||
+          initValues?.patient?.nationality?.id ||
+          initValues?.patient?.nationality_id ||
+          ''
+      ),
       patient_gender: guest?.gender || initValues?.patient?.gender || (shouldUseLeadData ? leadData?.gender || 'male' : 'male'),
       patient_country:
         guest?.country ||
@@ -530,6 +543,8 @@ export default function CreateOrUpdateReservation({
   const watchSourceCampaign = useWatch({ control, name: 'source_campaign' });
   const watchReservationSource = useWatch({ control, name: 'reservation_source' });
   const watchCustomerTier = useWatch({ control, name: 'customer_tier' as any });
+  const watchPatientMobile = useWatch({ control, name: 'patient_mobile' });
+  const { data: nationalities } = useNationality('');
   const watchStatus = useWatch({ control, name: 'status' });
   const watchStatusReason = useWatch({ control, name: 'status_reason' });
   const watchAddressCountry = useWatch({ control, name: 'address_country' });
@@ -625,6 +640,8 @@ export default function CreateOrUpdateReservation({
       resetField('patient_name', { defaultValue: '' });
       resetField('patient_email', { defaultValue: '' });
       resetField('patient_national_id', { defaultValue: '' });
+      resetField('patient_national_id_type', { defaultValue: '' });
+      resetField('patient_nationality_id', { defaultValue: '' });
       resetField('patient_gender', { defaultValue: 'male' });
       resetField('patient_country', { defaultValue: '' });
       resetField('patient_mobile', { defaultValue: '' });
@@ -824,16 +841,29 @@ export default function CreateOrUpdateReservation({
       sub === Number(initialSubTotal);
     if (unchanged) return;
 
+    const paymentDiscount = Number(initValues?.payment_discount ?? 0) || 0;
+    const afterPaymentDiscount = Math.max(0, round2(sub - paymentDiscount));
+    const coupon = initValues?.coupon as
+      | { type?: string; value?: number }
+      | undefined;
+    let couponDiscount = 0;
+    if (coupon?.type === 'percent') {
+      couponDiscount = round2(afterPaymentDiscount * (Number(coupon.value) || 0) / 100);
+    } else if (coupon?.type === 'fixed') {
+      couponDiscount = Math.min(afterPaymentDiscount, Number(coupon.value) || 0);
+    }
+    const taxable = Math.max(0, round2(afterPaymentDiscount - couponDiscount));
+
     let calculatedFees = 0;
 
     if (watchFeesType === 'صفریة' || watchFeesType === 'معافاة') {
       calculatedFees = 0;
     } else if (watchFeesType === '15%') {
-      calculatedFees = round2(sub * 0.15);
+      calculatedFees = round2(taxable * 0.15);
     }
 
     setValue('fees', calculatedFees.toString(), { shouldValidate: false });
-    setValue('total_amount', round2(sub + calculatedFees).toString(), {
+    setValue('total_amount', round2(taxable + calculatedFees).toString(), {
       shouldValidate: false,
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -957,6 +987,8 @@ export default function CreateOrUpdateReservation({
             patient_name: data.patient_name,
             patient_email: data.patient_email,
             patient_national_id: data.patient_national_id,
+            patient_national_id_type: data.patient_national_id_type || undefined,
+            nationality_id: Number(data.patient_nationality_id) || undefined,
             patient_gender: data.patient_gender,
             patient_country: data.patient_country || data.address_country,
             patient_mobile: data.patient_mobile,
@@ -1158,8 +1190,23 @@ export default function CreateOrUpdateReservation({
                   })}
                   error={errors.patient_email?.message}
                 />
+                <div>
+                  <label className="text-sm text-gray-700">ID type</label>
+                  <select
+                    {...inputProps}
+                    {...register('patient_national_id_type')}
+                    className="w-full rounded-lg border border-gray-300 p-2"
+                  >
+                    <option value="">Infer from number</option>
+                    {NATIONAL_ID_TYPE_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <Input
-                  label={`${t('form_national_id')}${isGuestCreate ? ' *' : ''}`}
+                  label={`National ID / Visa${isGuestCreate ? ' *' : ''}`}
                   {...inputProps}
                   placeholder="e.g., 12134567890"
                   {...register('patient_national_id', {
@@ -1167,6 +1214,28 @@ export default function CreateOrUpdateReservation({
                   })}
                   error={errors.patient_national_id?.message}
                 />
+                <div>
+                  <label className="text-sm text-gray-700">
+                    Nationality (required for a visa)
+                  </label>
+                  <select
+                    {...inputProps}
+                    {...register('patient_nationality_id')}
+                    className="w-full rounded-lg border border-gray-300 p-2"
+                  >
+                    <option value="">Select Nationality</option>
+                    {nationalities?.data?.map((nationality: any) => (
+                      <option key={nationality.id} value={nationality.id}>
+                        {resolveLocalizedName(nationality.name)}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.patient_nationality_id && (
+                    <p className="text-sm text-red-500">
+                      {errors.patient_nationality_id.message}
+                    </p>
+                  )}
+                </div>
                 <div>
                   <label className="text-sm text-gray-700">{t('form_gender')}</label>
                   <select
@@ -1192,6 +1261,7 @@ export default function CreateOrUpdateReservation({
                   })}
                   error={errors.patient_mobile?.message}
                 />
+                <LeadPhoneWarning phone={watchPatientMobile} />
                 <Input
                   {...inputProps}
                   label={`${t('form_date_of_birth')}${isGuestCreate ? ' *' : ''}`}

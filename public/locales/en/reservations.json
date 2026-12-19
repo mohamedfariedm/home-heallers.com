@@ -32,6 +32,7 @@
   "reservation_view_address": "Address",
   "reservation_view_open_in_maps": "Open in Maps",
   "reservation_view_payment_method": "Payment Method",
+  "reservation_view_actual_payment_method": "Method Used",
   "reservation_view_payment_status": "Payment Status",
   "reservation_view_payment_discount": "Payment Discount",
   "reservation_view_provider_fee": "Provider Fee",

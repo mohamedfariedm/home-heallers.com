@@ -261,6 +261,8 @@ export interface ReconciliationResponse {
     paid_rate: Rate;
     collected?: number;
   }>;
+  /** Paid reservations by the method really used. Missing on older API versions. */
+  by_actual_method?: Array<{ method: string; paid: number; collected?: number }>;
   providers: { telr: TelrProvider; tamara: TamaraProvider };
   exceptions: ReconciliationException[];
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { validateNationalIdByType, type NationalIdType } from '@/utils/national-id';
 
 export const pationtFormSchema = z.object({
   name: z.object({
@@ -28,25 +29,8 @@ export const pationtFormSchema = z.object({
   date_of_birth: z.string().min(1, 'Date of birth is required'),
   blood_group: z.string().optional(),
   languages_spoken: z.string().min(1, 'Language is required'),
-  national_id: z
-    .string()
-    .optional()
-    .or(z.literal(''))
-    .refine(
-      (val) => {
-        if (!val || !String(val).trim()) return true;
-        const digits = String(val).replace(/\D/g, '');
-        if (!/^[12]\d{9}$/.test(digits)) return false;
-        // Reject placeholders: single repeated digit or sequential 1234567890
-        if (/^(\d)\1{9}$/.test(digits)) return false;
-        if (digits === '1234567890') return false;
-        return true;
-      },
-      {
-        message:
-          'National ID must be a valid 10-digit Saudi ID/Iqama, or leave empty when unknown',
-      }
-    ),
+  national_id: z.string().optional().or(z.literal('')),
+  national_id_type: z.enum(['national_id', 'iqama', 'visa']).optional().or(z.literal('')),
   nickname: z.string().optional(),
   gender: z.string().min(1, 'Gender is required'),
   insurance_id: z.string().optional(),
@@ -54,6 +38,21 @@ export const pationtFormSchema = z.object({
   nationality_id: z.union([z.number(), z.string()]).optional(),
   country_id: z.union([z.number(), z.string()]).optional(),
   city_id: z.union([z.number(), z.string()]).optional(),
+}).superRefine((data, ctx) => {
+  if (!data.national_id || !String(data.national_id).trim()) return;
+  const isSaudi = Number(data.nationality_id) === 1;
+  const error = validateNationalIdByType(
+    String(data.national_id),
+    (data.national_id_type || null) as NationalIdType | null,
+    Number.isFinite(Number(data.nationality_id)) ? isSaudi : null
+  );
+  if (error) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: error,
+      path: ['national_id'],
+    });
+  }
 });
 
 export type PationtsFormInput = z.infer<typeof pationtFormSchema>;

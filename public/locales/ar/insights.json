@@ -159,6 +159,8 @@
   "insights_secured": "مؤمَّن",
   "insights_secured_rate": "نسبة التأمين",
   "insights_payment_method": "طريقة الدفع",
+  "insights_by_actual_method": "حسب وسيلة الدفع الفعلية",
+  "insights_by_actual_method_desc": "الحجوزات المدفوعة حسب الوسيلة التي أبلغت بها بوابة الدفع. «غير محددة من البوابة» تعني أن البوابة لم ترسل الوسيلة.",
   "insights_paid": "مدفوع",
   "insights_recovery_title": "استرجاع الحجوزات المتروكة",
   "insights_recovery_desc": "الحجوزات التي وصلها تذكير الحجز المتروك، مع الكوبون التلقائي وبدونه.",

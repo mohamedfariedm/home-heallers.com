@@ -26,6 +26,7 @@ import {
   PationtsFormInput,
   pationtFormSchema,
 } from '@/utils/validators/pationts-form-schema';
+import { NATIONAL_ID_TYPE_OPTIONS } from '@/utils/national-id';
 import { useNationality } from '@/framework/nationality';
 import { useCountries } from '@/framework/countrues';
 import { useCities } from '@/framework/cities';
@@ -158,6 +159,7 @@ export default function CreateOrUpdatePationts({
       blood_group: data.blood_group || undefined,
       languages_spoken: data.languages_spoken,
       national_id: data.national_id?.trim() || null,
+      national_id_type: data.national_id_type || null,
       nickname: data.nickname || undefined,
       gender: data.gender,
       insurance_id: data.insurance_id || undefined,
@@ -217,6 +219,7 @@ export default function CreateOrUpdatePationts({
           blood_group: initValues?.blood_group || '',
           languages_spoken: initValues?.languages_spoken || '',
           national_id: initValues?.national_id || '',
+          national_id_type: initValues?.national_id_type || '',
           nickname: initValues?.nickname || '',
           gender: initValues?.gender || '',
           insurance_id: initValues?.insurance_id || '',
@@ -406,8 +409,24 @@ export default function CreateOrUpdatePationts({
                         </p>
                       )}
                     </div>
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                        ID type
+                      </label>
+                      <select
+                        {...register('national_id_type')}
+                        className="w-full rounded-lg border border-gray-300 p-2"
+                      >
+                        <option value="">Infer from number</option>
+                        {NATIONAL_ID_TYPE_OPTIONS.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                     <Input
-                      label="National ID (optional)"
+                      label="National ID / Iqama / Visa (optional)"
                       {...register('national_id')}
                       error={errors.national_id?.message}
                       placeholder="Leave empty if unknown — do not invent values"

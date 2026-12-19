@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { isReservationLockedSource } from "@/app/shared/reservations/reservation-source"
+import { validateNationalIdByType, type NationalIdType } from "@/utils/national-id"
 
 export const reservationFormSchema = z
   .object({
@@ -14,6 +15,8 @@ export const reservationFormSchema = z
     // Email will be validated conditionally in superRefine (guest only)
     patient_email: z.string().optional(),
     patient_national_id: z.string().optional(),
+    patient_national_id_type: z.enum(["national_id", "iqama", "visa"]).optional().or(z.literal("")),
+    patient_nationality_id: z.string().optional(),
     patient_gender: z.enum(["male", "female"]).optional(),
     patient_country: z.string().optional(),
     patient_mobile: z.string().optional(),
@@ -133,21 +136,24 @@ export const reservationFormSchema = z
           });
         }
       }
+      if (data.patient_national_id_type === "visa" && !data.patient_nationality_id) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Choose the patient's nationality when the ID is a visa",
+          path: ["patient_nationality_id"],
+        });
+      }
       // National ID is optional; validate format/placeholders only when provided
       if (data.patient_national_id && String(data.patient_national_id).trim()) {
-        const digits = String(data.patient_national_id).replace(/\D/g, "");
-        if (!/^[12]\d{9}$/.test(digits)) {
+        const error = validateNationalIdByType(
+          String(data.patient_national_id),
+          (data.patient_national_id_type || null) as NationalIdType | null,
+          data.patient_nationality_id ? Number(data.patient_nationality_id) === 1 : null
+        );
+        if (error) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message:
-              "National ID must be a valid 10-digit Saudi ID/Iqama (starts with 1 or 2)",
-            path: ["patient_national_id"],
-          });
-        } else if (/^(\d)\1{9}$/.test(digits) || digits === "1234567890") {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message:
-              "National ID looks like a placeholder. Leave it empty when unknown.",
+            message: error,
             path: ["patient_national_id"],
           });
         }

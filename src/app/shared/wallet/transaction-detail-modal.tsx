@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Title, Text } from '@/components/ui/text';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import { formatMoney } from '@/app/shared/doctor-targets/status-badge';
+import { describeActualPaymentMethod } from '@/utils/actual-payment-method';
 import {
   StatusBadge,
   TypeBadge,
@@ -69,6 +70,7 @@ export default function TransactionDetailModal({
         <Row label="Reason / description">{t?.description || '—'}</Row>
         <Row label="Reference">{t?.transaction_reference || '—'}</Row>
         <Row label="Payment method">{t?.payment_method || '—'}</Row>
+        <Row label="Method used">{describeActualPaymentMethod(t) ?? '—'}</Row>
         <Row label="Payment gateway">{t?.payment_gateway || '—'}</Row>
         {relatedRows.map(([label, value]) => (
           <Row key={label as string} label={`${label} #`}>

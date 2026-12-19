@@ -11,6 +11,7 @@ import { useCustomerSupport } from '@/framework/customer-suport';
 import { ensureDefaultDateParams } from '@/utils/default-date-range';
 import { resolveCustomerSupportKanbanPermissions } from '@/app/shared/customer-suport/permissions';
 import { usePermissions } from '@/context/PermissionsContext';
+import CustomerLookup from '@/app/shared/customer-lookup';
 
 type Props = {
   type: 'marketing' | 'operation';
@@ -74,6 +75,11 @@ export default function CustomerSupportTableView({
           <Spinner size="lg" />
         </div>
       ) : (
+        <>
+        <CustomerLookup
+          scope={type === 'operation' ? 'inbound' : 'outbound'}
+          placeholder="Search lead by name or phone"
+        />
         <CustomerSuportTable
           data={data?.data}
           type={type}
@@ -81,6 +87,7 @@ export default function CustomerSupportTableView({
           getSelectedRowKeys={setSelectedRowKeys}
           totalItems={data?.meta?.total}
         />
+        </>
       )}
     </TableLayout>
   );

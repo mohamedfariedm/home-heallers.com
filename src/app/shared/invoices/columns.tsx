@@ -18,6 +18,7 @@ import type { ZatcaPermissions } from '@/app/shared/zatca/permissions';
 import { PiShieldCheck } from 'react-icons/pi';
 import { resolveInvoiceCategories } from '@/utils/invoice-category';
 import { UiString } from '@/components/ui/ui-string';
+import { describeActualPaymentMethod } from '@/utils/actual-payment-method';
 
 type Columns = {
   data: any[];
@@ -242,6 +243,15 @@ export const getColumns = ({
     ),
   },
   {
+    title: <HeaderCell align="center" title="Payment discount" />,
+    dataIndex: 'payment_discount',
+    key: 'payment_discount',
+    width: 110,
+    render: (_: string, row: any) => (
+      <div className="w-full text-center">{row.payment_discount ?? 0} ر.س</div>
+    ),
+  },
+  {
     title: <HeaderCell align="center" title="Total Before Tax" />,
     dataIndex: 'total_before_tax',
     key: 'total_before_tax',
@@ -320,6 +330,20 @@ export const getColumns = ({
         },
       ]
     : []),
+  {
+    title: <HeaderCell align="center" title="Payment Method" />,
+    dataIndex: 'actual_payment_method',
+    key: 'actual_payment_method',
+    width: 120,
+    render: (_: string, row: any) => (
+      <div className="w-full text-center">
+        {describeActualPaymentMethod(row) ?? '—'}
+        {row.payment_gateway && (
+          <div className="text-xs text-gray-500">via {row.payment_gateway}</div>
+        )}
+      </div>
+    ),
+  },
   {
     title: <HeaderCell align="center" title="Paid" />,
     dataIndex: 'is_paid',

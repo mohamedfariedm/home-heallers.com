@@ -301,6 +301,9 @@ class Client {
     invoiceDetails = {
         delete: (id: string | number) => HttpClient.delete(`/invoice-details/${id}`),
     }
+    customers = {
+        lookup: (param: string) => HttpClient.get(`/customers/lookup?${param}`),
+    }
     patients = {
         all: (param: string) => HttpClient.get(`${routes.patients.index}?${param}`),
         findOne: (
@@ -320,6 +323,7 @@ class Client {
             id: number | string;
             nationality_id?: number;
             national_id?: string;
+            national_id_type?: string | null;
         }) => {
             const { id, ...fields } = input;
             return HttpClient.put(`${routes.patients.index}/${id}`, fields);
@@ -507,11 +511,11 @@ class Client {
         delete: (input: { id: number }) => HttpClient.delete(`${routes.centers.index}/${input.id}`),
         findOne: (id: number) => HttpClient.get(`${routes.centers.index}/${id}`),
         servicePrices: (centerId: number) =>
-            HttpClient.get(`${routes.centers.index}/${centerId}/service-prices`),
+            HttpClient.get(`${routes.centers.index}/${centerId}/category-prices`),
         upsertServicePrice: (centerId: number, input: any) =>
-            HttpClient.post(`${routes.centers.index}/${centerId}/service-prices`, input),
+            HttpClient.post(`${routes.centers.index}/${centerId}/category-prices`, input),
         deleteServicePrice: (centerId: number, priceId: number) =>
-            HttpClient.delete(`${routes.centers.index}/${centerId}/service-prices/${priceId}`),
+            HttpClient.delete(`${routes.centers.index}/${centerId}/category-prices/${priceId}`),
         b2bContext: (centerId: number, serviceId: number | string) =>
             HttpClient.get(
                 `${routes.centers.index}/${centerId}/b2b-context?service_id=${serviceId}`

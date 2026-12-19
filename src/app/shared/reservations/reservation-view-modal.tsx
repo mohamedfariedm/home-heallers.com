@@ -29,6 +29,7 @@ import { useCategories } from '@/framework/categories';
 import toast from 'react-hot-toast';
 import ChatSolidIcon from '@/components/icons/chat-solid';
 import { formatStatusReasonLabel } from '@/config/dashboard-enums';
+import { describeActualPaymentMethod } from '@/utils/actual-payment-method';
 
 import {
   getReservationPatientName,
@@ -590,6 +591,12 @@ export function ReservationViewContent({
                   : reservation?.payment_method
               }
             />
+            {reservation?.payment_gateway && (
+              <DetailItem
+                label={t('reservation_view_actual_payment_method')}
+                value={describeActualPaymentMethod(reservation, locale)}
+              />
+            )}
             <DetailItem
               label={t('reservation_view_payment_status')}
               value={paymentStatusBadge ?? paidLabel}

@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import Spinner from '@/components/ui/spinner';
-import { useServices } from '@/framework/services';
+import { useCategories } from '@/framework/categories';
 import {
   useCenterServicePrices,
   useDeleteCenterServicePrice,
@@ -20,7 +20,7 @@ type Props = {
 };
 
 const emptyForm = {
-  service_id: '',
+  category_id: '',
   unit_price: '',
   price_includes_vat: false,
   discount_pct: '0',
@@ -29,7 +29,7 @@ const emptyForm = {
 
 export default function CenterPriceList({ centerId }: Props) {
   const { data, isLoading } = useCenterServicePrices(centerId);
-  const { data: servicesData, isLoading: servicesLoading } = useServices(
+  const { data: categoriesData, isLoading: categoriesLoading } = useCategories(
     'limit=1000'
   );
   const { mutate: upsert, isPending: saving } =
@@ -45,15 +45,15 @@ export default function CenterPriceList({ centerId }: Props) {
     return (Array.isArray(raw) ? raw : []) as CenterServicePrice[];
   }, [data]);
 
-  const services = useMemo(() => {
-    const list = servicesData?.data ?? [];
+  const categories = useMemo(() => {
+    const list = categoriesData?.data ?? [];
     return Array.isArray(list) ? list : [];
-  }, [servicesData]);
+  }, [categoriesData]);
 
   const startEdit = (row: CenterServicePrice) => {
     setEditingId(row.id);
     setForm({
-      service_id: String(row.service_id),
+      category_id: String(row.category_id),
       unit_price: String(row.unit_price ?? ''),
       price_includes_vat: !!row.price_includes_vat,
       discount_pct: String(row.discount_pct ?? '0'),
@@ -67,8 +67,8 @@ export default function CenterPriceList({ centerId }: Props) {
   };
 
   const onSave = () => {
-    if (!form.service_id) {
-      toast.error('Select a service');
+    if (!form.category_id) {
+      toast.error('Select a category');
       return;
     }
     if (!form.unit_price || Number(form.unit_price) < 0) {
@@ -77,7 +77,7 @@ export default function CenterPriceList({ centerId }: Props) {
     }
     upsert(
       {
-        service_id: Number(form.service_id),
+        category_id: Number(form.category_id),
         unit_price: form.unit_price,
         price_includes_vat: form.price_includes_vat,
         discount_pct: form.discount_pct || 0,
@@ -99,25 +99,28 @@ export default function CenterPriceList({ centerId }: Props) {
     <div className="space-y-4 px-6 pb-4">
       <div className="rounded-lg border border-gray-200 p-4 space-y-3">
         <p className="text-sm font-medium text-gray-800">
-          {editingId ? 'Edit price' : 'Add / upsert price'}
+          {editingId ? 'Edit category price' : 'Add / upsert category price'}
+        </p>
+        <p className="text-xs text-gray-500">
+          One price per category. Every service in that category uses it.
         </p>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">
-              Service *
+              Category *
             </label>
             <select
-              value={form.service_id}
-              disabled={!!editingId || servicesLoading}
+              value={form.category_id}
+              disabled={!!editingId || categoriesLoading}
               onChange={(e) =>
-                setForm((f) => ({ ...f, service_id: e.target.value }))
+                setForm((f) => ({ ...f, category_id: e.target.value }))
               }
               className="w-full rounded-lg border border-gray-300 px-3 py-2"
             >
-              <option value="">Select service</option>
-              {services.map((s: any) => (
-                <option key={s.id} value={s.id}>
-                  {resolveLocalizedName(s.name)}
+              <option value="">Select category</option>
+              {categories.map((category: any) => (
+                <option key={category.id} value={category.id}>
+                  {resolveLocalizedName(category.name)}
                 </option>
               ))}
             </select>
@@ -184,7 +187,7 @@ export default function CenterPriceList({ centerId }: Props) {
         <table className="min-w-full text-sm">
           <thead className="bg-gray-50 text-left">
             <tr>
-              <th className="px-3 py-2">Service</th>
+              <th className="px-3 py-2">Category</th>
               <th className="px-3 py-2">Unit price</th>
               <th className="px-3 py-2">VAT incl.</th>
               <th className="px-3 py-2">Discount %</th>
@@ -203,8 +206,8 @@ export default function CenterPriceList({ centerId }: Props) {
               prices.map((row) => (
                 <tr key={row.id} className="border-t border-gray-100">
                   <td className="px-3 py-2">
-                    {resolveLocalizedName(row.service?.name) ||
-                      `#${row.service_id}`}
+                    {resolveLocalizedName(row.category?.name) ||
+                      `#${row.category_id}`}
                   </td>
                   <td className="px-3 py-2">{row.unit_price}</td>
                   <td className="px-3 py-2">

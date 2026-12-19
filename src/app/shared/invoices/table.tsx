@@ -67,6 +67,7 @@ export default function InvoicesTable({
     customer_name: params.get('customer_name') || '',
     category_name: params.get('category_name') || '',
     status: params.get('status') || '',
+    actual_payment_method: params.get('actual_payment_method') || '',
     invoice_date: params.get('invoice_date')
       ? params.get('invoice_date')
       : '',

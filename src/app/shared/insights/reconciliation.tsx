@@ -32,6 +32,7 @@ import {
   type Column,
 } from './common';
 import { formatMoney, formatNumber, humanize } from './format';
+import { actualPaymentMethodLabel } from '@/utils/actual-payment-method';
 
 const SEVERITY_ORDER: Record<ExceptionSeverity, number> = {
   critical: 0,
@@ -173,7 +174,7 @@ function ExceptionRow({ item }: { item: ReconciliationException }) {
 }
 
 export default function ReconciliationInsights() {
-  const { t } = useTranslation('insights');
+  const { t, i18n } = useTranslation('insights');
   const { canView } = useInsightsAccess();
   const [params, setParams] = useState<InsightsPeriodParams>(defaultPeriod);
   const query = useReconciliationInsights(params, canView);
@@ -226,6 +227,35 @@ export default function ReconciliationInsights() {
                     row.collected === undefined ? '—' : formatMoney(row.collected),
                 },
               ] as Column<ReconciliationResponse['by_method'][number]>[])
+            : []),
+        ];
+
+        type ActualMethodRow = NonNullable<ReconciliationResponse['by_actual_method']>[number];
+        const actualMethodColumns: Column<ActualMethodRow>[] = [
+          {
+            key: 'method',
+            header: t('insights_payment_method', 'Payment method'),
+            render: (row) => (
+              <span className="font-medium">
+                {actualPaymentMethodLabel(row.method, i18n.language?.startsWith('ar') ? 'ar' : 'en')}
+              </span>
+            ),
+          },
+          {
+            key: 'paid',
+            header: t('insights_paid', 'Paid'),
+            align: 'right',
+            render: (row) => formatNumber(row.paid),
+          },
+          ...(money
+            ? ([
+                {
+                  key: 'collected',
+                  header: t('insights_collected', 'Collected'),
+                  align: 'right',
+                  render: (row) => formatMoney(row.collected),
+                },
+              ] as Column<ActualMethodRow>[])
             : []),
         ];
 
@@ -311,6 +341,22 @@ export default function ReconciliationInsights() {
             <Card title={t('insights_by_method', 'By payment method')}>
               <DataTable columns={methodColumns} rows={data.by_method} getKey={(row) => row.method} />
             </Card>
+
+            {data.by_actual_method ? (
+              <Card
+                title={t('insights_by_actual_method', 'By payment method used')}
+                description={t(
+                  'insights_by_actual_method_desc',
+                  'Paid reservations by the method the gateway reported. "Not reported" means the gateway gave no method.'
+                )}
+              >
+                <DataTable
+                  columns={actualMethodColumns}
+                  rows={data.by_actual_method}
+                  getKey={(row) => row.method}
+                />
+              </Card>
+            ) : null}
 
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
               <ProviderCard name="Telr" provider={data.providers.telr} />

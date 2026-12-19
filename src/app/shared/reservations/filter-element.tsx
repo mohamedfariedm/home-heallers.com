@@ -8,6 +8,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCenters } from '@/framework/centers';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 import { useTranslation } from 'react-i18next';
+import { ACTUAL_PAYMENT_METHOD_OPTIONS } from '@/utils/actual-payment-method';
+
+const PAYMENT_METHOD_PARAM = 'actual_payment_method_equal';
 
 type FilterElementProps = {
   isFiltered: boolean;
@@ -37,6 +40,7 @@ export default function FilterElement({
     searchParams.get('billing_type') || ''
   );
   const [centerId, setCenterId] = useState(searchParams.get('center_id') || '');
+  const paymentMethod = searchParams.get(PAYMENT_METHOD_PARAM) || '';
 
   const centers = useMemo(() => {
     const list = centersData?.data ?? [];
@@ -84,6 +88,7 @@ export default function FilterElement({
     const params = new URLSearchParams(searchParams.toString());
     params.delete('billing_type');
     params.delete('center_id');
+    params.delete(PAYMENT_METHOD_PARAM);
     params.set('page', '1');
 
     if (onClearDates) {
@@ -143,9 +148,22 @@ export default function FilterElement({
             </option>
           ))}
         </select>
+        <select
+          aria-label="Payment method"
+          value={paymentMethod}
+          onChange={(e) => pushParam(PAYMENT_METHOD_PARAM, e.target.value)}
+          className="h-8 rounded-lg border border-gray-200 px-2 text-xs"
+        >
+          <option value="">Payment method: All</option>
+          {ACTUAL_PAYMENT_METHOD_OPTIONS.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
       </div>
 
-      {(dateFrom || dateTo || billingType || centerId) && (
+      {(dateFrom || dateTo || billingType || centerId || paymentMethod) && (
         <Button
           size="sm"
           onClick={handleResetAll}

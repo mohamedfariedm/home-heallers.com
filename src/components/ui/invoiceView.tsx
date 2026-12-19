@@ -12,6 +12,7 @@ import {
   type InvoiceCategoryRef,
 } from '@/utils/invoice-category';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
+import { describeActualPaymentMethod } from '@/utils/actual-payment-method';
 
 type ApiDetail = {
   id: number;
@@ -39,6 +40,7 @@ type ApiInvoice = {
   category_name?: string;
   category?: InvoiceCategoryRef | null;
   discount: string;            // "20.00"
+  payment_discount?: string | number | null;
   total_before_tax: string;    // "2000.00"
   tax_total: string;           // "300.00"
   tax_percentage: string;      // can be "0", "15%", "20%", "معافاه"
@@ -47,6 +49,8 @@ type ApiInvoice = {
   balance_due: string;         // "2280.00"
   status: string;
   is_paid?: boolean;           // payment status
+  payment_gateway?: string | null;
+  actual_payment_method?: string | null;
   notes?: string | null;       // <-- renamed in your JSON as "notes"
   zatca_status?: string | null;
   zatca_qr?: string | null;
@@ -93,6 +97,8 @@ export default function InvoiceView({ invoiceData }: InvoiceViewProps) {
   const headerTaxRate = useMemo(() => taxRateFrom(invoiceData.tax_percentage), [invoiceData.tax_percentage]);
   const headerTaxLabel = useMemo(() => normalizeTaxLabel(invoiceData.tax_percentage), [invoiceData.tax_percentage]);
 
+  const paymentMethodLabel = describeActualPaymentMethod(invoiceData, 'ar');
+
   const zatcaQr =
     typeof invoiceData.zatca_qr === 'string' && invoiceData.zatca_qr.trim() !== ''
       ? invoiceData.zatca_qr.trim()
@@ -111,6 +117,7 @@ export default function InvoiceView({ invoiceData }: InvoiceViewProps) {
     subtotal,
     taxTotal,
     discountTotal,
+    paymentDiscountTotal,
     grandTotal,
     balanceDue,
     headerTaxLabelToShow,
@@ -140,26 +147,28 @@ export default function InvoiceView({ invoiceData }: InvoiceViewProps) {
     });
 
     // 2) الإجمالي قبل الضريبة من التفاصيل فقط
-    const subtotal = baseRows.reduce((s, r) => s + r.lineBeforeTax, 0);
+    const lineSubtotal = baseRows.reduce((s, r) => s + r.lineBeforeTax, 0);
+    const subtotal = parseNum(invoiceData.total_before_tax) || lineSubtotal;
 
     // 3) خصم الفاتورة من الهيدر (لو موجود) ويتم توزيعه نسبيًا
     const discountTotal = parseNum(invoiceData.discount);
+    const paymentDiscountTotal = parseNum(invoiceData.payment_discount);
+    const allDiscounts = discountTotal + paymentDiscountTotal;
 
     // 4) توزيع الخصم على البنود
     const rowsWithDiscount = baseRows.map(r => {
-      const lineDiscount = subtotal > 0 && discountTotal > 0
-        ? (r.lineBeforeTax / subtotal) * discountTotal
+      const lineDiscount = subtotal > 0 && allDiscounts > 0
+        ? (r.lineBeforeTax / subtotal) * allDiscounts
         : 0;
       const lineTotal = r.lineBeforeTax - lineDiscount + r.lineTax;
       return { ...r, lineDiscount, lineTotal };
     });
 
     // 5) مجموع الضريبة من التفاصيل فقط
-    const taxTotal = rowsWithDiscount.reduce((s, r) => s + r.lineTax, 0);
-
-    // 6) الإجمالي والرصيد محسوبين محليًا
-    const grandTotal = subtotal - discountTotal + taxTotal;
-    const balanceDue = grandTotal; // لو عندك مدفوعات/سداد لاحق، اطرحها هنا
+    // Stored invoice totals are the source of truth so list, PDF and details match.
+    const taxTotal = parseNum(invoiceData.tax_total);
+    const grandTotal = parseNum(invoiceData.grand_total);
+    const balanceDue = parseNum(invoiceData.balance_due || invoiceData.grand_total);
 
     // 7) تسمية الضريبة في الهيدر (تُعرض فقط لو نسبة واحدة غير صفر/غير "معافاه")
     const taxedLabels = new Set(
@@ -175,11 +184,12 @@ export default function InvoiceView({ invoiceData }: InvoiceViewProps) {
       subtotal,
       taxTotal,
       discountTotal,
+      paymentDiscountTotal,
       grandTotal,
       balanceDue,
       headerTaxLabelToShow,
     };
-  }, [invoiceData.details, invoiceData.discount]);
+  }, [invoiceData.details, invoiceData.discount, invoiceData.payment_discount, invoiceData.tax_total, invoiceData.grand_total, invoiceData.balance_due]);
 
   const handleDownloadPDF = async () => {
     if (!invoiceRef.current || isGeneratingPDF) return;
@@ -613,6 +623,19 @@ export default function InvoiceView({ invoiceData }: InvoiceViewProps) {
                 {invoiceData.is_paid ? 'مدفوعة' : 'غير مدفوعة'}
               </span>
             </div>
+            {/* Internal information: shown on screen, left out of the customer's PDF */}
+            {paymentMethodLabel && (
+              <div data-pdf-hide className="flex justify-between gap-4">
+                <span className="font-medium">وسيلة الدفع:</span>
+                <span>{paymentMethodLabel}</span>
+              </div>
+            )}
+            {invoiceData.payment_gateway && (
+              <div data-pdf-hide className="flex justify-between gap-4">
+                <span className="font-medium">بوابة الدفع:</span>
+                <span>{invoiceData.payment_gateway}</span>
+              </div>
+            )}
             <div className="flex justify-between gap-4">
               <span className="font-medium">رقم الفاتورة:</span>
               <span>{invoiceData.invoice_number}</span>
@@ -718,10 +741,16 @@ export default function InvoiceView({ invoiceData }: InvoiceViewProps) {
             </span>
             <span className="font-bold">{fmt(taxTotal)} ر.س</span> {/* NEW */}
           </div>
+          {paymentDiscountTotal > 0 && (
+            <div className="flex justify-between">
+              <span>خصم طريقة الدفع:</span>
+              <span className="font-bold">-{fmt(paymentDiscountTotal)} ر.س</span>
+            </div>
+          )}
           {discountTotal > 0 && (
             <div className="flex justify-between">
               <span>الخصم:</span>
-              <span className="font-bold">-{fmt(discountTotal)} ر.س</span> {/* NEW */}
+              <span className="font-bold">-{fmt(discountTotal)} ر.س</span>
             </div>
           )}
           <div className="flex justify-between">

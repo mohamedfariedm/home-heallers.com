@@ -27,6 +27,7 @@ import { Text } from '@/components/ui/text';
 import Spinner from '@/components/ui/spinner';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import { useCenters } from '@/framework/centers';
+import { NATIONAL_ID_TYPE_OPTIONS } from '@/utils/national-id';
 import { useServices } from '@/framework/services';
 import { useDoctors } from '@/framework/doctors';
 import { useCities } from '@/framework/cities';
@@ -137,6 +138,7 @@ export default function B2bReservationForm({
       doctor_id: '',
       patient_name: '',
       patient_national_id: '',
+      patient_national_id_type: '',
       patient_mobile: '',
       notes: '',
       address_city_id: '',
@@ -173,7 +175,7 @@ export default function B2bReservationForm({
       setPriceBlockMessage(
         t(
           'b2b_price_missing',
-          'No contract price for this center and service. Booking is blocked.'
+          'No contract price for this center and service category. Booking is blocked.'
         )
       );
     } else {
@@ -235,7 +237,7 @@ export default function B2bReservationForm({
       setPriceBlockMessage(
         t(
           'b2b_price_missing',
-          'No contract price for this center and service. Booking is blocked.'
+          'No contract price for this center and service category. Booking is blocked.'
         )
       );
       setActiveTab(0);
@@ -251,6 +253,7 @@ export default function B2bReservationForm({
         patient: {
           name: data.patient_name,
           national_id: data.patient_national_id,
+          national_id_type: data.patient_national_id_type || undefined,
           mobile: data.patient_mobile,
         },
         dates: data.dates.map((d) => ({ date: d.date, time: d.time })),
@@ -547,8 +550,24 @@ export default function B2bReservationForm({
                 {...register('patient_name')}
                 error={errors.patient_name?.message}
               />
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                  {t('national_id_type', 'ID type')}
+                </label>
+                <select
+                  {...register('patient_national_id_type')}
+                  className="w-full rounded-lg border border-gray-300 p-2"
+                >
+                  <option value="">Infer from number</option>
+                  {NATIONAL_ID_TYPE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <Input
-                label={`${t('national_id', 'National ID')} *`}
+                label={`${t('national_id', 'National ID / Visa')} *`}
                 {...register('patient_national_id')}
                 error={errors.patient_national_id?.message}
               />

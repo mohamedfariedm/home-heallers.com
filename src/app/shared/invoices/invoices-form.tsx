@@ -69,6 +69,7 @@ const InvoiceFormSchema = z.object({
   invoice_number: z.string().min(1, 'Invoice number is required'),
   invoice_date: z.string().min(1, 'Invoice date is required'),
   discount: z.coerce.number().min(0, 'Discount must be non-negative'),
+  payment_discount: z.coerce.number().min(0, 'Payment discount must be non-negative'),
   total_before_tax: z.coerce
     .number()
     .min(0, 'Total before tax must be non-negative'),
@@ -105,6 +106,7 @@ interface Invoice {
   invoice_number: string;
   invoice_date: string;
   discount: number | string;
+  payment_discount?: number | string;
   total_before_tax: number | string;
   tax_total: number | string;
   grand_total: number | string;
@@ -132,6 +134,7 @@ const HEADER_ERROR_KEYS = ['invoice_number', 'invoice_date', 'status'];
 const DETAILS_ERROR_KEYS = ['details'];
 const TOTALS_ERROR_KEYS = [
   'discount',
+  'payment_discount',
   'total_before_tax',
   'tax_total',
   'grand_total',
@@ -220,32 +223,39 @@ const useInvoiceCalculations = (
     tax_percentage?: string | number | null;
   }>,
   discount: string | number,
+  paymentDiscount: string | number,
+  enabled: boolean,
   setValue: (name: any, value: any) => void
 ) => {
   useEffect(() => {
+    if (!enabled) return;
+
     const totalBeforeTax = details.reduce((sum, d) => {
       const price = toNum(d.session_price);
       const count = toNum(d.session_count);
       return sum + price * count;
     }, 0);
 
+    const discountTotal = toNum(discount) + toNum(paymentDiscount);
     const taxTotal = details.reduce((sum, d) => {
       const price = toNum(d.session_price);
       const count = toNum(d.session_count);
       const lineTotal = price * count;
+      const share = totalBeforeTax > 0 ? lineTotal / totalBeforeTax : 0;
+      const taxable = Math.max(0, lineTotal - discountTotal * share);
       const rate = taxRateFrom(d.tax_percentage ?? '15%');
-      return sum + lineTotal * rate;
+      return sum + taxable * rate;
     }, 0);
 
     const roundedBeforeTax = round2(totalBeforeTax);
     const roundedTax = round2(taxTotal);
-    const grandTotal = round2(roundedBeforeTax + roundedTax - toNum(discount));
+    const grandTotal = round2(roundedBeforeTax - discountTotal + roundedTax);
 
     setValue('total_before_tax', roundedBeforeTax);
     setValue('tax_total', roundedTax);
     setValue('grand_total', grandTotal);
     setValue('balance_due', grandTotal);
-  }, [details, discount, setValue]);
+  }, [details, discount, paymentDiscount, enabled, setValue]);
 };
 
 // -------------------- Component --------------------
@@ -265,6 +275,7 @@ export default function InvoiceManager({
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [detailErrors, setDetailErrors] = useState<z.ZodError | null>(null);
+  const [recalculateTotals, setRecalculateTotals] = useState(!initValues);
 
   const { mutate: create, isPending: isCreating } = useCreateInvoices();
   const { mutate: update, isPending: isUpdating } = useUpdateInvoices();
@@ -311,6 +322,7 @@ export default function InvoiceManager({
         initValues?.invoice_date?.slice(0, 10) ||
         new Date().toISOString().split('T')[0],
       discount: Number(initValues?.discount ?? 0),
+      payment_discount: Number(initValues?.payment_discount ?? 0),
       total_before_tax: Number(initValues?.total_before_tax ?? 0),
       tax_total: Number(initValues?.tax_total ?? 0),
       grand_total: Number(initValues?.grand_total ?? 0),
@@ -354,9 +366,10 @@ export default function InvoiceManager({
 
   const details = watch('details') || [];
   const discount = watch('discount');
+  const paymentDiscount = watch('payment_discount');
 
   // ---------- Calculations ----------
-  useInvoiceCalculations(details, discount, setValue);
+  useInvoiceCalculations(details, discount, paymentDiscount, recalculateTotals, setValue);
 
   // ---------- Handlers ----------
   const handleCategoryChange = (event: ChangeEvent<HTMLSelectElement>) => {
@@ -435,6 +448,7 @@ export default function InvoiceManager({
         );
         setValue('details', updated as any);
       }
+      setRecalculateTotals(true);
 
       setEditingDetail(null);
       setIsAddingNew(false);
@@ -456,6 +470,7 @@ export default function InvoiceManager({
       'details',
       details.filter((_: InvoiceDetail, i: number) => i !== index)
     );
+    setRecalculateTotals(true);
   };
 
   const handleDetailFieldChange = (field: keyof InvoiceDetail, value: any) => {
@@ -470,6 +485,7 @@ export default function InvoiceManager({
       invoice_number: data.invoice_number,
       invoice_date: data.invoice_date,
       discount: Number(data.discount),
+      payment_discount: Number(data.payment_discount ?? 0),
       total_before_tax: Number(data.total_before_tax),
       tax_total: Number(data.tax_total),
       grand_total: Number(data.grand_total),
@@ -1069,16 +1085,35 @@ export default function InvoiceManager({
               title="Payment & discount"
               description="Discount and payment status"
             >
-              <FormGroup title="Discount (ر.س)">
+              <FormGroup title="Coupon discount (ر.س)">
                 <Input
                   type="number"
                   step="0.01"
                   placeholder="e.g. 20.00"
-                  {...register('discount', { valueAsNumber: true })}
+                  {...register('discount', {
+                    valueAsNumber: true,
+                    onChange: () => setRecalculateTotals(true),
+                  })}
                 />
                 {errors.discount && (
                   <p className="mt-1 text-sm text-red-500">
                     {errors.discount.message}
+                  </p>
+                )}
+              </FormGroup>
+              <FormGroup title="Payment discount (ر.س)">
+                <Input
+                  type="number"
+                  step="0.01"
+                  placeholder="e.g. 0.00"
+                  {...register('payment_discount', {
+                    valueAsNumber: true,
+                    onChange: () => setRecalculateTotals(true),
+                  })}
+                />
+                {errors.payment_discount && (
+                  <p className="mt-1 text-sm text-red-500">
+                    {errors.payment_discount.message}
                   </p>
                 )}
               </FormGroup>
@@ -1132,9 +1167,15 @@ export default function InvoiceManager({
                 </p>
               </div>
               <div className="rounded-xl border border-red-200 bg-gradient-to-br from-red-50 to-red-100 p-4 text-center">
-                <p className="mb-1 text-xs font-medium text-red-600"><UiString value="Discount amount" /></p>
+                <p className="mb-1 text-xs font-medium text-red-600"><UiString value="Coupon discount" /></p>
                 <p className="text-xl font-bold text-red-800">
                   -{Number(watch('discount'))} ر.س
+                </p>
+              </div>
+              <div className="rounded-xl border border-red-200 bg-gradient-to-br from-red-50 to-red-100 p-4 text-center">
+                <p className="mb-1 text-xs font-medium text-red-600">Payment discount</p>
+                <p className="text-xl font-bold text-red-800">
+                  -{Number(watch('payment_discount') ?? 0)} ر.س
                 </p>
               </div>
               <div className="rounded-xl bg-gradient-to-br from-[#143087] to-[#39519B] p-4 text-center text-white shadow">

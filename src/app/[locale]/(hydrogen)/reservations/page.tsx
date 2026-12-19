@@ -14,6 +14,7 @@ import { resolveExportAccess } from '@/app/shared/export-permissions';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
 import { ensureDefaultDateParams } from '@/utils/default-date-range';
 import AutoCancelledExportButton from '@/app/shared/reservations/auto-cancelled-export-button';
+import CustomerLookup from '@/app/shared/customer-lookup';
 import { adminSecondaryButtonClass } from '@/components/ui/admin-page-shell';
 import cn from '@/utils/class-names';
 import { useTranslation } from 'react-i18next';
@@ -101,6 +102,7 @@ export default function ReservationsTablePage() {
               statistics={data?.statistics} 
               className="mb-6"
             />
+            <CustomerLookup scope="all" placeholder="Search patient or lead by name or phone" />
             
             {/* Reservations Table */}
             <ReservationsTable

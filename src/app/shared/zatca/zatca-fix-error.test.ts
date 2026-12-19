@@ -24,7 +24,7 @@ describe('toEnglishDigits / normalizeNationalId', () => {
 
 describe('validateNationalId', () => {
   it('accepts a Saudi national id starting with 1', () => {
-    expect(validateNationalId('١٢٣٤٥٦٧٨٩٠', true)).toBeNull();
+    expect(validateNationalId('١٠٢٣٤٥٦٧٨٩', true)).toBeNull();
   });
 
   it('rejects a Saudi id that does not start with 1', () => {
@@ -37,6 +37,10 @@ describe('validateNationalId', () => {
 
   it('rejects a non-Saudi id that does not start with 2', () => {
     expect(validateNationalId('1234567890', false)).toMatch(/يبدأ بـ 2/);
+  });
+
+  it('rejects a placeholder id', () => {
+    expect(validateNationalId('1234567890', true)).toMatch(/placeholder/);
   });
 
   it('rejects ids that are not 10 digits', () => {
