@@ -13,6 +13,7 @@ import {
 } from 'react-icons/pi';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { UiString } from '@/components/ui/ui-string';
 import { ActionIcon, Switch } from 'rizzui';
 import {
   ModalFormTabs,
@@ -36,6 +37,8 @@ import Upload from '@/components/ui/upload';
 import { useCategories } from '@/framework/categories';
 import { useGroups } from '@/framework/groups';
 import SelectBox, { type SelectOption } from '@/components/ui/select';
+import { useTranslation } from 'react-i18next';
+import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 
 const bloodGroups = [
   { id: 'A+', name: 'A+' },
@@ -144,6 +147,8 @@ function doctorTabHasErrors(
 }
 
 export default function CreateOrUpdateDoctors({ initValues }: { initValues?: any }) {
+  const { i18n } = useTranslation();
+  const nameLocale = i18n.language?.startsWith('ar') ? 'ar' : 'en';
   const { mutate: createDoctor, isPending: isCreating } = useCreateDoctors();
   const { mutate: updateDoctor, isPending: isUpdating } = useUpdateDoctors();
   const [lang] = useState<"en" | "ar">("en");
@@ -368,10 +373,10 @@ export default function CreateOrUpdateDoctors({ initValues }: { initValues?: any
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    {initValues ? 'Update Doctor' : 'Create Doctor'}
+                    <UiString value={initValues ? 'Update Doctor' : 'Create Doctor'} />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>
@@ -408,11 +413,11 @@ export default function CreateOrUpdateDoctors({ initValues }: { initValues?: any
                       error={errors.name?.en?.message || errors.name?.ar?.message}
                     />
                     <div>
-                      <label className="text-sm text-gray-700">Doctor Role</label>
+                      <label className="text-sm text-gray-700"><UiString value="Doctor Role" /></label>
                       <select {...register('doctor_role')} className="w-full border border-gray-300 rounded-lg p-2">
-                        <option value="">Select Doctor Role</option>
+                        <option value=""><UiString value="Select Doctor Role" /></option>
                         {doctorRoles.map(role => (
-                          <option key={role.id} value={role.id}>{role.name}</option>
+                          <option key={role.id} value={role.id}><UiString value={role.name} /></option>
                         ))}
                       </select>
                       {errors.doctor_role && <p className="text-sm text-red-500">{errors.doctor_role.message}</p>}
@@ -423,9 +428,9 @@ export default function CreateOrUpdateDoctors({ initValues }: { initValues?: any
                     <Input label="Mobile Number" {...register('mobile_number')} error={errors.mobile_number?.message} />
                     <Input label="Date of Birth" type="date" {...register('date_of_birth')} error={errors.date_of_birth?.message} />
                     <div>
-                      <label className="text-sm text-gray-700">Blood Group (Optional)</label>
+                      <label className="text-sm text-gray-700"><UiString value="Blood Group (Optional)" /></label>
                       <select {...register('blood_group')} className="w-full border border-gray-300 rounded-lg p-2">
-                        <option value="">Select Blood Group</option>
+                        <option value=""><UiString value="Select Blood Group" /></option>
                         {bloodGroups.map(group => (
                           <option key={group.id} value={group.id}>{group.name}</option>
                         ))}
@@ -433,38 +438,38 @@ export default function CreateOrUpdateDoctors({ initValues }: { initValues?: any
                       {errors.blood_group && <p className="text-sm text-red-500">{errors.blood_group.message}</p>}
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700">Gender</label>
+                      <label className="text-sm text-gray-700"><UiString value="Gender" /></label>
                       <select {...register('gender')} className="w-full border border-gray-300 rounded-lg p-2">
-                        <option value="">Select Gender</option>
+                        <option value=""><UiString value="Select Gender" /></option>
                         {genders.map(gender => (
-                          <option key={gender.id} value={gender.id}>{gender.name}</option>
+                          <option key={gender.id} value={gender.id}><UiString value={gender.name} /></option>
                         ))}
                       </select>
                       {errors.gender && <p className="text-sm text-red-500">{errors.gender.message}</p>}
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700">Nationality (Optional)</label>
+                      <label className="text-sm text-gray-700"><UiString value="Nationality (Optional)" /></label>
                       <select {...register('nationality_id')} className="w-full border border-gray-300 rounded-lg p-2">
-                        <option value="">Select Nationality</option>
+                        <option value=""><UiString value="Select Nationality" /></option>
                         {nationalities?.data?.map((nationality:any) => (
-                          <option key={nationality.id} value={nationality.id}>{nationality.name.en}</option>
+                          <option key={nationality.id} value={nationality.id}>{resolveLocalizedName(nationality.name, nameLocale)}</option>
                         ))}
                       </select>
                       {errors.nationality_id && <p className="text-sm text-red-500">{errors.nationality_id.message}</p>}
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700">City (Optional)</label>
+                      <label className="text-sm text-gray-700"><UiString value="City (Optional)" /></label>
                       <select
                         {...register('city_id')}
                         className="w-full border border-gray-300 rounded-lg p-2"
                         disabled={isLoadingCities}
                       >
                         <option value="">
-                          {isLoadingCities ? 'Loading cities...' : 'Select City'}
+                          <UiString value={isLoadingCities ? 'Loading cities...' : 'Select City'} />
                         </option>
                         {cities?.data?.map((city: any) => (
                           <option key={city.id} value={city.id}>
-                            {city.name?.en ?? city.name?.ar ?? `City ${city.id}`}
+                            {resolveLocalizedName(city.name, nameLocale) || `City ${city.id}`}
                           </option>
                         ))}
                       </select>
@@ -518,7 +523,7 @@ export default function CreateOrUpdateDoctors({ initValues }: { initValues?: any
                         checked={watch('status')}
                         onChange={(event) => setValue('status', event.target.checked)}
                       />
-                      <label className="text-sm text-gray-700">Active Status</label>
+                      <label className="text-sm text-gray-700"><UiString value="Active Status" /></label>
                     </div>
                   </ModalFormTabPanelCard>
                 </div>
@@ -630,11 +635,11 @@ export default function CreateOrUpdateDoctors({ initValues }: { initValues?: any
                     <Input label="Degree" {...register('degree')} error={errors.degree?.message} />
                     <Input label="Languages Spoken" {...register('languages_spoken')} error={errors.languages_spoken?.message} />
                     <div>
-                      <label className="text-sm text-gray-700">Classification</label>
+                      <label className="text-sm text-gray-700"><UiString value="Classification" /></label>
                       <select {...register('classification')} className="w-full border border-gray-300 rounded-lg p-2">
-                        <option value="">Select Classification</option>
+                        <option value=""><UiString value="Select Classification" /></option>
                         {classifications.map(classification => (
-                          <option key={classification.id} value={classification.id}>{classification.name}</option>
+                          <option key={classification.id} value={classification.id}><UiString value={classification.name} /></option>
                         ))}
                       </select>
                       {errors.classification && <p className="text-sm text-red-500">{errors.classification.message}</p>}
@@ -677,7 +682,7 @@ export default function CreateOrUpdateDoctors({ initValues }: { initValues?: any
                       helperText="Working hours end time"
                     />
                     <div>
-                      <label className="text-sm text-gray-700">Employment Type</label>
+                      <label className="text-sm text-gray-700"><UiString value="Employment Type" /></label>
                       <select
                         {...register('employment_type', {
                           onChange: (e) => {
@@ -688,9 +693,9 @@ export default function CreateOrUpdateDoctors({ initValues }: { initValues?: any
                         })}
                         className="w-full border border-gray-300 rounded-lg p-2"
                       >
-                        <option value="">Select Employment Type</option>
+                        <option value=""><UiString value="Select Employment Type" /></option>
                         {employmentTypeOptions.map((opt) => (
-                          <option key={opt.id} value={opt.id}>{opt.name}</option>
+                          <option key={opt.id} value={opt.id}><UiString value={opt.name} /></option>
                         ))}
                       </select>
                       {errors.employment_type && (

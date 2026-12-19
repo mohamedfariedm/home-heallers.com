@@ -5,6 +5,7 @@ import KpiStatCard, {
   KPI_STAT_GRID_CLASS,
   type KpiStatCardColor,
 } from '@/app/shared/kpis/kpi-stat-card';
+import { useUiString } from '@/hooks/use-ui-string';
 
 const DEFAULT_COLORS: KpiStatCardColor[] = [
   'purple',
@@ -44,6 +45,7 @@ export default function KpiBreakdownCardsSection({
   colors = DEFAULT_COLORS,
   maxItems,
 }: KpiBreakdownCardsSectionProps) {
+  const ui = useUiString();
   if (!items.length) return null;
 
   const visible = maxItems ? items.slice(0, maxItems) : items;
@@ -52,10 +54,10 @@ export default function KpiBreakdownCardsSection({
     <section className="space-y-4">
       <div className="space-y-1">
         <h3 className="text-base font-semibold text-gray-900 dark:text-white">
-          {title}
+          {ui(title)}
         </h3>
         {description ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">{description}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{ui(description)}</p>
         ) : null}
       </div>
       <div className={KPI_STAT_GRID_CLASS}>

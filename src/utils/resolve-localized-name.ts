@@ -5,9 +5,20 @@
  * - { ar: string | object, en: string | object }
  * - double-nested: { ar: { ar, en }, en: { ar, en } }
  */
+export function currentLocalePrefer(): 'en' | 'ar' {
+  if (typeof document !== 'undefined') {
+    const lang = document.documentElement.getAttribute('lang') || '';
+    if (lang.toLowerCase().startsWith('ar')) return 'ar';
+  }
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/ar')) {
+    return 'ar';
+  }
+  return 'en';
+}
+
 export function resolveLocalizedName(
   nameField: unknown,
-  prefer: 'en' | 'ar' = 'en'
+  prefer: 'en' | 'ar' = currentLocalePrefer()
 ): string {
   if (nameField == null || nameField === '') return '';
 

@@ -48,19 +48,19 @@ import {
   resolveEffectiveRoles,
 } from '@/utils/kpi-export';
 
-const pageHeader = {
-  title: 'Outbound Customer Supports',
-  description: 'Track and move outbound marketing leads across the pipeline',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'Outbound Customer Supports',
-    },
-  ],
-};
+import { useTranslation } from 'react-i18next';
+
+function useKanbanPageHeader() {
+  const { t } = useTranslation('pages');
+  return {
+    title: t('outbound_title'),
+    description: t('outbound_description'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('outbound_title') },
+    ],
+  };
+}
 
 const KANBAN_TYPE = 'marketing' as const;
 
@@ -70,6 +70,8 @@ const parseSafePage = (value: string | null): number => {
 };
 
 function CustomerSupportsKanbanView() {
+  const pageHeader = useKanbanPageHeader();
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
   const router = useRouter();
   const { openModal } = useModal();
@@ -185,7 +187,7 @@ function CustomerSupportsKanbanView() {
         maxWidth="full"
       >
         <div className="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-gray-600 shadow-sm">
-          You do not have permission to view this page.
+          {t('no_permission')}
         </div>
       </AdminPageShell>
     );
@@ -252,6 +254,7 @@ function CustomerSupportsKanbanView() {
 }
 
 export default function CustomerSupportsKanbanPage() {
+  const pageHeader = useKanbanPageHeader();
   const view = useCustomerSupportView();
 
   if (view === 'table') {

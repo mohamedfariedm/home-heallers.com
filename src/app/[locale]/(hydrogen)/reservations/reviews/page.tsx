@@ -6,22 +6,18 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import ReservationReviewsTable from '@/app/shared/reservation-reviews/table';
 import { useReservationReviews } from '@/framework/reservation-reviews';
-
-const pageHeader = {
-  title: 'Reservation Reviews',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'Reservation Reviews',
-    },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function ReservationReviewsPage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('reviews_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('reviews_title') },
+    ],
+  };
   const params = new URLSearchParams(searchParams);
   if (!params.get('page')) params.set('page', '1');
   if (!params.get('limit')) params.set('limit', '10');
@@ -33,7 +29,7 @@ export default function ReservationReviewsPage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Review patient feedback on completed visits"
+      description={t('reviews_description')}
       icon={<IoStarOutline />}
       breadcrumb={pageHeader.breadcrumb}
       data={{

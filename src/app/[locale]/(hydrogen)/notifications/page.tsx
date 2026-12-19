@@ -24,17 +24,9 @@ import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range
 import { ensureDefaultDateParams } from '@/utils/default-date-range';
 import { IoNotificationsSharp } from 'react-icons/io5';
 import { adminPrimaryButtonClass } from '@/components/ui/admin-page-shell';
+import { useTranslation } from 'react-i18next';
 
 type NotificationTab = 'send' | 'scheduled' | 'sent';
-
-const pageHeader = {
-  title: 'Push Notifications',
-  description: 'Send, schedule, and review push notifications to app users',
-  breadcrumb: [
-    { href: '/', name: 'Home' },
-    { name: 'Push Notifications' },
-  ],
-};
 
 function buildQuery(searchParams: URLSearchParams, tab: NotificationTab) {
   const params = new URLSearchParams();
@@ -55,7 +47,16 @@ function buildQuery(searchParams: URLSearchParams, tab: NotificationTab) {
 }
 
 export default function NotificationsPage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('notifications_title'),
+    description: t('notifications_description'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('notifications_title') },
+    ],
+  };
   const router = useRouter();
   const pathname = usePathname();
 
@@ -130,9 +131,9 @@ export default function NotificationsPage() {
       header="Title,Source,Audience,Status,Sent At"
       createName={
         activeTab === 'send'
-          ? 'Send now'
+          ? t('notifications_send_now')
           : activeTab === 'scheduled'
-            ? 'Schedule'
+            ? t('notifications_schedule')
             : undefined
       }
       createElementButton={createElement}
@@ -144,9 +145,9 @@ export default function NotificationsPage() {
       <div className="mb-6 flex flex-wrap gap-2 border-b border-gray-100 pb-4">
         {(
           [
-            { id: 'send', label: 'Send now' },
-            { id: 'scheduled', label: 'Scheduled' },
-            { id: 'sent', label: 'Sent history' },
+            { id: 'send', label: t('notifications_send_now') },
+            { id: 'scheduled', label: t('notifications_scheduled') },
+            { id: 'sent', label: t('notifications_sent_history') },
           ] as const
         ).map((tab) => (
           <Button
@@ -166,16 +167,14 @@ export default function NotificationsPage() {
       {activeTab === 'send' && (
         <div className="rounded-2xl border border-dashed border-gray-200 bg-white p-8 text-center shadow-sm">
           <Text className="text-sm font-medium text-gray-800">
-            Queue an immediate push notification. Clients and doctors also get an in-app
-            inbox entry; guests receive push only.
+            {t('notifications_send_help')}
           </Text>
           <Text className="mt-2 text-xs text-gray-400">
-            Success means jobs were queued — not that every device received the push.
-            “Everyone” includes clients, doctors, and anonymous guest installs.
+            {t('notifications_send_note')}
           </Text>
           <div className="mt-5 flex justify-center">
             <CreateButton
-              label="Send notification"
+              label={t('notifications_send_button')}
               view={<SendNotificationForm />}
               customSize="960px"
               className={adminPrimaryButtonClass}
@@ -191,14 +190,14 @@ export default function NotificationsPage() {
           </div>
         ) : scheduledError ? (
           <div className="rounded-md border border-red-200 bg-red-50 p-6 text-sm text-red-700">
-            {scheduledErrorObj?.message ?? 'Failed to load scheduled notifications.'}
+            {scheduledErrorObj?.message ?? t('notifications_scheduled_failed')}
           </div>
         ) : (
           <>
             {scheduledTotal === 0 && (
               <div className="mb-4 rounded-md border border-dashed border-gray-200 bg-gray-50 px-4 py-3 text-center">
                 <Text className="text-sm text-gray-600">
-                  No scheduled notifications yet.
+                  {t('notifications_scheduled_empty')}
                 </Text>
               </div>
             )}
@@ -216,14 +215,14 @@ export default function NotificationsPage() {
           </div>
         ) : sentError ? (
           <div className="rounded-md border border-red-200 bg-red-50 p-6 text-sm text-red-700">
-            {sentErrorObj?.message ?? 'Failed to load sent notifications.'}
+            {sentErrorObj?.message ?? t('notifications_sent_failed')}
           </div>
         ) : (
           <>
             {sentTotal === 0 && (
               <div className="mb-4 rounded-md border border-dashed border-gray-200 bg-gray-50 px-4 py-3 text-center">
                 <Text className="text-sm text-gray-600">
-                  No sent notifications match your filters yet.
+                  {t('notifications_sent_empty')}
                 </Text>
               </div>
             )}

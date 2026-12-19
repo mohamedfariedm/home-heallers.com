@@ -15,17 +15,21 @@ import TargetStatusBadge, {
   formatAchievement,
   formatMoney,
 } from './status-badge';
+import { localeRangeArrow } from '@/utils/locale-range-arrow';
 import {
   getStatusActions,
   type DoctorTargetsPermissions,
 } from './permissions';
 import { routes } from '@/config/routes';
+import { UiString } from '@/components/ui/ui-string';
+import { useUiString } from '@/hooks/use-ui-string';
+import { formatDateTime } from '@/utils/format-date';
 
 function Field({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
       <Text className="text-xs uppercase tracking-wide text-gray-500">
-        {label}
+        <UiString value={label} />
       </Text>
       <Text className="mt-1 text-sm font-medium text-gray-900 dark:text-gray-100">
         {value}
@@ -41,6 +45,7 @@ export default function DoctorTargetDetailView({
   target: any;
   permissions: DoctorTargetsPermissions;
 }) {
+  const ui = useUiString();
   const actions = getStatusActions(target?.status, permissions);
 
   const adjustments = Array.isArray(target?.adjustments)
@@ -53,7 +58,7 @@ export default function DoctorTargetDetailView({
         <div>
           <div className="flex items-center gap-3">
             <Title as="h2" className="text-xl font-semibold">
-              Target #{target.id}
+              {ui('Target')} #{target.id}
             </Title>
             <TargetStatusBadge status={target.status} />
           </div>
@@ -120,11 +125,11 @@ export default function DoctorTargetDetailView({
       <div className="grid grid-cols-2 gap-4 rounded-lg border border-gray-200 bg-white p-5 md:grid-cols-4 dark:border-gray-700 dark:bg-gray-900">
         <Field
           label="Date window"
-          value={`${target.start_date?.slice?.(0, 10) || '—'} → ${target.end_date?.slice?.(0, 10) || '—'}`}
+          value={`${target.start_date?.slice?.(0, 10) || '—'} ${localeRangeArrow()} ${target.end_date?.slice?.(0, 10) || '—'}`}
         />
         <Field
           label="Sessions"
-          value={`${target.completed_sessions ?? 0} / ${target.required_sessions ?? 0} (remaining ${target.remaining_sessions ?? 0})`}
+          value={`${target.completed_sessions ?? 0} / ${target.required_sessions ?? 0} (${ui('remaining')} ${target.remaining_sessions ?? 0})`}
         />
         <Field
           label="Achievement"
@@ -154,7 +159,7 @@ export default function DoctorTargetDetailView({
           label="Approved at"
           value={
             target.approved_at
-              ? new Date(target.approved_at).toLocaleString()
+              ? formatDateTime(target.approved_at)
               : '—'
           }
         />
@@ -163,7 +168,7 @@ export default function DoctorTargetDetailView({
       {target.notes && (
         <div className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-900">
           <Title as="h3" className="mb-2 text-sm font-semibold">
-            Notes
+            <UiString value="Notes" />
           </Title>
           <Text className="text-sm text-gray-700">{target.notes}</Text>
         </div>
@@ -172,10 +177,10 @@ export default function DoctorTargetDetailView({
       {target.snapshot && (
         <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-5 dark:border-amber-800 dark:bg-amber-950/30">
           <Title as="h3" className="mb-2 text-sm font-semibold">
-            Immutable approval snapshot
+            <UiString value="Immutable approval snapshot" />
           </Title>
           <Text className="mb-3 text-xs text-gray-600">
-            Incentive credited to wallet (ledger) — not a bank payment.
+            <UiString value="Incentive credited to wallet (ledger) — not a bank payment." />
           </Text>
           {typeof target.snapshot === 'object' ? (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -202,7 +207,7 @@ export default function DoctorTargetDetailView({
       {adjustments.length > 0 && (
         <div className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-900">
           <Title as="h3" className="mb-3 text-sm font-semibold">
-            Adjustments
+            <UiString value="Adjustments" />
           </Title>
           <ul className="space-y-2 text-sm">
             {adjustments.map((adj: any, index: number) => (
@@ -211,12 +216,12 @@ export default function DoctorTargetDetailView({
                 className="rounded border border-gray-100 px-3 py-2 dark:border-gray-800"
               >
                 <div className="font-medium">
-                  Completed → {adj?.completed_sessions ?? adj?.new_value ?? '—'}
+                  <UiString value="Completed" /> {localeRangeArrow()} {adj?.completed_sessions ?? adj?.new_value ?? '—'}
                 </div>
                 <div className="text-gray-600">{adj?.reason || '—'}</div>
                 <div className="text-xs text-gray-400">
                   {adj?.created_at
-                    ? new Date(adj.created_at).toLocaleString()
+                    ? formatDateTime(adj.created_at)
                     : ''}
                 </div>
               </li>

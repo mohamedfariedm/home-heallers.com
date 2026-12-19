@@ -6,6 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Text } from '@/components/ui/text';
 import { useSendWhatsAppMessage } from '@/framework/whatsapp';
 import type { WhatsAppChatMessage } from '@/types/whatsapp';
+import { useTranslation } from 'react-i18next';
 
 const MAX_LENGTH = 4096;
 
@@ -20,6 +21,7 @@ export default function WhatsAppComposer({
   disabled,
   onSent,
 }: ComposerProps) {
+  const { t } = useTranslation('pages');
   const [text, setText] = useState('');
   const send = useSendWhatsAppMessage();
 
@@ -49,8 +51,8 @@ export default function WhatsAppComposer({
         onChange={(e) => setText(e.target.value.slice(0, MAX_LENGTH))}
         placeholder={
           disabled
-            ? 'Connect WhatsApp to send messages…'
-            : 'Type a reply…'
+            ? t('whatsapp_connect_to_send')
+            : t('whatsapp_type_reply')
         }
         disabled={disabled || send.isPending}
         rows={3}
@@ -65,7 +67,7 @@ export default function WhatsAppComposer({
           disabled={disabled || !text.trim() || send.isPending}
           isLoading={send.isPending}
         >
-          Send
+          {t('whatsapp_send')}
         </Button>
       </div>
     </form>

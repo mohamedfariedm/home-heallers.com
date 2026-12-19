@@ -1,5 +1,8 @@
 {
   "highlights_page_title": "Highlights (Stories)",
+  "highlights_page_description": "Manage story highlights shown in the mobile app",
+  "highlights_create_description": "Add a new story highlight for the mobile app",
+  "highlights_edit_description": "Update highlight details and story elements",
   "highlights_breadcrumb_home": "Home",
   "highlights_breadcrumb": "Highlights",
   "highlights_no_permission_view": "You don't have permission to view Highlights.",

@@ -47,6 +47,7 @@ import {
 import Spinner from '@/components/ui/spinner';
 import { useCategories } from '@/framework/categories';
 import { usePermissions } from '@/context/PermissionsContext';
+import { useTranslation } from 'react-i18next';
 import { useCenters } from '@/framework/centers';
 import { useCountries } from '@/framework/countrues';
 import { useCities } from '@/framework/cities';
@@ -189,6 +190,7 @@ const BOOKING_ERROR_KEYS = [
   'service_id',
   'doctor_id',
   'category_id',
+  'address_country',
   'address_city',
   'address_state',
   'address_link',
@@ -293,6 +295,8 @@ export default function CreateOrUpdateReservation({
   leadData?: any;
   onSuccess?: () => void;
 }) {
+  const { t, i18n } = useTranslation('reservations');
+  const optionLang = i18n.language === 'ar' ? 'ar' : 'en';
   const { permissions } = usePermissions();
 
   const [activeTab, setActiveTab] = useState(0);
@@ -301,6 +305,7 @@ export default function CreateOrUpdateReservation({
   // ── Cascading location state ──────────────────────────────────
   const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
   const [selectedCityId, setSelectedCityId] = useState<number | null>(null);
+  const submitLockRef = useRef(false);
 
   const { data: countriesData, isLoading: isCountriesLoading } = useCountries('');
   const { data: citiesData,    isLoading: isCitiesLoading }    = useCities('');
@@ -446,6 +451,14 @@ export default function CreateOrUpdateReservation({
       operation_notes: initValues?.operation_notes || '',
       cc: initValues?.cc || '',
       rework: initValues?.rework ?? 0,
+      address_country:
+        resolveLocalizedName(initValues?.address?.country) ||
+        guest?.country ||
+        guest?.nationality ||
+        resolveLocalizedName(initValues?.patient?.country?.name) ||
+        initValues?.address_country ||
+        leadData?.country ||
+        '',
       address_city:
         resolveLocalizedName(initValues?.address?.city) ||
         resolveLocalizedName(initValues?.patient?.city?.name) ||
@@ -479,6 +492,7 @@ export default function CreateOrUpdateReservation({
         guest?.country ||
         guest?.nationality ||
         resolveLocalizedName(initValues?.patient?.country?.name) ||
+        resolveLocalizedName(initValues?.address?.country) ||
         '',
       patient_mobile: guest?.mobile || initValues?.patient?.mobile || (shouldUseLeadData ? leadData?.mobile_phone || leadData?.booking_phone_number : ''),
       patient_city:
@@ -518,8 +532,25 @@ export default function CreateOrUpdateReservation({
   const watchCustomerTier = useWatch({ control, name: 'customer_tier' as any });
   const watchStatus = useWatch({ control, name: 'status' });
   const watchStatusReason = useWatch({ control, name: 'status_reason' });
+  const watchAddressCountry = useWatch({ control, name: 'address_country' });
   const isCancelOrFail =
     Number(watchStatus) === 4 || Number(watchStatus) === 6;
+
+  useEffect(() => {
+    if (selectedCountryId || !activeCountries.length) return;
+    const countryName =
+      watchAddressCountry ||
+      getValues('patient_country') ||
+      '';
+    if (!countryName) return;
+    const match = activeCountries.find(
+      (c: any) =>
+        getName(c.name) === countryName ||
+        resolveLocalizedName(c.name, 'ar') === countryName
+    );
+    if (match) setSelectedCountryId(match.id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [countriesData, selectedCountryId, watchAddressCountry]);
 
   // Log validation errors whenever they change
   useEffect(() => {
@@ -539,8 +570,8 @@ export default function CreateOrUpdateReservation({
     const first = firstErrorMessage(formErrors);
     toast.error(
       first
-        ? `Reservation not saved — ${first.path}: ${first.message}`
-        : 'Reservation not saved — please check the form fields.'
+        ? t('form_not_saved_field', { path: first.path, message: first.message })
+        : t('form_not_saved')
     );
   };
 
@@ -551,6 +582,7 @@ export default function CreateOrUpdateReservation({
   // Not memoised: clearErrors (step gating) mutates `errors` in place, so its identity can stay the same.
   const tabsWithErrors: ModalFormTabItem[] = RESERVATION_TABS.map((tab) => ({
     ...tab,
+    label: t(`form_tab_${tab.id}`),
     hasError: reservationTabHasErrors(tab.id, errors),
   }));
 
@@ -840,6 +872,9 @@ export default function CreateOrUpdateReservation({
   };
 
   const onSubmit: SubmitHandler<ReservationFormInput> = (data) => {
+    if (submitLockRef.current || isCreating || isUpdating) return;
+    submitLockRef.current = true;
+
     const requestBody = {
       service_id: data.service_id ? Number(data.service_id) : undefined,
       category_id: data.category_id ? Number(data.category_id) : undefined,
@@ -870,6 +905,7 @@ export default function CreateOrUpdateReservation({
       operation_notes: data.operation_notes,
       rework: Number(data.rework ?? 0),
       ...(data.cc ? { cc: data.cc } : {}),
+      address_country: data.address_country,
       address_city: data.address_city,
       address_state: data.address_state,
       ...(data.address_link?.trim()
@@ -922,7 +958,7 @@ export default function CreateOrUpdateReservation({
             patient_email: data.patient_email,
             patient_national_id: data.patient_national_id,
             patient_gender: data.patient_gender,
-            patient_country: data.patient_country,
+            patient_country: data.patient_country || data.address_country,
             patient_mobile: data.patient_mobile,
             patient_city: data.address_city,
             patient_state: data.address_state,
@@ -954,6 +990,7 @@ export default function CreateOrUpdateReservation({
               }
             },
             onError: (error) => {
+              submitLockRef.current = false;
               console.error('Error updating reservation:', error);
             },
           }
@@ -968,11 +1005,13 @@ export default function CreateOrUpdateReservation({
             }
           },
           onError: (error) => {
+            submitLockRef.current = false;
             console.error('Error creating reservation:', error);
           },
         });
       }
     } catch (error) {
+      submitLockRef.current = false;
       console.error('Error submitting reservation form:', error);
     }
   };
@@ -1005,7 +1044,14 @@ export default function CreateOrUpdateReservation({
   ) : (
     <FormProvider {...({ control: gateControl, trigger: gateTrigger, clearErrors: gateClearErrors } as any)}>
     <form
-      onSubmit={handleSubmit(onSubmit as any, onInvalid)}
+      noValidate
+      onSubmit={(event) => {
+        if (!initValues && activeTab !== RESERVATION_TABS.length - 1) {
+          event.preventDefault();
+          return;
+        }
+        void handleSubmit(onSubmit as any, onInvalid)(event);
+      }}
       className={modalFormTabsClassName}
     >
       <input type="hidden" {...register('reservation_source')} />
@@ -1017,10 +1063,10 @@ export default function CreateOrUpdateReservation({
           </div>
           <div>
             <h4 className="text-lg font-bold text-gray-900">
-              {initValues ? 'Update Reservation' : 'Create Reservation'}
+              {initValues ? t('form_update_title') : t('form_create_title')}
             </h4>
             <p className="mt-0.5 text-xs text-gray-400">
-              Fill each tab — save stays available on every step
+              {t('form_subtitle')}
             </p>
           </div>
         </div>
@@ -1045,8 +1091,8 @@ export default function CreateOrUpdateReservation({
           <div className="space-y-5">
             {!initValues && !hasExistingReservations && (
               <ModalFormTabPanelCard
-                title="Reservation type"
-                description="Guest walk-in or an existing patient record"
+                title={t('form_type_title')}
+                description={t('form_type_description')}
                 contentClassName="sm:grid-cols-1"
               >
                 <Controller
@@ -1062,7 +1108,7 @@ export default function CreateOrUpdateReservation({
                           onChange={() => onChange('guest')}
                           className="h-4 w-4"
                         />
-                        <span className="text-sm">Guest Reservation</span>
+                        <span className="text-sm">{t('form_type_guest')}</span>
                       </label>
                       <label className="flex items-center gap-2">
                         <input
@@ -1072,7 +1118,7 @@ export default function CreateOrUpdateReservation({
                           onChange={() => onChange('existing')}
                           className="h-4 w-4"
                         />
-                        <span className="text-sm">Existing Patient</span>
+                        <span className="text-sm">{t('form_type_existing')}</span>
                       </label>
                     </div>
                   )}
@@ -1083,11 +1129,11 @@ export default function CreateOrUpdateReservation({
             {reservationType === 'guest' ? (
               <ModalFormTabPanelCard
                 key="guest"
-                title="Guest patient information"
-                description="Contact and identity details for a guest booking"
+                title={t('form_guest_title')}
+                description={t('form_guest_description')}
               >
                 <Input
-                  label={`Patient Name${isGuestCreate ? ' *' : ''}`}
+                  label={`${t('form_patient_name')}${isGuestCreate ? ' *' : ''}`}
                   {...inputProps}
                   placeholder="e.g., أحمد محمد"
                   {...register('patient_name', {
@@ -1096,7 +1142,7 @@ export default function CreateOrUpdateReservation({
                   error={errors.patient_name?.message}
                 />
                 <Input
-                  label={`Patient Email${reservationType === 'guest' ? ' *' : ''}`}
+                  label={`${t('form_patient_email')}${reservationType === 'guest' ? ' *' : ''}`}
                   type="email"
                   {...inputProps}
                   placeholder="e.g., ah1med@example.com"
@@ -1113,7 +1159,7 @@ export default function CreateOrUpdateReservation({
                   error={errors.patient_email?.message}
                 />
                 <Input
-                  label={`National ID${isGuestCreate ? ' *' : ''}`}
+                  label={`${t('form_national_id')}${isGuestCreate ? ' *' : ''}`}
                   {...inputProps}
                   placeholder="e.g., 12134567890"
                   {...register('patient_national_id', {
@@ -1122,7 +1168,7 @@ export default function CreateOrUpdateReservation({
                   error={errors.patient_national_id?.message}
                 />
                 <div>
-                  <label className="text-sm text-gray-700">Gender</label>
+                  <label className="text-sm text-gray-700">{t('form_gender')}</label>
                   <select
                     {...inputProps}
                     {...register('patient_gender')}
@@ -1130,14 +1176,16 @@ export default function CreateOrUpdateReservation({
                   >
                     {genderOptions.map((option) => (
                       <option key={option.value} value={option.value}>
-                        {option.label}
+                        {option.value === 'male'
+                          ? t('form_gender_male')
+                          : t('form_gender_female')}
                       </option>
                     ))}
                   </select>
                 </div>
                 <Input
                   {...inputProps}
-                  label={`Mobile${isGuestCreate ? ' *' : ''}`}
+                  label={`${t('form_mobile')}${isGuestCreate ? ' *' : ''}`}
                   placeholder="e.g., 05101234567"
                   {...register('patient_mobile', {
                     required: isGuestCreate ? 'Mobile is required' : false,
@@ -1146,7 +1194,7 @@ export default function CreateOrUpdateReservation({
                 />
                 <Input
                   {...inputProps}
-                  label={`Date of Birth${isGuestCreate ? ' *' : ''}`}
+                  label={`${t('form_date_of_birth')}${isGuestCreate ? ' *' : ''}`}
                   type="date"
                   {...register('patient_date_of_birth', {
                     required: isGuestCreate ? 'Date of Birth is required' : false,
@@ -1154,7 +1202,9 @@ export default function CreateOrUpdateReservation({
                   error={errors.patient_date_of_birth?.message}
                 />
                 <div>
-                  <label className="text-sm text-gray-700">Country</label>
+                  <label className="text-sm text-gray-700">
+                    {t('form_country')} <span className="text-red-500">*</span>
+                  </label>
                   <Controller
                     name="patient_country"
                     control={control}
@@ -1165,6 +1215,9 @@ export default function CreateOrUpdateReservation({
                         onChange={(e) => {
                           const opt = e.target.options[e.target.selectedIndex];
                           onChange(e.target.value);
+                          setValue('address_country', e.target.value, {
+                            shouldValidate: true,
+                          });
                           setSelectedCountryId(
                             opt.dataset.id ? Number(opt.dataset.id) : null
                           );
@@ -1177,9 +1230,15 @@ export default function CreateOrUpdateReservation({
                       >
                         <option value="">
                           {isCountriesLoading
-                            ? 'Loading countries...'
-                            : 'Select Country'}
+                            ? t('form_loading_countries')
+                            : t('form_select_country')}
                         </option>
+                        {value &&
+                        !activeCountries.some(
+                          (country: any) => getName(country.name) === value
+                        ) ? (
+                          <option value={value}>{value}</option>
+                        ) : null}
                         {activeCountries.map((country: any) => {
                           const label = getName(country.name);
                           return (
@@ -1205,13 +1264,13 @@ export default function CreateOrUpdateReservation({
             ) : (
               <ModalFormTabPanelCard
                 key="existing"
-                title="Existing patient"
-                description="Select the patient linked to this reservation"
+                title={t('form_existing_title')}
+                description={t('form_existing_description')}
                 contentClassName="sm:grid-cols-1"
               >
                 <div>
                   <label className="mb-1.5 block text-sm text-gray-700">
-                    Select Existing Patient
+                    {t('form_select_existing_patient')}
                   </label>
                   <Controller
                     name="patient_id"
@@ -1236,18 +1295,18 @@ export default function CreateOrUpdateReservation({
         <ModalFormTabPanel>
           <div className="space-y-5">
             <ModalFormTabPanelCard
-              title="Service assignment"
-              description="Service, doctor, and category for this booking"
+              title={t('form_service_title')}
+              description={t('form_service_description')}
             >
               <div>
-                <label className="text-sm text-gray-700">Service</label>
+                <label className="text-sm text-gray-700">{t('form_service')}</label>
                 <select
                   {...register('service_id')}
                   className="w-full rounded-lg border border-gray-300 p-2"
                   disabled={isServicesLoading || !canEdit}
                 >
                   <option value="">
-                    {isServicesLoading ? 'Loading services...' : 'Select Service'}
+                    {isServicesLoading ? t('form_loading_services') : t('form_select_service')}
                   </option>
                   {withSelectedRecord(
                     asRecordList(services?.data ?? services),
@@ -1267,14 +1326,14 @@ export default function CreateOrUpdateReservation({
                 )}
               </div>
               <div>
-                <label className="text-sm text-gray-700">Doctor</label>
+                <label className="text-sm text-gray-700">{t('form_doctor')}</label>
                 <select
                   {...register('doctor_id')}
                   className="w-full rounded-lg border border-gray-300 p-2"
                   disabled={isDoctorsLoading || !canEdit}
                 >
                   <option value="">
-                    {isDoctorsLoading ? 'Loading doctors...' : 'Select Doctor'}
+                    {isDoctorsLoading ? t('form_loading_doctors') : t('form_select_doctor')}
                   </option>
                   {doctors?.data?.map((doctor: any) => (
                     <option key={doctor.id} value={doctor.id}>
@@ -1289,7 +1348,7 @@ export default function CreateOrUpdateReservation({
                 )}
               </div>
               <div className="sm:col-span-2">
-                <label className="text-sm text-gray-700">Category</label>
+                <label className="text-sm text-gray-700">{t('form_category')}</label>
                 <select
                   {...inputProps}
                   {...register('category_id')}
@@ -1297,8 +1356,8 @@ export default function CreateOrUpdateReservation({
                 >
                   <option value="">
                     {isCategoriesLoading
-                      ? 'Loading categories...'
-                      : 'Select Category'}
+                      ? t('form_loading_categories')
+                      : t('form_select_category')}
                   </option>
                   {withSelectedRecord(
                     asRecordList(categories?.data ?? categories),
@@ -1320,11 +1379,72 @@ export default function CreateOrUpdateReservation({
             </ModalFormTabPanelCard>
 
             <ModalFormTabPanelCard
-              title="Address"
-              description="Visit location for home or center service"
+              title={t('form_address_title')}
+              description={t('form_address_description')}
             >
               <div>
-                <label className="text-sm text-gray-700">City</label>
+                <label className="text-sm text-gray-700">
+                  {t('form_country')} <span className="text-red-500">*</span>
+                </label>
+                <Controller
+                  name="address_country"
+                  control={control}
+                  render={({ field: { value, onChange } }) => (
+                    <select
+                      {...inputProps}
+                      value={value || ''}
+                      onChange={(e) => {
+                        const opt = e.target.options[e.target.selectedIndex];
+                        onChange(e.target.value);
+                        if (reservationType === 'guest') {
+                          setValue('patient_country', e.target.value, {
+                            shouldValidate: true,
+                          });
+                        }
+                        setSelectedCountryId(
+                          opt.dataset.id ? Number(opt.dataset.id) : null
+                        );
+                        setValue('address_city', '');
+                        setValue('address_state', '');
+                        setSelectedCityId(null);
+                      }}
+                      disabled={isCountriesLoading || !canEdit}
+                      className="w-full rounded-lg border border-gray-300 p-2"
+                    >
+                      <option value="">
+                        {isCountriesLoading
+                          ? t('form_loading_countries')
+                          : t('form_select_country')}
+                      </option>
+                      {value &&
+                      !activeCountries.some(
+                        (country: any) => getName(country.name) === value
+                      ) ? (
+                        <option value={value}>{value}</option>
+                      ) : null}
+                      {activeCountries.map((country: any) => {
+                        const label = getName(country.name);
+                        return (
+                          <option
+                            key={country.id}
+                            value={label}
+                            data-id={country.id}
+                          >
+                            {label}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  )}
+                />
+                {errors.address_country && (
+                  <p className="text-sm text-red-500">
+                    {errors.address_country.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <label className="text-sm text-gray-700">{t('form_city')}</label>
                 <Controller
                   name="address_city"
                   control={control}
@@ -1344,7 +1464,7 @@ export default function CreateOrUpdateReservation({
                       className="w-full rounded-lg border border-gray-300 p-2"
                     >
                       <option value="">
-                        {isCitiesLoading ? 'Loading cities...' : 'Select City'}
+                        {isCitiesLoading ? t('form_loading_cities') : t('form_select_city')}
                       </option>
                       {filteredCities.map((city: any) => {
                         const label = getName(city.name);
@@ -1368,7 +1488,7 @@ export default function CreateOrUpdateReservation({
                 )}
               </div>
               <div>
-                <label className="text-sm text-gray-700">State/Region</label>
+                <label className="text-sm text-gray-700">{t('form_state')}</label>
                 <Controller
                   name="address_state"
                   control={control}
@@ -1382,10 +1502,10 @@ export default function CreateOrUpdateReservation({
                     >
                       <option value="">
                         {isStatesLoading
-                          ? 'Loading states...'
+                          ? t('form_loading_states')
                           : selectedCityId
-                            ? 'Select State'
-                            : 'Select a city first'}
+                            ? t('form_select_state')
+                            : t('form_select_city_first')}
                       </option>
                       {filteredStates.map((state: any) => {
                         const label = getName(state.name);
@@ -1407,7 +1527,7 @@ export default function CreateOrUpdateReservation({
               <div className="sm:col-span-2">
                 <Input
                   {...inputProps}
-                  label="Address Link (Maps)"
+                  label={t('form_address_link')}
                   type="url"
                   placeholder="https://maps.google.com/?q=24.7136,46.6753"
                   {...register('address_link')}
@@ -1422,32 +1542,32 @@ export default function CreateOrUpdateReservation({
         <ModalFormTabPanel>
           <div className="space-y-5">
             <ModalFormTabPanelCard
-              title="Pricing"
-              description="Sessions, amounts, and fees"
+              title={t('form_pricing_title')}
+              description={t('form_pricing_description')}
             >
               <Input
                 {...inputProps}
-                label="Sessions Count"
+                label={t('form_sessions_count')}
                 type="tel"
                 {...register('sessions_count')}
                 error={errors.sessions_count?.message}
               />
               <Input
                 {...inputProps}
-                label="Session Price"
+                label={t('form_session_price')}
                 type="tel"
                 {...register('session_price')}
                 error={errors.session_price?.message}
               />
               <Input
                 {...inputProps}
-                label="Sub Total"
+                label={t('form_sub_total')}
                 type="tel"
                 {...register('sub_total')}
                 error={errors.sub_total?.message}
               />
               <div>
-                <label className="text-sm text-gray-700">Fees Type</label>
+                <label className="text-sm text-gray-700">{t('form_fees_type')}</label>
                 <select
                   {...inputProps}
                   {...register('fees_type')}
@@ -1464,20 +1584,20 @@ export default function CreateOrUpdateReservation({
               <div>
                 <Input
                   {...inputProps}
-                  label="Total Amount"
+                  label={t('form_total_amount')}
                   type="tel"
                   {...register('total_amount')}
                   error={errors.total_amount?.message}
                 />
                 <p className="mt-1 text-xs text-gray-500">
                   {Number(watchFees) > 0
-                    ? 'Sub total + VAT (15%)'
-                    : 'Sub total only (no VAT)'}
+                    ? t('form_total_with_vat')
+                    : t('form_total_without_vat')}
                 </p>
               </div>
               <Input
                 {...inputProps}
-                label="Remaining Payment"
+                label={t('form_remaining_payment')}
                 type="tel"
                 {...register('remaining_payment')}
                 error={errors.remaining_payment?.message}
@@ -1485,19 +1605,19 @@ export default function CreateOrUpdateReservation({
             </ModalFormTabPanelCard>
 
             <ModalFormTabPanelCard
-              title="Payment & source"
-              description="How this booking was paid and where it came from"
+              title={t('form_payment_title')}
+              description={t('form_payment_description')}
             >
               <div>
                 <label className="text-sm text-gray-700">
-                  Transaction Reference
+                  {t('form_transaction_reference')}
                 </label>
                 <select
                   {...register('transaction_reference')}
                   disabled={!canEdit || isLockedSource}
                   className="w-full rounded-lg border border-gray-300 p-2 disabled:cursor-not-allowed disabled:bg-gray-100"
                 >
-                  <option value="">Select Transaction Type</option>
+                  <option value="">{t('form_select_transaction')}</option>
                   <option value="تحويل بنكي">تحويل بنكي</option>
                   <option value="تيلر">تيلر</option>
                   <option value="كاش">كاش</option>
@@ -1509,7 +1629,7 @@ export default function CreateOrUpdateReservation({
                 )}
               </div>
               <div>
-                <label className="text-sm text-gray-700">Customer Tier</label>
+                <label className="text-sm text-gray-700">{t('form_customer_tier')}</label>
                 <select
                   {...inputProps}
                   value={
@@ -1525,7 +1645,13 @@ export default function CreateOrUpdateReservation({
                 >
                   {customerTierOptions.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {option.label}
+                      {option.value === 'عادي'
+                        ? t('form_tier_normal')
+                        : option.value === 'فضي'
+                          ? t('form_tier_silver')
+                          : option.value === 'ذهبي'
+                            ? t('form_tier_gold')
+                            : option.label}
                     </option>
                   ))}
                 </select>
@@ -1540,14 +1666,14 @@ export default function CreateOrUpdateReservation({
               </div>
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">
-                  CC
+                  {t('form_cc')}
                 </label>
                 <select
                   {...inputProps}
                   {...register('cc')}
                   className="w-full rounded-lg border border-gray-300 p-2"
                 >
-                  <option value="">Select CC</option>
+                  <option value="">{t('form_select_cc')}</option>
                   {CC_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
@@ -1560,25 +1686,38 @@ export default function CreateOrUpdateReservation({
               </div>
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">
-                  Source Campaign
+                  {t('form_source_campaign')} <span className="text-red-500">*</span>
                 </label>
                 <select
                   {...inputProps}
                   {...register('source_campaign')}
                   className="w-full rounded-lg border border-gray-300 p-2"
                 >
-                  <option value="">Select Source</option>
+                  <option value="">{t('form_select_source')}</option>
+                  {watchSourceCampaign &&
+                  !SOURCE_CAMPAIGN_OPTIONS.some(
+                    (option) => option.value === watchSourceCampaign
+                  ) ? (
+                    <option value={watchSourceCampaign}>
+                      {watchSourceCampaign}
+                    </option>
+                  ) : null}
                   {SOURCE_CAMPAIGN_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
                   ))}
                 </select>
+                {errors.source_campaign && (
+                  <p className="mt-1 text-sm text-red-500">
+                    {errors.source_campaign.message}
+                  </p>
+                )}
               </div>
               {watchSourceCampaign === 'center' && (
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">
-                    Center <span className="text-red-500">*</span>
+                    {t('form_center')} <span className="text-red-500">*</span>
                   </label>
                   <select
                     {...inputProps}
@@ -1588,8 +1727,8 @@ export default function CreateOrUpdateReservation({
                   >
                     <option value="">
                       {isCentersLoading
-                        ? 'Loading centers...'
-                        : 'Select Center'}
+                        ? t('form_loading_centers')
+                        : t('form_select_center')}
                     </option>
                     {centers?.data?.map((center: any) => (
                       <option key={center.id} value={String(center.id)}>
@@ -1608,7 +1747,7 @@ export default function CreateOrUpdateReservation({
               )}
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">
-                  Paid Status
+                  {t('form_paid_status')}
                 </label>
                 <Controller
                   name="paid"
@@ -1624,8 +1763,8 @@ export default function CreateOrUpdateReservation({
                         }}
                         className="w-full rounded-lg border border-gray-300 p-2 outline-none transition-all focus:border-[#143087] focus:ring-2 focus:ring-[#143087]/20"
                       >
-                        <option value={0}>Unpaid</option>
-                        <option value={1}>Paid</option>
+                        <option value={0}>{t('form_unpaid')}</option>
+                        <option value={1}>{t('form_paid')}</option>
                       </select>
                     );
                   }}
@@ -1639,11 +1778,11 @@ export default function CreateOrUpdateReservation({
         <ModalFormTabPanel>
           <div className="space-y-5">
             <ModalFormTabPanelCard
-              title="Status"
-              description="Reservation status and clinical notes"
+              title={t('form_status_title')}
+              description={t('form_status_description')}
             >
               <div>
-                <label className="text-sm text-gray-700">Status</label>
+                <label className="text-sm text-gray-700">{t('form_status')}</label>
                 <select
                   {...inputProps}
                   {...register('status')}
@@ -1664,10 +1803,10 @@ export default function CreateOrUpdateReservation({
                     }
                   }}
                 >
-                  <option value="">Select Status</option>
+                  <option value="">{t('form_select_status')}</option>
                   {statusOptions.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {option.en}
+                      {option[optionLang]}
                     </option>
                   ))}
                 </select>
@@ -1677,7 +1816,7 @@ export default function CreateOrUpdateReservation({
               </div>
               <Input
                 {...inputProps}
-                label="Pain Location"
+                label={t('form_pain_location')}
                 placeholder="e.g., ألم في الرقبة"
                 {...register('pain_location')}
                 error={errors.pain_location?.message}
@@ -1686,14 +1825,14 @@ export default function CreateOrUpdateReservation({
                 <>
                   <div>
                     <label className="text-sm text-gray-700">
-                      Status Reason <span className="text-red-500">*</span>
+                      {t('form_status_reason')} <span className="text-red-500">*</span>
                     </label>
                     <select
                       {...inputProps}
                       {...register('status_reason')}
                       className="w-full rounded-lg border border-gray-300 p-2"
                     >
-                      <option value="">Select reason</option>
+                      <option value="">{t('form_select_reason')}</option>
                       {RESERVATION_STATUS_REASONS.map((r) => (
                         <option key={r.value} value={r.value}>
                           {r.label}
@@ -1715,7 +1854,7 @@ export default function CreateOrUpdateReservation({
                   {watchStatusReason === 'other' && (
                     <div className="sm:col-span-2">
                       <p className="text-xs text-gray-600">
-                        Operation notes are required when reason is Other.
+                        {t('form_notes_required_other')}
                       </p>
                     </div>
                   )}
@@ -1724,7 +1863,7 @@ export default function CreateOrUpdateReservation({
               <div className="sm:col-span-2">
                 <Input
                   {...inputProps}
-                  label="Notes"
+                  label={t('form_notes')}
                   placeholder="e.g., حجز ضيف جديد"
                   {...register('notes')}
                   error={errors.notes?.message}
@@ -1733,7 +1872,7 @@ export default function CreateOrUpdateReservation({
               <div className="sm:col-span-2">
                 <Textarea
                   {...inputProps}
-                  label="Operation Notes"
+                  label={t('form_operation_notes')}
                   placeholder="e.g., ملاحظات العملية"
                   rows={4}
                   {...register('operation_notes')}
@@ -1742,7 +1881,7 @@ export default function CreateOrUpdateReservation({
               </div>
               <Input
                 {...inputProps}
-                label="Rework"
+                label={t('form_rework')}
                 type="number"
                 min={0}
                 {...register('rework', { valueAsNumber: true })}
@@ -1756,8 +1895,8 @@ export default function CreateOrUpdateReservation({
         <ModalFormTabPanel>
           <div className="space-y-5">
             <ModalFormTabPanelCard
-              title="Reservation dates"
-              description="One row per session — count comes from Billing"
+              title={t('form_dates_title')}
+              description={t('form_dates_description')}
               contentClassName="sm:grid-cols-1"
             >
               {watchDates?.map((_, index) => (
@@ -1766,25 +1905,25 @@ export default function CreateOrUpdateReservation({
                   className="space-y-3 rounded-lg border border-gray-200 bg-white p-4"
                 >
                   <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Session {index + 1}
+                    {t('form_session_n', { n: index + 1 })}
                   </p>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Input
                       {...inputProps}
-                      label="Date"
+                      label={t('form_date')}
                       type="date"
                       {...register(`dates.${index}.date` as const)}
                       error={errors.dates?.[index]?.date?.message}
                     />
                     <Input
                       {...inputProps}
-                      label="Time"
+                      label={t('form_time')}
                       type="time"
                       {...register(`dates.${index}.time` as const)}
                       error={errors.dates?.[index]?.time?.message}
                     />
                     <div>
-                      <label className="text-sm text-gray-700">Time Period</label>
+                      <label className="text-sm text-gray-700">{t('form_time_period')}</label>
                       <select
                         {...inputProps}
                         {...register(`dates.${index}.time_period` as const)}
@@ -1794,13 +1933,17 @@ export default function CreateOrUpdateReservation({
                           watchDates?.[index]?.time_period
                         ).map((period) => (
                           <option key={period.id} value={period.id}>
-                            {period.name}
+                            {period.id === 'morning' ||
+                            period.id === 'afternoon' ||
+                            period.id === 'evening'
+                              ? t(`form_period_${period.id}`)
+                              : period.name}
                           </option>
                         ))}
                       </select>
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700">Doctor</label>
+                      <label className="text-sm text-gray-700">{t('form_doctor')}</label>
                       <select
                         {...inputProps}
                         {...register(`dates.${index}.doctor_id` as const)}
@@ -1808,7 +1951,7 @@ export default function CreateOrUpdateReservation({
                         disabled={isDoctorsLoading}
                       >
                         <option value="">
-                          {isDoctorsLoading ? 'Loading...' : 'Select Doctor'}
+                          {isDoctorsLoading ? t('form_loading') : t('form_select_doctor')}
                         </option>
                         {doctors?.data?.map((doctor: any) => (
                           <option key={doctor.id} value={doctor.id}>
@@ -1818,7 +1961,7 @@ export default function CreateOrUpdateReservation({
                       </select>
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="text-sm text-gray-700">Status</label>
+                      <label className="text-sm text-gray-700">{t('form_status')}</label>
                       <select
                         {...inputProps}
                         {...register(`dates.${index}.status` as const)}
@@ -1826,7 +1969,7 @@ export default function CreateOrUpdateReservation({
                       >
                         {dateStatusOptions.map((s) => (
                           <option key={s.value} value={s.value}>
-                            {s.en}
+                            {s[optionLang]}
                           </option>
                         ))}
                       </select>
@@ -1849,7 +1992,7 @@ export default function CreateOrUpdateReservation({
                       }
                     }}
                   >
-                    Apply First Date Status to All
+                    {t('form_apply_status_all')}
                   </Button>
                   <Button
                     type="button"
@@ -1863,7 +2006,7 @@ export default function CreateOrUpdateReservation({
                       }
                     }}
                   >
-                    Apply First Date Doctor to All
+                    {t('form_apply_doctor_all')}
                   </Button>
                 </div>
               )}
@@ -1886,7 +2029,7 @@ export default function CreateOrUpdateReservation({
         isLoading={isCreating || isUpdating}
         disabled={isCreating || isUpdating || !canEdit}
         submitLabel={
-          initValues ? 'Update Reservation' : 'Create Reservation'
+          initValues ? t('form_update_title') : t('form_create_title')
         }
       />
     </form>

@@ -10,6 +10,7 @@ import SimpleBar from '@/components/ui/simplebar';
 import { menuItemsHaydrogen } from './menu-items';
 import Logo from '@/components/logo';
 import { useTranslation } from 'react-i18next';
+import { useUiString } from '@/hooks/use-ui-string';
 import { usePermissions } from '@/context/PermissionsContext';
 import { filterMenuItemsByPermissions } from '@/utils/menuUtils';
 import { useSession } from 'next-auth/react';
@@ -51,6 +52,7 @@ export default function Sidebar({ className }: { className?: string }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { t } = useTranslation('menu');
+  const ui = useUiString();
   const locale = getLocaleFromPathname(pathname);
   const { permissions } = usePermissions();
 
@@ -82,7 +84,7 @@ export default function Sidebar({ className }: { className?: string }) {
       <div className="sticky top-0 z-40 flex items-center justify-center border-b border-gray-100 bg-transparent px-5 py-5">
         <Link
           href={pathName('/')}
-          aria-label="Site Logo"
+          aria-label={ui('Site Logo')}
           className="inline-flex w-full items-center justify-center"
         >
           <Logo className="mx-auto" />

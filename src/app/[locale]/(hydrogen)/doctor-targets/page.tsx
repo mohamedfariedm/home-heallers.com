@@ -16,14 +16,7 @@ import { usePermissions } from '@/context/PermissionsContext';
 import { resolveDoctorTargetsPermissions } from '@/app/shared/doctor-targets/permissions';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
 import { ensureDefaultDateParams } from '@/utils/default-date-range';
-
-const pageHeader = {
-  title: 'Doctor Targets',
-  breadcrumb: [
-    { href: '/', name: 'Home' },
-    { name: 'Doctor Targets' },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 type TargetsView = 'overview' | 'targets';
 
@@ -42,7 +35,15 @@ function resolveViewFromParams(
 }
 
 export default function DoctorTargetsPage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('doctor_targets_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('doctor_targets_title') },
+    ],
+  };
   const router = useRouter();
   const pathname = usePathname();
   const { permissions } = usePermissions();
@@ -118,14 +119,14 @@ export default function DoctorTargetsPage() {
   };
 
   const tabs = [
-    ...(canDashboard ? [{ id: 'overview', label: 'Overview' }] : []),
-    ...(canViewList ? [{ id: 'targets', label: 'Targets' }] : []),
+    ...(canDashboard ? [{ id: 'overview', label: t('overview') }] : []),
+    ...(canViewList ? [{ id: 'targets', label: t('targets_tab') }] : []),
   ];
 
   if (!canViewList && !canDashboard) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-        You do not have permission to view doctor targets.
+        {t('no_permission')}
       </div>
     );
   }
@@ -137,7 +138,7 @@ export default function DoctorTargetsPage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Set and track doctor performance targets"
+      description={t('doctor_targets_description')}
       icon={<PiTarget />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -152,7 +153,7 @@ export default function DoctorTargetsPage() {
       header="Doctor,Status,Created At"
       createName={
         isTargetsTab && targetPermissions.create
-          ? 'Create target(s)'
+          ? t('doctor_targets_create')
           : undefined
       }
       createElementButton={
@@ -176,7 +177,7 @@ export default function DoctorTargetsPage() {
             />
           ) : (
             <Text className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              {activeView === 'overview' ? 'Overview' : 'Targets'}
+              {activeView === 'overview' ? t('overview') : t('targets_tab')}
             </Text>
           )}
         </div>
@@ -186,12 +187,12 @@ export default function DoctorTargetsPage() {
             <DoctorTargetsDashboardWidgets />
           ) : (
             <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600">
-              You do not have permission to view the targets overview.
+              {t('no_permission_targets_overview')}
             </div>
           )
         ) : !canViewList ? (
           <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600">
-            You do not have permission to view the targets list.
+            {t('no_permission_targets_list')}
           </div>
         ) : isLoading ? (
           <div className="m-auto py-16">

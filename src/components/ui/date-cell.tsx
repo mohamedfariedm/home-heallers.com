@@ -18,20 +18,26 @@ export default function DateCell({
   dateFormat = 'MMMM D, YYYY',
   timeFormat = 'h:mm A',
 }: DateCellProps) {
+  const formattedDate = formatDate(date, dateFormat);
+  const formattedTime = formatDate(date, timeFormat);
+  const isValid = formattedDate !== '—' && formattedTime !== '—';
+
   return (
     <div className={cn(className, 'grid gap-1 text-start')}>
       <time
-        dateTime={formatDate(date, 'YYYY-MM-DD')}
+        dateTime={isValid ? formatDate(date, 'YYYY-MM-DD') : undefined}
         className={cn('font-medium text-gray-700', dateClassName)}
       >
-        {formatDate(date, dateFormat)}
+        {formattedDate}
       </time>
-      <time
-        dateTime={formatDate(date, 'HH:mm:ss')}
-        className={cn('text-[13px] text-gray-500', timeClassName)}
-      >
-        {formatDate(date, timeFormat)}
-      </time>
+      {isValid ? (
+        <time
+          dateTime={formatDate(date, 'HH:mm:ss')}
+          className={cn('text-[13px] text-gray-500', timeClassName)}
+        >
+          {formattedTime}
+        </time>
+      ) : null}
     </div>
   );
 }

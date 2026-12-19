@@ -1,5 +1,8 @@
 'use client';
 import { HeaderCell } from '@/components/ui/table';
+import { UiString } from '@/components/ui/ui-string';
+import i18n from '@/lib/i18n';
+import { translateUiString } from '@/utils/translate-ui-string';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -20,6 +23,7 @@ import InviteDoctorsButton from './invite-doctors-button';
 import { PiDeviceMobile, PiGlobe, PiReceipt, PiTicket } from 'react-icons/pi';
 import {
   getReservationPatientName,
+  currentLocalePrefer,
   resolveLocalizedName,
   resolveLocalizedNameOrFallback,
 } from '@/utils/resolve-localized-name';
@@ -48,28 +52,33 @@ const formatSessionLabel = (session: any) => {
   let start = '—';
   let end = '—';
   let day = '—';
+  const locale = currentLocalePrefer() === 'ar' ? 'ar-EG' : 'en-GB';
 
   try {
     if (session?.start_time) {
-      start = new Date(session.start_time).toLocaleTimeString([], {
+      start = new Date(session.start_time).toLocaleTimeString(locale, {
         hour: '2-digit',
         minute: '2-digit',
       });
     }
     if (session?.end_time) {
-      end = new Date(session.end_time).toLocaleTimeString([], {
+      end = new Date(session.end_time).toLocaleTimeString(locale, {
         hour: '2-digit',
         minute: '2-digit',
       });
     }
     if (session?.date) {
-      day = new Date(session.date).toLocaleDateString();
+      day = new Date(session.date).toLocaleDateString(locale);
     }
   } catch (error) {
     console.warn('Invalid date format:', session);
   }
 
-  const timePeriod = session?.time_period ?? '—';
+  const rawPeriod = session?.time_period ?? '—';
+  const timePeriod =
+    rawPeriod === '—'
+      ? rawPeriod
+      : translateUiString(String(rawPeriod), i18n.getFixedT(i18n.language, 'forms'));
   return `${day} (${timePeriod}) ${start} - ${end}`;
 };
 
@@ -581,11 +590,11 @@ export const getColumns = ({
 
       return (
         <div className="flex flex-wrap items-center justify-center gap-1.5">
-          <Badge variant="outline">{status_label ?? '—'}</Badge>
+          <Badge variant="outline">{status_label ? <UiString value={status_label} /> : '—'}</Badge>
           {reason && (
             <span title={formatStatusReasonLabel(reason)}>
               <Badge variant="outline" className="max-w-[140px] truncate text-xs">
-                {formatStatusReasonLabel(reason)}
+                <UiString value={formatStatusReasonLabel(reason)} />
               </Badge>
             </span>
           )}
@@ -594,7 +603,7 @@ export const getColumns = ({
               variant="outline"
               className={getPaymentStatusBadgeClasses(row?.payment_status)}
             >
-              {paymentStatusBadge}
+              <UiString value={paymentStatusBadge} />
             </Badge>
           )}
         </div>
@@ -623,7 +632,7 @@ export const getColumns = ({
 
       return (
         <span className={cn('text-sm font-medium', getPaymentStatusColorClass(row))}>
-          {label}
+          <UiString value={label} />
         </span>
       );
     },
@@ -693,7 +702,7 @@ export const getColumns = ({
     key: 'seen',
     render: (seen: boolean | null | undefined) => {
       if (seen === null || seen === undefined) return '—';
-      return seen ? 'Yes' : 'No';
+      return seen ? <UiString value="Yes" /> : <UiString value="No" />;
     },
   },
 
@@ -738,7 +747,8 @@ export const getColumns = ({
     ),
     dataIndex: 'source_campaign',
     key: 'source_campaign',
-    render: (source_campaign: string | null | undefined) => source_campaign ?? '—',
+    render: (source_campaign: string | null | undefined) =>
+      source_campaign ? <UiString value={source_campaign} /> : '—',
   },
 
   // ✅ Sessions Count
@@ -779,7 +789,11 @@ export const getColumns = ({
     key: 'total_amount',
     render: (total_amount: string | null | undefined) => {
       if (!total_amount || total_amount === '0.00') return '—';
-      return `${total_amount} SAR`;
+      return (
+        <>
+          {total_amount} <UiString value="SAR" />
+        </>
+      );
     },
   },
 
@@ -827,7 +841,7 @@ export const getColumns = ({
       if (!isTruncated) {
         return (
           <span className="block max-w-[240px] truncate text-sm text-gray-700">
-            {preview}
+            <UiString value={preview} />
           </span>
         );
       }
@@ -840,7 +854,7 @@ export const getColumns = ({
           content={() => normalizedNotes}
         >
           <span className="block max-w-[240px] truncate text-sm text-gray-700">
-            {preview}
+            <UiString value={preview} />
           </span>
         </Tooltip>
       );

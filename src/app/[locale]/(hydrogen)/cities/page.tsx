@@ -7,25 +7,18 @@ import Spinner from '@/components/ui/spinner';
 import CityForm from '@/app/shared/cities/city-form';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-// export const metadata = {
-//   ...metaObject('Enhanced Table'),
-// };
-
-const pageHeader = {
-  title: 'Cities Management',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'cities',
-    },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function CitiesTablePage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('cities_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('cities_title') },
+    ],
+  };
   const params = new URLSearchParams(searchParams);
   if (!params.get('page')) params.set('page', '1');
   if (!params.get('limit')) params.set('limit', '10');
@@ -37,7 +30,7 @@ export default function CitiesTablePage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Manage cities master data"
+      description={t('cities_description')}
       icon={<PiBuildingsFill />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -50,7 +43,7 @@ export default function CitiesTablePage() {
       }}
       fileName="cities/index"
       header="User,Created At"
-      createName="Create City"
+      createName={t('cities_create')}
       createElementButton={<CityForm />}
       customSize="960px"
     >

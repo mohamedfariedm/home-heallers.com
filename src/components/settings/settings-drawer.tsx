@@ -27,6 +27,7 @@ import HydrogenIcon from '@/layouts/hydrogen-icon';
 import HeliumIcon from '@/layouts/helium-icon';
 import LithiumIcon from '@/layouts/lithium-icon';
 import BerylliumIcon from '@/layouts/beryllium-icon';
+import { useTranslation } from 'react-i18next';
 
 function RadioBox({
   value,
@@ -91,8 +92,9 @@ function ThemeSwitcher({}: any) {
     }
   }, [theme, colorPresetName]);
 
+  const { t } = useTranslation('common');
   return (
-    <DrawerBlock title="Mode">
+    <DrawerBlock title={t('shared_mode')}>
       <RadioGroup
         value={theme ?? siteConfig.mode}
         setValue={(selectedTheme: any) => {
@@ -113,9 +115,10 @@ function ThemeSwitcher({}: any) {
 }
 
 function LayoutSwitcher() {
+  const { t } = useTranslation('common');
   const { layout, setLayout } = useLayout();
   return (
-    <DrawerBlock title="Layout">
+    <DrawerBlock title={t('shared_layout')}>
       <RadioGroup
         value={layout}
         setValue={(selectedLayout: any) => setLayout(selectedLayout)}

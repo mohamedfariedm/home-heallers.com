@@ -9,6 +9,9 @@ import Upload from '@/components/ui/upload';
 import Spinner from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
 import { getAttachmentUrl } from '@/app/shared/offers/utils';
+import { localeRangeArrow } from '@/utils/locale-range-arrow';
+import { UiString } from '@/components/ui/ui-string';
+import { useUiString } from '@/hooks/use-ui-string';
 
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -63,6 +66,7 @@ export default function MediaSlot({
   fallbackLabel?: string;
   disabled?: boolean;
 }) {
+  const ui = useUiString();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const items = asArray(value);
@@ -74,15 +78,15 @@ export default function MediaSlot({
     for (const file of list) {
       const error = validateFile(file);
       if (error) {
-        toast.error(`${file.name}: ${error}`);
+        toast.error(`${file.name}: ${ui(error)}`);
         continue;
       }
       try {
         const data = await uploadFile(file);
         uploaded.push(...asArray(data));
-        toast.success(`${file.name} uploaded`);
+        toast.success(`${file.name} ${ui('uploaded')}`);
       } catch {
-        toast.error(`${file.name} failed — retry this file`);
+        toast.error(`${file.name} ${ui('failed — retry this file')}`);
       }
     }
     if (uploaded.length) {
@@ -107,9 +111,13 @@ export default function MediaSlot({
   return (
     <div className="space-y-3">
       <div>
-        <p className="text-sm font-medium text-gray-900">{label}</p>
-        {hint && <p className="text-xs text-gray-500">{hint}</p>}
-        {aspect && <p className="text-xs text-gray-400">Suggested aspect {aspect}</p>}
+        <p className="text-sm font-medium text-gray-900"><UiString value={label} /></p>
+        {hint && <p className="text-xs text-gray-500"><UiString value={hint} /></p>}
+        {aspect && (
+          <p className="text-xs text-gray-400">
+            <UiString value="Suggested aspect" /> {aspect}
+          </p>
+        )}
       </div>
       <div
         className="relative"
@@ -125,7 +133,7 @@ export default function MediaSlot({
           </div>
         )}
         <Upload
-          title={label}
+          title={ui(label)}
           accept="img"
           disabled={disabled}
           onChange={(e: any) => {
@@ -136,7 +144,7 @@ export default function MediaSlot({
         />
       </div>
       {!items.length && fallbackLabel && (
-        <p className="text-xs text-gray-500">{fallbackLabel}</p>
+        <p className="text-xs text-gray-500"><UiString value={fallbackLabel} /></p>
       )}
       <div className={multiple ? 'grid grid-cols-2 gap-3 sm:grid-cols-3' : ''}>
         {items.map((item, index) => {
@@ -148,7 +156,7 @@ export default function MediaSlot({
                 <img src={src} alt={`${label} ${index + 1}`} className="h-40 w-full rounded object-cover" />
               ) : (
                 <div className="flex h-40 items-center justify-center text-xs text-gray-400">
-                  No preview
+                  <UiString value="No preview" />
                 </div>
               )}
               {!disabled && (
@@ -156,10 +164,10 @@ export default function MediaSlot({
                   {multiple && (
                     <div className="flex gap-1">
                       <Button type="button" size="sm" variant="text" onClick={() => move(index, -1)}>
-                        ←
+                        {localeRangeArrow() === '←' ? '→' : '←'}
                       </Button>
                       <Button type="button" size="sm" variant="text" onClick={() => move(index, 1)}>
-                        →
+                        {localeRangeArrow()}
                       </Button>
                     </div>
                   )}
@@ -167,7 +175,7 @@ export default function MediaSlot({
                     type="button"
                     onClick={() => removeAt(index)}
                     className="rounded-full border bg-white p-1"
-                    aria-label={`Remove ${label} ${index + 1}`}
+                    aria-label={ui('Remove')}
                   >
                     <PiXBold className="h-4 w-4 text-red-500" />
                   </button>

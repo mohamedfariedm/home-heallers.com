@@ -10,6 +10,7 @@ import { Text } from '@/components/ui/text';
 import toast from 'react-hot-toast';
 import { useSearchParams } from 'next/navigation';
 import { useToggleReservationReview } from '@/framework/reservation-reviews';
+import { useUiString } from '@/hooks/use-ui-string';
 
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
@@ -26,6 +27,7 @@ export default function ReservationReviewsTable({
   getSelectedRowKeys: React.Dispatch<React.SetStateAction<any[]>>;
   totalItems: number;
 }) {
+  const ui = useUiString();
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
   const [pageSize, setPageSize] = useState(Number(params.get('limit')) || 10);
@@ -124,7 +126,7 @@ export default function ReservationReviewsTable({
             checkedItems={selectedRowKeys}
             handleDelete={(ids: string[]) => {
               // Bulk delete not supported by API
-              toast.error('Bulk delete not supported');
+              toast.error(ui('Bulk delete not supported'));
             }}
             total={totalItems}
           />

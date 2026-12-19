@@ -10,10 +10,11 @@ import { useLogout } from '@/framework/auth'
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const menuItems = [
   {
-    name: 'My Profile',
+    nameKey: 'shared_my_profile',
     href: routes.profile,
   },
   // {
@@ -28,6 +29,7 @@ const menuItems = [
 
 function DropdownMenu() {
   const { mutate } = useLogout()
+  const { t } = useTranslation();
   return (
     <div className="w-64 text-left rtl:text-right">
       <div className="flex items-center border-b border-gray-100 px-6 pb-5 pt-6">
@@ -46,11 +48,11 @@ function DropdownMenu() {
       <div className="grid px-3.5 py-3.5 font-medium text-gray-700">
         {menuItems.map((item) => (
           <Link
-            key={item.name}
+            key={item.nameKey}
             href={item.href}
             className="group my-0.5 flex items-center rounded-xl px-2.5 py-2 hover:bg-blue-50 hover:text-[#143087] focus:outline-none hover:dark:bg-blue-50/50"
           >
-            {item.name}
+            {t(item.nameKey, 'My Profile')}
           </Link>
         ))}
       </div>
@@ -61,7 +63,7 @@ function DropdownMenu() {
           // onClick={() => signOut()}
           onClick={() => mutate()}
         >
-          Sign Out
+          {t('shared_sign_out', 'Sign Out')}
         </Button>
       </div>
     </div>

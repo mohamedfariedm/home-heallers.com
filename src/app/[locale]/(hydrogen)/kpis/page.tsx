@@ -39,14 +39,7 @@ import type {
   DoctorActivityListResponse,
   DoctorActivityRow,
 } from '@/types/doctor-activity-report';
-
-const pageHeader = {
-  title: 'KPIs',
-  breadcrumb: [
-    { href: '/', name: 'Home' },
-    { name: 'KPIs' },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 type KpiView = 'users' | 'doctors';
 
@@ -76,7 +69,15 @@ function cleanParamsForTab(view: KpiView) {
 }
 
 export default function KpisPage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('kpis_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('kpis_title') },
+    ],
+  };
   const router = useRouter();
   const pathname = usePathname();
   const { permissions } = usePermissions();
@@ -164,7 +165,7 @@ export default function KpisPage() {
   if (!canAccessKpis(effectivePermissions)) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-        You do not have permission to view KPI reports. Ask an admin to add the <code>user_reports</code> or <code>doctor_reports</code> permission to your role, then log out and log in again.
+        {t('kpis_no_permission')}
       </div>
     );
   }
@@ -172,7 +173,7 @@ export default function KpisPage() {
   if (activeView === 'users' && !kpisPermissions.viewUsers) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-        You do not have permission to view user KPI reports (requires the <code>user_reports</code> permission).
+        {t('kpis_no_user_permission')}
       </div>
     );
   }
@@ -180,7 +181,7 @@ export default function KpisPage() {
   if (activeView === 'doctors' && !kpisPermissions.viewDoctors) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-        You do not have permission to view doctor KPI reports (requires the <code>doctor_reports</code> permission).
+        {t('kpis_no_doctor_permission')}
       </div>
     );
   }
@@ -212,7 +213,7 @@ export default function KpisPage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Monitor team and doctor KPI reports"
+      description={t('kpis_description')}
       icon={<PiChartLineUpDuotone />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -245,15 +246,15 @@ export default function KpisPage() {
             {showTabs ? (
               <KpiViewTabs
                 tabs={[
-                  { id: 'users', label: 'User Audit' },
-                  { id: 'doctors', label: 'Doctor Activity' },
+                  { id: 'users', label: t('kpis_user_audit') },
+                  { id: 'doctors', label: t('kpis_doctor_activity') },
                 ]}
                 activeTab={activeView}
                 onChange={(tabId) => setView(tabId as KpiView)}
               />
             ) : (
               <Text className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                {activeView === 'doctors' ? 'Doctor KPIs' : 'User KPIs'}
+                {activeView === 'doctors' ? t('kpis_doctor_kpis') : t('kpis_user_kpis')}
               </Text>
             )}
 
@@ -267,9 +268,7 @@ export default function KpisPage() {
         )}
 
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          These tabs are activity / audit reports. Operational KPIs (risk
-          actions, utilization, revenue per doctor) wait on Backend fields —
-          see docs/home_healers_dashboard_backend_request.md.
+          {t('kpis_audit_note')}
         </p>
 
         {isLoading ? (

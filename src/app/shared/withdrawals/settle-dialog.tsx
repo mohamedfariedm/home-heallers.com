@@ -9,6 +9,7 @@ import { Title, Text } from '@/components/ui/text';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import { useSettleWithdrawal } from '@/framework/withdrawals';
 import { formatMoney } from '@/app/shared/doctor-targets/status-badge';
+import { UiString } from '@/components/ui/ui-string';
 
 export default function SettleWithdrawalDialog({
   withdrawal,
@@ -24,11 +25,10 @@ export default function SettleWithdrawalDialog({
       <div className="flex items-center justify-between">
         <div>
           <Title as="h4" className="font-semibold">
-            Confirm external payment / Settle
+            <UiString value="Confirm external payment / Settle" />
           </Title>
           <Text className="mt-1 text-sm text-gray-500">
-            The platform does not transfer bank funds. Settle only after the
-            doctor was paid outside the platform.
+            <UiString value="The platform does not transfer bank funds. Settle only after the doctor was paid outside the platform." />
           </Text>
         </div>
         <ActionIcon size="sm" variant="text" onClick={closeModal}>
@@ -38,10 +38,10 @@ export default function SettleWithdrawalDialog({
 
       <div className="rounded-md border border-gray-200 p-3 text-sm">
         <div>
-          Request #{withdrawal?.id} · Doctor #{withdrawal?.doctor_id}
+          <UiString value="Request" /> #{withdrawal?.id} · <UiString value="Doctor" /> #{withdrawal?.doctor_id}
         </div>
         <div className="mt-1 font-medium">
-          Amount: {formatMoney(withdrawal?.amount)}
+          <UiString value="Amount" />: {formatMoney(withdrawal?.amount)}
         </div>
       </div>
 

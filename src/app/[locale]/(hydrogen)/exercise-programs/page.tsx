@@ -8,17 +8,18 @@ import Spinner from '@/components/ui/spinner';
 import CreateOrUpdateExerciseProgram from '@/app/shared/exercise-programs/program-form';
 import ExerciseProgramsTable from '@/app/shared/exercise-programs/table';
 import { useExercisePrograms } from '@/framework/exercise-programs';
-
-const pageHeader = {
-  title: 'Exercise Programs',
-  breadcrumb: [
-    { href: '/', name: 'Home' },
-    { name: 'Exercise Programs' },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function ExerciseProgramsPage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('exercise_programs_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('exercise_programs_title') },
+    ],
+  };
   const params = new URLSearchParams(searchParams);
   if (!params.get('page')) params.set('page', '1');
   if (!params.get('limit')) params.set('limit', '20');
@@ -29,7 +30,7 @@ export default function ExerciseProgramsPage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Manage exercise programs"
+      description={t('exercise_programs_description')}
       icon={<PiFileText />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -42,7 +43,7 @@ export default function ExerciseProgramsPage() {
       }}
       fileName="exercise-programs/index"
       header="Program,Doctor,Patient,Status"
-      createName="Create Program"
+      createName={t('exercise_programs_create')}
       createElementButton={<CreateOrUpdateExerciseProgram />}
       customSize="960px"
       canExport={false}

@@ -2,6 +2,7 @@
 
 import cn from '@/utils/class-names';
 import type { BusinessStatus, ValidationStatus, ZatcaStatus } from '@/types/zatca';
+import { UiString } from '@/components/ui/ui-string';
 
 type BadgeKind = 'business' | 'zatca' | 'validation' | 'document';
 
@@ -80,7 +81,7 @@ export default function StatusBadge({
           className
         )}
       >
-        {documentLabels[value ?? ''] ?? value}
+        <UiString value={documentLabels[value ?? ''] ?? String(value ?? '')} />
       </span>
     );
   }
@@ -95,7 +96,7 @@ export default function StatusBadge({
           className
         )}
       >
-        {v}
+        <UiString value={v} />
       </span>
     );
   }
@@ -109,7 +110,7 @@ export default function StatusBadge({
         className
       )}
     >
-      {v.replace(/_/g, ' ')}
+      <UiString value={v.replace(/_/g, ' ')} />
     </span>
   );
 }

@@ -25,5 +25,21 @@ export function formatCampaignBudget(
   currency = 'SAR'
 ): string {
   if (budget === null || budget === undefined || budget === '') return '—';
-  return `${budget} ${currency || 'SAR'}`;
+  const code = currency || 'SAR';
+  const label =
+    code === 'SAR' && localeIsArabic()
+      ? 'ر.س'
+      : code;
+  return `${budget} ${label}`;
+}
+
+function localeIsArabic() {
+  if (typeof document !== 'undefined') {
+    const lang = document.documentElement.getAttribute('lang') || '';
+    if (lang.toLowerCase().startsWith('ar')) return true;
+  }
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/ar')) {
+    return true;
+  }
+  return false;
 }

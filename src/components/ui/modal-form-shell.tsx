@@ -10,6 +10,8 @@ import {
   adminSecondaryButtonClass,
 } from '@/components/ui/admin-page-shell';
 import cn from '@/utils/class-names';
+import { useTranslation } from 'react-i18next';
+import { translateUiNode } from '@/utils/translate-ui-string';
 
 type ModalFormHeaderProps = {
   title: React.ReactNode;
@@ -27,6 +29,7 @@ export function ModalFormHeader({
   onClose,
 }: ModalFormHeaderProps) {
   const { closeModal } = useModal();
+  const { t } = useTranslation('forms');
   const handleClose = onClose ?? closeModal;
 
   return (
@@ -49,9 +52,13 @@ export function ModalFormHeader({
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-lg font-bold text-gray-900">{title}</h2>
+          <h2 className="truncate text-lg font-bold text-gray-900">
+            {translateUiNode(title, t)}
+          </h2>
           {description ? (
-            <p className="mt-0.5 text-xs text-gray-400">{description}</p>
+            <p className="mt-0.5 text-xs text-gray-400">
+              {translateUiNode(description, t)}
+            </p>
           ) : null}
         </div>
         <ActionIcon
@@ -89,6 +96,7 @@ export function ModalFormFooter({
   onSubmitClick,
 }: ModalFormFooterProps) {
   const { closeModal } = useModal();
+  const { t } = useTranslation('forms');
   const handleCancel = onCancel ?? closeModal;
 
   return (
@@ -104,7 +112,7 @@ export function ModalFormFooter({
         onClick={handleCancel}
         className={cn(adminSecondaryButtonClass, 'w-full @xl:w-auto')}
       >
-        {cancelLabel}
+        {translateUiNode(cancelLabel, t)}
       </Button>
       <Button
         type={submitType}
@@ -113,7 +121,7 @@ export function ModalFormFooter({
         onClick={onSubmitClick}
         className={cn(adminPrimaryButtonClass, 'w-full @xl:w-auto')}
       >
-        {submitLabel}
+        {translateUiNode(submitLabel, t)}
       </Button>
     </div>
   );

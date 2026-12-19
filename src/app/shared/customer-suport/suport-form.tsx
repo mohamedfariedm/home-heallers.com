@@ -38,13 +38,14 @@ import {
   kanbanOperationCommunicationChannelOptions,
   kanbanSeoCommunicationChannelOptions,
 } from '@/app/shared/customer-suport/kanban-column-select-options';
-import { Textarea } from 'rizzui';
+import { Textarea } from '@/components/ui/textarea';
 import { useCreateCustomerSupport, useUpdateCustomerSupport } from '@/framework/customer-suport';
 import { useCities } from '@/framework/cities';
 import { useStates } from '@/framework/states';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 import axios from 'axios';
 import Cookies from 'js-cookie';
+import { UiString } from '@/components/ui/ui-string';
 
 function getLocationLabel(nameField: unknown): string {
   return resolveLocalizedName(nameField);
@@ -129,7 +130,7 @@ function LeadCityStateFields({
   return (
     <div className="grid grid-cols-2 gap-4">
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-900">City</label>
+        <label className="mb-1 block text-sm font-medium text-gray-900"><UiString value="City" /></label>
         <Controller
           name="city"
           control={control}
@@ -165,9 +166,7 @@ function LeadCityStateFields({
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-900">
-          State / Region
-        </label>
+        <label className="mb-1 block text-sm font-medium text-gray-900"><UiString value="State / Region" /></label>
         <Controller
           name="state"
           control={control}
@@ -607,10 +606,10 @@ export default function CreateOrUpdateLead({
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    {initValues ? 'Update Lead' : 'Create Lead'}
+                    <UiString value={initValues ? 'Update Lead' : 'Create Lead'} />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>
@@ -649,9 +648,9 @@ export default function CreateOrUpdateLead({
                     <div className="grid grid-cols-2 gap-4">
                       <Input label="Age" type="number" {...register('age')} error={errors.age?.message} />
                       <div>
-                        <label>Gender</label>
+                        <label><UiString value="Gender" /></label>
                         <select {...register('gender')} className="w-full border border-gray-300 rounded-lg p-2">
-                          <option value="">Select Gender</option>
+                          <option value=""><UiString value="Select Gender" /></option>
                           <option value="male">Male</option>
                           <option value="female">Female</option>
                         </select>
@@ -695,7 +694,7 @@ export default function CreateOrUpdateLead({
                   >
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="text-sm text-gray-700">Offer</label>
+                        <label className="text-sm text-gray-700"><UiString value="Offer" /></label>
                         <select
                           {...register('offer')}
                           className="w-full border border-gray-300 rounded-lg p-2"
@@ -731,7 +730,7 @@ export default function CreateOrUpdateLead({
                           {...register('status_reason')}
                           className="h-10 w-full rounded-md border border-gray-300 bg-white p-2 outline-none transition-all focus:border-[#143087] focus:ring-2 focus:ring-[#143087]/20"
                         >
-                          <option value="">Select reason</option>
+                          <option value=""><UiString value="Select reason" /></option>
                           {LEAD_STATUS_REASONS.map((option) => (
                             <option key={option.value} value={option.value}>
                               {option.label}
@@ -751,7 +750,7 @@ export default function CreateOrUpdateLead({
                           {...register('source_campaign')} 
                           className="w-full border border-gray-300 rounded-md p-2 h-10 bg-white focus:ring-2 focus:ring-[#143087]/20 focus:border-[#143087] outline-none transition-all"
                         >
-                          <option value="">Select Source</option>
+                          <option value=""><UiString value="Select Source" /></option>
                           {sourceCampaignOptions.map((option) => (
                             <option key={option.value} value={option.value}>
                               {option.label}
@@ -763,12 +762,12 @@ export default function CreateOrUpdateLead({
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-900 mb-1">Communication Channel <span className="text-red-500">*</span></label>
+                      <label className="block text-sm font-medium text-gray-900 mb-1"><UiString value="Communication Channel" /> <span className="text-red-500">*</span></label>
                       <select
                         {...register('communication_channel')}
                         className="w-full border border-gray-300 rounded-md p-2 h-10 bg-white focus:ring-2 focus:ring-[#143087]/20 focus:border-[#143087] outline-none transition-all"
                       >
-                        {!isInbound && !isSeo && <option value="">Select Communication Channel</option>}
+                        {!isInbound && !isSeo && <option value=""><UiString value="Select Communication Channel" /></option>}
                         {communicationChannelOptions.map((option) => (
                           <option key={option.value} value={option.value}>
                             {option.label}
@@ -780,12 +779,12 @@ export default function CreateOrUpdateLead({
 
                     {isInbound && (
                       <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-900">Reason Call</label>
+                        <label className="mb-1 block text-sm font-medium text-gray-900"><UiString value="Reason Call" /></label>
                         <select
                           {...register('reason_call')}
                           className="h-10 w-full rounded-md border border-gray-300 bg-white p-2 outline-none transition-all focus:border-[#143087] focus:ring-2 focus:ring-[#143087]/20"
                         >
-                          <option value="">Select Reason Call</option>
+                          <option value=""><UiString value="Select Reason Call" /></option>
                           {LEAD_REASON_CALL_OPTIONS.map((option) => (
                             <option key={option.value} value={option.value}>
                               {option.label}
@@ -799,12 +798,12 @@ export default function CreateOrUpdateLead({
                     )}
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-gray-900">CC</label>
+                      <label className="mb-1 block text-sm font-medium text-gray-900"><UiString value="CC" /></label>
                       <select
                         {...register('cc')}
                         className="h-10 w-full rounded-md border border-gray-300 bg-white p-2 outline-none transition-all focus:border-[#143087] focus:ring-2 focus:ring-[#143087]/20"
                       >
-                        <option value="">Select CC</option>
+                        <option value=""><UiString value="Select CC" /></option>
                         {CC_OPTIONS.map((option) => (
                           <option key={option.value} value={option.value}>
                             {option.label}
@@ -924,47 +923,47 @@ export default function CreateOrUpdateLead({
 
                     <div className="grid grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-1">Specialty 1</label>
+                        <label className="block text-sm font-medium text-gray-900 mb-1"><UiString value="Specialty 1" /></label>
                         <select 
                           {...register('specialtie_1')} 
                           className="w-full border border-gray-300 rounded-md p-2 h-10 bg-white focus:ring-2 focus:ring-[#143087]/20 focus:border-[#143087] outline-none transition-all"
                         >
-                          <option value="">Select Specialty</option>
-                          <option value="Physiotherapy">Physiotherapy</option>
-                          <option value="Nursing visits">Nursing visits</option>
-                          <option value="Doctors visits">Doctors visits</option>
-                          <option value="Caregivers">Caregivers</option>
-                          <option value="Extendcare">Extendcare</option>
+                          <option value=""><UiString value="Select Specialty" /></option>
+                          <option value="Physiotherapy"><UiString value="Physiotherapy" /></option>
+                          <option value="Nursing visits"><UiString value="Nursing visits" /></option>
+                          <option value="Doctors visits"><UiString value="Doctors visits" /></option>
+                          <option value="Caregivers"><UiString value="Caregivers" /></option>
+                          <option value="Extendcare"><UiString value="Extendcare" /></option>
                         </select>
                         {errors.specialtie_1 && <p className="text-sm text-red-500 mt-1">{errors.specialtie_1.message}</p>}
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-1">Specialty 2</label>
+                        <label className="block text-sm font-medium text-gray-900 mb-1"><UiString value="Specialty 2" /></label>
                         <select 
                           {...register('specialtie_2')} 
                           className="w-full border border-gray-300 rounded-md p-2 h-10 bg-white focus:ring-2 focus:ring-[#143087]/20 focus:border-[#143087] outline-none transition-all"
                         >
-                          <option value="">Select Specialty</option>
-                          <option value="Physiotherapy">Physiotherapy</option>
-                          <option value="Nursing visits">Nursing visits</option>
-                          <option value="Doctors visits">Doctors visits</option>
-                          <option value="Caregivers">Caregivers</option>
-                          <option value="Extendcare">Extendcare</option>
+                          <option value=""><UiString value="Select Specialty" /></option>
+                          <option value="Physiotherapy"><UiString value="Physiotherapy" /></option>
+                          <option value="Nursing visits"><UiString value="Nursing visits" /></option>
+                          <option value="Doctors visits"><UiString value="Doctors visits" /></option>
+                          <option value="Caregivers"><UiString value="Caregivers" /></option>
+                          <option value="Extendcare"><UiString value="Extendcare" /></option>
                         </select>
                         {errors.specialtie_2 && <p className="text-sm text-red-500 mt-1">{errors.specialtie_2.message}</p>}
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-1">Specialty 3</label>
+                        <label className="block text-sm font-medium text-gray-900 mb-1"><UiString value="Specialty 3" /></label>
                         <select 
                           {...register('specialtie_3')} 
                           className="w-full border border-gray-300 rounded-md p-2 h-10 bg-white focus:ring-2 focus:ring-[#143087]/20 focus:border-[#143087] outline-none transition-all"
                         >
-                          <option value="">Select Specialty</option>
-                          <option value="Physiotherapy">Physiotherapy</option>
-                          <option value="Nursing visits">Nursing visits</option>
-                          <option value="Doctors visits">Doctors visits</option>
-                          <option value="Caregivers">Caregivers</option>
-                          <option value="Extendcare">Extendcare</option>
+                          <option value=""><UiString value="Select Specialty" /></option>
+                          <option value="Physiotherapy"><UiString value="Physiotherapy" /></option>
+                          <option value="Nursing visits"><UiString value="Nursing visits" /></option>
+                          <option value="Doctors visits"><UiString value="Doctors visits" /></option>
+                          <option value="Caregivers"><UiString value="Caregivers" /></option>
+                          <option value="Extendcare"><UiString value="Extendcare" /></option>
                         </select>
                         {errors.specialtie_3 && <p className="text-sm text-red-500 mt-1">{errors.specialtie_3.message}</p>}
                       </div>

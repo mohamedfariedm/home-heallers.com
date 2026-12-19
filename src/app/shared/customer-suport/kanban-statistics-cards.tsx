@@ -23,6 +23,7 @@ import cn from '@/utils/class-names';
 import { useRouter, usePathname } from 'next/navigation';
 import KpiStatCard, { KPI_STAT_GRID_CLASS } from '@/app/shared/kpis/kpi-stat-card';
 import type { CustomerSupportStatistics } from '@/types/customer-support-statistics';
+import { useUiString } from '@/hooks/use-ui-string';
 import { KANBAN_FILTERABLE_COLUMNS } from './kanban-filter-columns';
 import { formatCommunicationChannelLabel } from './kanban-column-select-options';
 import {
@@ -254,6 +255,7 @@ const StatCard = ({
 }) => {
   const router = useRouter();
   const pathname = usePathname();
+  const ui = useUiString();
 
   return (
     <KpiStatCard
@@ -264,7 +266,7 @@ const StatCard = ({
           <span className="block space-y-0.5">
             {subtitle ? <span className="block">{subtitle}</span> : null}
             <span className="block font-medium text-amber-600 dark:text-amber-400">
-              {sampleNote}
+              {ui(sampleNote)}
             </span>
           </span>
         ) : (
@@ -291,7 +293,7 @@ const StatCard = ({
               darkTextColor
             )}
           >
-            {toneLabel}
+            {ui(toneLabel)}
           </span>
         ) : undefined
       }
@@ -326,6 +328,7 @@ export default function KanbanStatisticsCards({
   className,
   supportType,
 }: KanbanStatisticsCardsProps) {
+  const ui = useUiString();
   const [sourceCampaignExpanded, setSourceCampaignExpanded] = useState(false);
   const [leadQualityCampaignExpanded, setLeadQualityCampaignExpanded] = useState(false);
   const [qualificationExpanded, setQualificationExpanded] = useState(false);
@@ -356,11 +359,13 @@ export default function KanbanStatisticsCards({
 
   // Format status label (convert snake_case to Title Case)
   const formatStatusLabel = (status: string | null | undefined): string => {
-    if (!status) return 'No Status';
-    return status
-      .split('_')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
+    if (!status) return ui('No Status');
+    return ui(
+      status
+        .split('_')
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ')
+    );
   };
 
   // Handle by_status - can be array or object
@@ -493,7 +498,7 @@ export default function KanbanStatisticsCards({
           {
             title: '% Unknown Source',
             value: formatPercent(unknownSourceRate),
-            subtitle: `${unknownCount} of ${sourceTotal || totalSupports}`,
+            subtitle: `${unknownCount} ${ui('of')} ${sourceTotal || totalSupports}`,
             toneLabel: metricToneLabel(unknownToneKey),
             icon: PiTagBold,
             ...unknownTone,
@@ -516,7 +521,7 @@ export default function KanbanStatisticsCards({
           {
             title: 'Success Rate',
             value: formatPercent(successRate),
-            subtitle: `${successCount} success`,
+            subtitle: `${successCount} ${ui('success')}`,
             toneLabel: metricToneLabel(successToneKey),
             icon: PiCheckCircleBold,
             ...successTone,
@@ -525,7 +530,7 @@ export default function KanbanStatisticsCards({
           {
             title: 'Failed Rate',
             value: formatPercent(failedRate),
-            subtitle: `${failedCount} failed`,
+            subtitle: `${failedCount} ${ui('failed')}`,
             toneLabel: metricToneLabel(failedToneKey),
             icon: PiCheckCircleBold,
             ...failedTone,
@@ -534,7 +539,7 @@ export default function KanbanStatisticsCards({
           {
             title: 'Lead Quality Rate',
             value: formatPercent(leadQualityRate, 2),
-            subtitle: `${statistics.leads?.qualified_leads || 0} qualified`,
+            subtitle: `${statistics.leads?.qualified_leads || 0} ${ui('qualified')}`,
             toneLabel: metricToneLabel(leadToneKey),
             icon: PiChartLineUpBold,
             ...leadTone,
@@ -760,9 +765,9 @@ export default function KanbanStatisticsCards({
       return {
         title: formatSourceCampaign(campaign.source_campaign),
         value: `${Number(campaign.lead_quality_rate || 0).toFixed(2)}%`,
-        subtitle: `${campaign.qualified_leads || 0} / ${totalLeads} qualified`,
+        subtitle: `${campaign.qualified_leads || 0} / ${totalLeads} ${ui('qualified')}`,
         toneLabel: tooSmall ? undefined : metricToneLabel(qualityTone),
-        sampleNote: tooSmall ? 'Sample too small (< 50 leads)' : undefined,
+        sampleNote: tooSmall ? ui('Sample too small (< 50 leads)') : undefined,
         icon: PiChartLineUpBold,
         ...qualityColors,
         link: campaign.link,
@@ -779,7 +784,7 @@ export default function KanbanStatisticsCards({
   const allQualificationCards = (statistics.by_leads_qualification || []).flatMap(
     (question) =>
       (question.by_answer || []).map((bucket) => ({
-        title: `${question.label} — ${bucket.answer === 'yes' ? 'Yes' : 'No'}`,
+        title: `${ui(question.label)} — ${ui(bucket.answer === 'yes' ? 'Yes' : 'No')}`,
         value: bucket.count || 0,
         icon: PiListChecksBold,
         bgColor: bucket.answer === 'yes' ? 'bg-green-50' : 'bg-rose-50',
@@ -892,7 +897,7 @@ export default function KanbanStatisticsCards({
   const allReworkCards = (statistics.by_rework || [])
     .sort((a, b) => (b.count || 0) - (a.count || 0))
     .map((item) => ({
-      title: `Rework ${item.rework ?? 0}`,
+      title: `${ui('Rework')} ${item.rework ?? 0}`,
       value: item.count || 0,
       icon: PiArrowsClockwiseBold,
       bgColor: Number(item.rework) > 0 ? 'bg-amber-50' : 'bg-slate-50',
@@ -925,7 +930,7 @@ export default function KanbanStatisticsCards({
   )
     .sort((a, b) => (b.count || 0) - (a.count || 0))
     .map((item) => ({
-      title: `Contacts ${item.communication_times ?? 0}`,
+      title: `${ui('Contacts')} ${item.communication_times ?? 0}`,
       value: item.count || 0,
       icon: PiChatCircleBold,
       bgColor: 'bg-blue-50',
@@ -1059,7 +1064,7 @@ export default function KanbanStatisticsCards({
                 compact: true,
               },
               ...(aging.buckets || []).map((b) => ({
-                title: `Age ${b.bucket}`,
+                title: `${ui('Age')} ${ui(b.bucket)}`,
                 value: b.count,
                 icon: PiClockBold,
                 bgColor: 'bg-blue-50',
@@ -1083,7 +1088,7 @@ export default function KanbanStatisticsCards({
             cards: (statistics.by_failure_reason || []).map((r) => ({
               title: formatStatusReasonLabel(r.status_reason),
               value: r.count,
-              subtitle: `${r.failed_count} failed · ${r.closed_count} closed`,
+              subtitle: `${r.failed_count} ${ui('failed')} · ${r.closed_count} ${ui('closed')}`,
               icon: PiWarningBold,
               bgColor: 'bg-rose-50',
               textColor: 'text-rose-600',
@@ -1165,7 +1170,7 @@ export default function KanbanStatisticsCards({
             cards: (statistics.offer_conversion || []).map((o) => ({
               title: o.offer || 'unknown',
               value: `${Number(o.conversion_rate ?? 0).toFixed(2)}%`,
-              subtitle: `${o.converted_leads}/${o.leads_count} leads · ${o.reservations_count} reservations`,
+              subtitle: `${o.converted_leads}/${o.leads_count} ${ui('leads')} · ${o.reservations_count} ${ui('reservations')}`,
               icon: PiTagBold,
               bgColor: 'bg-blue-50',
               textColor: 'text-[#143087]',
@@ -1186,7 +1191,7 @@ export default function KanbanStatisticsCards({
             cards: (statistics.by_agent || []).slice(0, 12).map((a) => ({
               title: a.name,
               value: a.contact_actions_count,
-              subtitle: `${a.supports_count} leads · ${a.success_marked_count} success marked · ${a.reservations_created_count} bookings created`,
+              subtitle: `${a.supports_count} ${ui('leads')} · ${a.success_marked_count} ${ui('success marked')} · ${a.reservations_created_count} ${ui('bookings created')}`,
               icon: PiUserBold,
               bgColor: 'bg-blue-50',
               textColor: 'text-[#39519B]',
@@ -1246,26 +1251,26 @@ export default function KanbanStatisticsCards({
     <div className={cn('w-full space-y-6', className)}>
       {(showUnknownSourceAlert || showUnknownChannelAlert || showSlaBreach) && (
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-200">
-          <p className="font-semibold">Red Flags</p>
+          <p className="font-semibold">{ui('Red Flags')}</p>
           <ul className="mt-1 list-disc space-y-0.5 ps-5">
             {showUnknownSourceAlert && (
               <li>
-                Unknown Source is {formatPercent(unknownSourceRate)} ({unknownCount} leads) — above 20% threshold.
+                {ui('Unknown Source is')} {formatPercent(unknownSourceRate)} ({unknownCount} {ui('leads')}) — {ui('above 20% threshold')}.
               </li>
             )}
             {showUnknownChannelAlert && (
               <li>
-                Unknown Channel is {formatPercent(unknownChannelRate)} — above 10% threshold.
+                {ui('Unknown Channel is')} {formatPercent(unknownChannelRate)} — {ui('above 10% threshold')}.
               </li>
             )}
             {showSlaBreach && (
               <li>
-                SLA breach: {aging?.sla_breach_count} open lead(s) exceeded follow-up SLA.
+                {ui('SLA breach')}: {aging?.sla_breach_count} {ui('open lead(s) exceeded follow-up SLA')}.
               </li>
             )}
             {(statistics.unset_status_count ?? 0) > 0 && (
               <li>
-                {statistics.unset_status_count} lead(s) have no status (excluded from aging).
+                {statistics.unset_status_count} {ui('lead(s) have no status (excluded from aging)')}.
               </li>
             )}
           </ul>
@@ -1279,7 +1284,7 @@ export default function KanbanStatisticsCards({
           <div key={rowIndex} className="space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-base font-semibold text-gray-800 dark:text-gray-200">
-                {row.title}
+                {ui(row.title)}
               </h4>
               {hasMore && allCards && (
                 <button
@@ -1288,12 +1293,12 @@ export default function KanbanStatisticsCards({
                 >
                   {row.expanded ? (
                     <>
-                      <span>Show Less</span>
+                      <span>{ui('Show Less')}</span>
                       <PiCaretUpBold className="h-4 w-4" />
                     </>
                   ) : (
                     <>
-                      <span>Show All ({allCards.length})</span>
+                      <span>{ui('Show All')} ({allCards.length})</span>
                       <PiCaretDownBold className="h-4 w-4" />
                     </>
                   )}

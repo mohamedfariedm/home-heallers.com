@@ -1,5 +1,7 @@
 'use client';
 
+import { useUiString } from '@/hooks/use-ui-string';
+
 import { useEffect, useState } from 'react';
 import { PiMapPin, PiHouse, PiXBold } from 'react-icons/pi';
 import { SubmitHandler, type FieldErrors } from 'react-hook-form';
@@ -26,8 +28,11 @@ import { useCountries } from '@/framework/countrues';
 import { useCities } from '@/framework/cities';
 import { useStates } from '@/framework/states';
 import Select from 'react-select';
-import { Textarea } from 'rizzui';
+import { Textarea } from '@/components/ui/textarea';
 import { HiOutlineMapPin } from 'react-icons/hi2';
+import { UiString } from '@/components/ui/ui-string';
+import { useTranslation } from 'react-i18next';
+import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 
 type AddressTabId = 'location' | 'details';
 
@@ -71,6 +76,9 @@ function addressTabHasErrors(
 }
 
 export default function AddressForm({ initValues }: { initValues?: any }) {
+  const ui = useUiString();
+  const { i18n } = useTranslation();
+  const nameLocale = i18n.language?.startsWith('ar') ? 'ar' : 'en';
   const { closeModal } = useModal();
   const { mutate: createAddress, isPending: isCreating } = useCreateAddress();
   const { mutate: updateAddress, isPending: isUpdating } = useUpdateAddress();
@@ -98,19 +106,19 @@ export default function AddressForm({ initValues }: { initValues?: any }) {
       if (initValues?.country?.id) {
         setSelectedCountry({
           value: initValues.country.id,
-          label: initValues.country.name?.en ?? '',
+          label: resolveLocalizedName(initValues.country.name, nameLocale),
         });
       }
       if (initValues?.state?.id) {
         setSelectedState({
           value: initValues.state.id,
-          label: initValues.state.name?.en ?? '',
+          label: resolveLocalizedName(initValues.state.name, nameLocale),
         });
       }
       if (initValues?.city?.id) {
         setSelectedCity({
           value: initValues.city.id,
-          label: initValues.city.name?.en ?? '',
+          label: resolveLocalizedName(initValues.city.name, nameLocale),
         });
       }
     }
@@ -183,10 +191,10 @@ export default function AddressForm({ initValues }: { initValues?: any }) {
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    {initValues ? 'Update Address' : 'Create Address'}
+                    <UiString value={initValues ? 'Update Address' : 'Create Address'} />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>
@@ -200,7 +208,7 @@ export default function AddressForm({ initValues }: { initValues?: any }) {
                     className="flex items-center gap-2"
                   >
                     <HiOutlineMapPin className="h-4 w-4" />
-                    View on Google Maps
+                    <UiString value="View on Google Maps" />
                   </Button>
                 )}
                 <ActionIcon
@@ -216,7 +224,7 @@ export default function AddressForm({ initValues }: { initValues?: any }) {
 
             {isGeocoding && (
               <div className="shrink-0 border-b border-blue-100 bg-blue-50 px-6 py-2 text-sm text-blue-600">
-                Retrieving location data from coordinates...
+                <UiString value="Retrieving location data from coordinates..." />
               </div>
             )}
 
@@ -233,9 +241,7 @@ export default function AddressForm({ initValues }: { initValues?: any }) {
                     description="Owner type and geographic region"
                   >
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-gray-700">
-                        Addressable Type
-                      </label>
+                      <label className="mb-1 block text-sm font-medium text-gray-700"><UiString value="Addressable Type" /></label>
                       <select
                         {...register('addressable_type')}
                         className="w-full rounded-md border border-gray-300 p-2"
@@ -244,13 +250,15 @@ export default function AddressForm({ initValues }: { initValues?: any }) {
                           selected={initValues ? false : true}
                           value="App\\Models\\Client"
                         >
-                          Client
+                          <UiString value="Client" />
                         </option>
-                        <option value="App\\Models\\Doctor">Doctor</option>
+                        <option value="App\\Models\\Doctor">
+                          <UiString value="Doctor" />
+                        </option>
                       </select>
                       {errors.addressable_type && (
                         <p className="text-sm text-red-500">
-                          {errors.addressable_type.message}
+                          <UiString value={errors.addressable_type.message || ''} />
                         </p>
                       )}
                     </div>
@@ -262,62 +270,62 @@ export default function AddressForm({ initValues }: { initValues?: any }) {
                       error={errors.addressable_id?.message}
                     />
                     <div>
-                      <label className="text-sm text-gray-700">Country</label>
+                      <label className="text-sm text-gray-700"><UiString value="Country" /></label>
                       <Select
                         options={countriesData?.data?.map((c: any) => ({
                           value: c.id,
-                          label: c.name.en,
+                          label: resolveLocalizedName(c.name, nameLocale),
                         }))}
                         value={selectedCountry}
                         onChange={(selected) => {
                           setSelectedCountry(selected);
                           setValue('country_id', selected?.value);
                         }}
-                        placeholder="Select Country"
+                        placeholder={ui('Select Country')}
                       />
                       {errors.country_id && (
                         <p className="text-sm text-red-500">
-                          {errors.country_id.message}
+                          <UiString value={errors.country_id.message || ''} />
                         </p>
                       )}
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700">State</label>
+                      <label className="text-sm text-gray-700"><UiString value="State" /></label>
                       <Select
                         options={statesData?.data?.map((s: any) => ({
                           value: s.id,
-                          label: s.name.en,
+                          label: resolveLocalizedName(s.name, nameLocale),
                         }))}
                         value={selectedState}
                         onChange={(selected) => {
                           setSelectedState(selected);
                           setValue('state_id', selected?.value);
                         }}
-                        placeholder="Select State"
+                        placeholder={ui('Select State')}
                       />
                       {errors.state_id && (
                         <p className="text-sm text-red-500">
-                          {errors.state_id.message}
+                          <UiString value={errors.state_id.message || ''} />
                         </p>
                       )}
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700">City</label>
+                      <label className="text-sm text-gray-700"><UiString value="City" /></label>
                       <Select
                         options={citiesData?.data?.map((s: any) => ({
                           value: s.id,
-                          label: s.name.en,
+                          label: resolveLocalizedName(s.name, nameLocale),
                         }))}
                         value={selectedCity}
                         onChange={(selected) => {
                           setSelectedCity(selected);
                           setValue('city_id', selected?.value);
                         }}
-                        placeholder="Select City"
+                        placeholder={ui('Select City')}
                       />
                       {errors.city_id && (
                         <p className="text-sm text-red-500">
-                          {errors.city_id.message}
+                          <UiString value={errors.city_id.message || ''} />
                         </p>
                       )}
                     </div>
@@ -360,7 +368,7 @@ export default function AddressForm({ initValues }: { initValues?: any }) {
                     </div>
                     <label className="mt-2 flex items-center gap-2 sm:col-span-2">
                       <input type="checkbox" {...register('is_default')} />
-                      Default Address
+                      <UiString value="Default Address" />
                     </label>
                   </ModalFormTabPanelCard>
                 </div>

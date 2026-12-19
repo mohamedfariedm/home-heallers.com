@@ -23,6 +23,8 @@ import {
   useSaveLeadsQualification,
 } from '@/framework/leads-qualifications';
 import toast from 'react-hot-toast';
+import { UiString } from '@/components/ui/ui-string';
+import { useUiString } from '@/hooks/use-ui-string';
 
 interface LeadsQualificationModalProps {
   customerSupportId: number;
@@ -40,6 +42,7 @@ export default function LeadsQualificationModal({
   onCancel,
 }: LeadsQualificationModalProps) {
   const { closeModal } = useModal();
+  const ui = useUiString();
   const { data: qualification, isLoading } =
     useLeadsQualificationByCustomerSupport(customerSupportId);
   const [answers, setAnswers] = useState(
@@ -94,7 +97,7 @@ export default function LeadsQualificationModal({
 
   const handleSubmit = () => {
     if (!isComplete) {
-      toast.error('Please answer all qualification questions before continuing');
+      toast.error(ui('Please answer all qualification questions before continuing'));
       return;
     }
 
@@ -129,7 +132,7 @@ export default function LeadsQualificationModal({
       <div className="flex items-start justify-between gap-4">
         <div>
           <Title as="h4" className="font-semibold">
-            Lead Qualification
+            <UiString value="Lead Qualification" />
           </Title>
           {itemName && (
             <Text className="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -148,19 +151,18 @@ export default function LeadsQualificationModal({
           color={isQualified ? 'success' : 'warning'}
           className="font-medium"
         >
-          {isQualified ? 'Qualified' : 'Not Qualified'} ({yesCount}/8 yes, need
-          5+)
+          {isQualified ? ui('Qualified') : ui('Not Qualified')} ({yesCount}/8 {ui('yes')}, {ui('need')} 5+)
         </Badge>
         {qualification && isQualificationComplete(qualification) && (
           <Badge variant="flat" color="info">
-            Previously saved
+            <UiString value="Previously saved" />
           </Badge>
         )}
       </div>
 
       {requireAllAnswers && !isComplete && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
-          Complete all questions to change the lead status.
+          <UiString value="Complete all questions to change the lead status." />
         </div>
       )}
 
@@ -171,7 +173,7 @@ export default function LeadsQualificationModal({
             className="rounded-lg border border-gray-200 p-4 dark:border-gray-700"
           >
             <Text className="mb-3 font-medium text-gray-900 dark:text-gray-100">
-              {field.question}
+              {ui(field.question)}
             </Text>
             <RadioGroup
               value={answers[field.key] ?? ''}
@@ -185,8 +187,8 @@ export default function LeadsQualificationModal({
               }
               className="flex gap-6"
             >
-              <Radio label="Yes" value="yes" />
-              <Radio label="No" value="no" />
+              <Radio label={ui('Yes')} value="yes" />
+              <Radio label={ui('No')} value="no" />
             </RadioGroup>
           </div>
         ))}
@@ -194,10 +196,10 @@ export default function LeadsQualificationModal({
 
       <div className="flex items-center justify-end gap-3 border-t border-gray-200 pt-4 dark:border-gray-700">
         <Button variant="outline" onClick={handleCancel} disabled={isPending}>
-          Cancel
+          <UiString value="Cancel" />
         </Button>
         <Button onClick={handleSubmit} isLoading={isPending}>
-          Save Qualification
+          <UiString value="Save Qualification" />
         </Button>
       </div>
     </div>

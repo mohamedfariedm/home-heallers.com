@@ -7,25 +7,18 @@ import Spinner from '@/components/ui/spinner';
 import { useStates } from '@/framework/states';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-// export const metadata = {
-//   ...metaObject('Enhanced Table'),
-// };
-
-const pageHeader = {
-  title: 'States Management',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'States',
-    },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function CitiesTablePage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('states_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('states_title') },
+    ],
+  };
   const params = new URLSearchParams(searchParams);
   if (!params.get('page')) params.set('page', '1');
   if (!params.get('limit')) params.set('limit', '10');
@@ -37,7 +30,7 @@ export default function CitiesTablePage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Manage states master data"
+      description={t('states_description')}
       icon={<BsPinMapFill />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -50,7 +43,7 @@ export default function CitiesTablePage() {
       }}
       fileName="states/index"
       header="User,Created At"
-      createName="Create State"
+      createName={t('states_create')}
       createElementButton={<CreateOrUpdateState />}
       customSize="960px"
     >

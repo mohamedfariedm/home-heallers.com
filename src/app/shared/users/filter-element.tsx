@@ -5,9 +5,11 @@ import { PiTrashDuotone } from 'react-icons/pi';
 import DateFiled from '@/components/controlled-table/date-field';
 import StatusField from '@/components/controlled-table/status-field';
 import { Button } from '@/components/ui/button';
+import { ClearFiltersLabel } from '@/components/ui/clear-filters-label';
 import { formatDate } from '@/utils/format-date';
 import { useMedia } from '@/hooks/use-media';
 import { Text } from '@/components/ui/text';
+import { useTranslation } from 'react-i18next';
 
 
 
@@ -25,6 +27,7 @@ export default function FilterElement({
   roleDetails,
 //   brandFilter,
 }: FilterElementProps) {
+  const { t } = useTranslation();
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   // const [selectedRegion, setSelectedRegion] = useState<{name: string, value: string}[]>([])
   // const [selectedRetailer, setSelectedRetailer] = useState<{name: string, value: string}[] | []>([])
@@ -38,7 +41,7 @@ export default function FilterElement({
 
         <StatusField
           options={roleDetails}
-          placeholder='Select Role'
+          placeholder={t('shared_select_role', 'Select Role')}
           value={filters['role']}
           onChange={(value: string) => {
             updateFilter('role', value);
@@ -64,7 +67,7 @@ export default function FilterElement({
           className="h-8 bg-gray-200/70"
           variant="flat"
         >
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear
+          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /><ClearFiltersLabel />
         </Button>
       {/* ) : null} */}
     </>

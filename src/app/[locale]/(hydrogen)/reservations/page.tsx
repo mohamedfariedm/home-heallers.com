@@ -16,22 +16,18 @@ import { ensureDefaultDateParams } from '@/utils/default-date-range';
 import AutoCancelledExportButton from '@/app/shared/reservations/auto-cancelled-export-button';
 import { adminSecondaryButtonClass } from '@/components/ui/admin-page-shell';
 import cn from '@/utils/class-names';
-
-const pageHeader = {
-  title: 'Reservations',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'Reservations',
-    },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function ReservationsTablePage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('reservations_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('reservations_title') },
+    ],
+  };
   const { permissions } = usePermissions();
   const reservationPermissions = resolveReservationsPermissions(permissions);
   const exportAccess = resolveExportAccess(permissions, 'reservations');
@@ -56,12 +52,12 @@ export default function ReservationsTablePage() {
     <>
       {!reservationPermissions.view ? (
         <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-          You do not have permission to view this page.
+          {t('no_permission')}
         </div>
       ) : (
       <TableLayout
         title={pageHeader.title}
-        description="View and manage all reservations"
+        description={t('reservations_description')}
         icon={<PiGlobe />}
         breadcrumb={pageHeader.breadcrumb}
         data={{
@@ -74,7 +70,7 @@ export default function ReservationsTablePage() {
         }}
         fileName="reservations"
         header="Client,Created At"
-        createName={reservationPermissions.create ? 'Create Reservation' : undefined}
+        createName={reservationPermissions.create ? t('reservations_create') : undefined}
         createElementButton={
           reservationPermissions.create ? <CreateReservationEntry /> : undefined
         }

@@ -19,6 +19,8 @@ import { FileUpload } from '@/app/[locale]/(hydrogen)/attachments/components/ui/
 import { useUsers } from '@/framework/users';
 import { resolveEffectiveRoles } from '@/utils/kpi-export';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
+import { useTranslation } from 'react-i18next';
+import { useUiString } from '@/hooks/use-ui-string';
 import {
   canManageFolderAccess,
   canMutateMediaFolder,
@@ -124,8 +126,9 @@ const FolderCard: React.FC<FolderCardProps> = ({
   onDelete,
   onEditAccess,
 }) => {
+  const ui = useUiString();
   const shared = folderAllowedUsers(folder);
-  const ownerLabel = folder.ownerName || (folder.ownerId ? `User #${folder.ownerId}` : 'No owner');
+  const ownerLabel = folder.ownerName || (folder.ownerId ? `${ui('User')} #${folder.ownerId}` : ui('No owner'));
   const isOwner = isFolderOwner(folder, viewer.userId);
 
   return (
@@ -141,8 +144,8 @@ const FolderCard: React.FC<FolderCardProps> = ({
           {folder.name}
         </span>
         <span className="text-xs text-gray-400">
-          {visibleSubFolderCount} folder{visibleSubFolderCount !== 1 ? 's' : ''} ·{' '}
-          {folder.files.length} file{folder.files.length !== 1 ? 's' : ''}
+          {visibleSubFolderCount} {visibleSubFolderCount === 1 ? ui('folder') : ui('folders')} ·{' '}
+          {folder.files.length} {folder.files.length === 1 ? ui('file') : ui('files')}
         </span>
         <span className="flex flex-wrap justify-center gap-1 min-h-[20px]">
           {canEditAccess ? (
@@ -152,7 +155,7 @@ const FolderCard: React.FC<FolderCardProps> = ({
               </span>
               {shared.length === 0 ? (
                 <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700">
-                  Private
+                  {ui('Private')}
                 </span>
               ) : (
                 shared.slice(0, 2).map((user) => (
@@ -172,7 +175,7 @@ const FolderCard: React.FC<FolderCardProps> = ({
             </>
           ) : (
             <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500">
-              {isOwner ? 'Only you' : 'Shared with you'}
+              {isOwner ? ui('Only you') : ui('Shared with you')}
             </span>
           )}
         </span>
@@ -182,7 +185,7 @@ const FolderCard: React.FC<FolderCardProps> = ({
           <button
             onClick={(e) => { e.stopPropagation(); onEditAccess(); }}
             className="text-[#39519B] hover:text-[#143087]"
-            title="Folder access"
+            title={ui('Folder access')}
           >
             <Shield className="w-4 h-4" />
           </button>
@@ -191,7 +194,7 @@ const FolderCard: React.FC<FolderCardProps> = ({
           <button
             onClick={(e) => { e.stopPropagation(); onDelete(); }}
             className="text-red-400 hover:text-red-600"
-            title="Delete folder"
+            title={ui('Delete folder')}
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -209,6 +212,7 @@ interface VideoModalProps {
 }
 
 const FilePreviewModal: React.FC<VideoModalProps> = ({ file, onClose }) => {
+  const ui = useUiString();
   const src = file.attachment?.original || file.attachment?.thumbnail || '';
   const isVideo = isVideoFile(file.name || src);
   const isImage = !isVideo && isImageFile(file.name || src);
@@ -224,12 +228,12 @@ const FilePreviewModal: React.FC<VideoModalProps> = ({ file, onClose }) => {
       >
         <div className="flex items-center justify-between px-5 py-3 bg-[#143087]">
           <p className="text-white font-medium truncate max-w-[80%]" title={file.name}>
-            {file.name || 'File Preview'}
+            {file.name || ui('File Preview')}
           </p>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-white transition-colors"
-            title="Close"
+            title={ui('Close')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -265,7 +269,7 @@ const FilePreviewModal: React.FC<VideoModalProps> = ({ file, onClose }) => {
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-gray-500">
               <FileText className="w-16 h-16" />
-              <p>No file source available</p>
+              <p>{ui('No file source available')}</p>
             </div>
           )}
         </div>
@@ -284,6 +288,7 @@ interface FileCardProps {
 }
 
 const FileCard: React.FC<FileCardProps> = ({ file, canDelete, onDelete, onPreview }) => {
+  const ui = useUiString();
   const src = file.attachment?.original || file.attachment?.thumbnail || '';
   const isVideo = isVideoFile(file.name || src);
   const isImage = !isVideo && isImageFile(file.name || src);
@@ -333,7 +338,7 @@ const FileCard: React.FC<FileCardProps> = ({ file, canDelete, onDelete, onPrevie
 
       <div className="p-3">
         <p className="text-sm font-medium text-gray-700 truncate" title={file.name}>
-          {file.name || 'Untitled'}
+          {file.name || ui('Untitled')}
         </p>
       </div>
 
@@ -341,7 +346,7 @@ const FileCard: React.FC<FileCardProps> = ({ file, canDelete, onDelete, onPrevie
         <button
           onClick={onDelete}
           className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 bg-white rounded-full p-1 shadow text-red-400 hover:text-red-600 transition-all"
-          title="Delete file"
+          title={ui('Delete file')}
         >
           <Trash2 className="w-4 h-4" />
         </button>
@@ -358,6 +363,7 @@ interface UploadPanelProps {
 }
 
 const UploadPanel: React.FC<UploadPanelProps> = ({ onUpload, onClose }) => {
+  const ui = useUiString();
   const [fileName, setFileName] = useState('');
   const [pendingFiles, setPendingFiles] = useState<any[]>([]);
 
@@ -372,7 +378,7 @@ const UploadPanel: React.FC<UploadPanelProps> = ({ onUpload, onClose }) => {
     <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 space-y-4">
       <div className="flex items-center justify-between">
         <h4 className="font-semibold text-[#0F2466] flex items-center gap-2">
-          <Upload className="w-4 h-4" /> Upload File
+          <Upload className="w-4 h-4" /> {ui('Upload File')}
         </h4>
         <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
           <X className="w-4 h-4" />
@@ -381,19 +387,19 @@ const UploadPanel: React.FC<UploadPanelProps> = ({ onUpload, onClose }) => {
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          File Name
+          {ui('File Name')}
         </label>
         <input
           type="text"
           value={fileName}
           onChange={(e) => setFileName(e.target.value)}
-          placeholder="Enter a name for this file…"
+          placeholder={ui('Enter a name for this file…')}
           className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#143087]"
         />
       </div>
 
       <FileUpload
-        label="Select File"
+        label={ui('Select File')}
         onUpload={(files) => setPendingFiles(files)}
         onRemove={() => setPendingFiles([])}
         currentFiles={pendingFiles}
@@ -406,7 +412,7 @@ const UploadPanel: React.FC<UploadPanelProps> = ({ onUpload, onClose }) => {
         disabled={!pendingFiles.length}
         className="w-full bg-[#143087] text-white py-2 rounded-lg text-sm font-medium hover:bg-[#0F2466] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
       >
-        Add to Folder
+        {ui('Add to Folder')}
       </button>
     </div>
   );
@@ -441,6 +447,7 @@ const FolderFormDialog: React.FC<FolderFormDialogProps> = ({
   onConfirm,
   onClose,
 }) => {
+  const ui = useUiString();
   const [name, setName] = useState(initialName);
   const [userQuery, setUserQuery] = useState('');
   const [selectedUsers, setSelectedUsers] = useState<MediaFolderUser[]>(initialAllowedUsers);
@@ -470,17 +477,17 @@ const FolderFormDialog: React.FC<FolderFormDialogProps> = ({
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-xl shadow-xl p-6 w-full max-w-md space-y-4">
-        <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
+        <h3 className="text-lg font-semibold text-gray-800">{ui(title)}</h3>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Folder name
+            {ui('Folder name')}
           </label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && submit()}
-            placeholder="Folder name…"
+            placeholder={ui('Folder name…')}
             autoFocus
             className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#143087]"
           />
@@ -488,28 +495,28 @@ const FolderFormDialog: React.FC<FolderFormDialogProps> = ({
         {canEditAccess && (
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Folder access
+              {ui('Folder access')}
             </label>
             <p className="text-xs text-gray-500 mb-2">
-              Only the owner and Admin see this folder until you pick users below.
+              {ui('Only the owner and Admin see this folder until you pick users below.')}
             </p>
             {ownerLabel && (
               <p className="text-xs text-gray-600 mb-2 px-3 py-2 rounded-lg bg-gray-50 border border-gray-100">
-                Owner: <span className="font-medium">{ownerLabel}</span>
+                {ui('Owner')}: <span className="font-medium">{ownerLabel}</span>
               </p>
             )}
             <input
               type="search"
               value={userQuery}
               onChange={(e) => setUserQuery(e.target.value)}
-              placeholder="Search users…"
+              placeholder={ui('Search users…')}
               className="w-full mb-2 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#143087]"
             />
             <div className="max-h-48 overflow-y-auto rounded-lg border border-gray-200 divide-y divide-gray-100">
               {usersLoading ? (
-                <p className="px-3 py-3 text-sm text-gray-400">Loading users…</p>
+                <p className="px-3 py-3 text-sm text-gray-400">{ui('Loading users…')}</p>
               ) : filteredUsers.length === 0 ? (
-                <p className="px-3 py-3 text-sm text-gray-400">No users found.</p>
+                <p className="px-3 py-3 text-sm text-gray-400">{ui('No users found.')}</p>
               ) : (
                 filteredUsers.map((user) => {
                   const checked = selectedUsers.some((item) => item.id === user.id);
@@ -537,14 +544,14 @@ const FolderFormDialog: React.FC<FolderFormDialogProps> = ({
             onClick={onClose}
             className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 transition-colors"
           >
-            Cancel
+            {ui('Cancel')}
           </button>
           <button
             onClick={submit}
             disabled={!name.trim()}
             className="px-4 py-2 bg-[#143087] text-white text-sm rounded-lg hover:bg-[#0F2466] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
-            {confirmLabel}
+            {ui(confirmLabel)}
           </button>
         </div>
       </div>
@@ -558,11 +565,13 @@ const FolderManagementSection: React.FC<FolderManagementSectionProps> = ({
   folders,
   onUpdate,
 }) => {
+  const { t } = useTranslation('pages');
+  const ui = useUiString();
   const { data: session } = useSession();
   const sessionRoles = (session?.user as { roles?: string[] } | undefined)?.roles;
   const userRoles = resolveEffectiveRoles(Array.isArray(sessionRoles) ? sessionRoles : []);
   const currentUserId = normalizeUserId(session?.user?.id);
-  const currentUserName = session?.user?.name || (currentUserId ? `User #${currentUserId}` : 'User');
+  const currentUserName = session?.user?.name || (currentUserId ? `${ui('User')} #${currentUserId}` : ui('User'));
   const viewer: MediaFolderViewer = { userId: currentUserId, roles: userRoles };
   const canEditAccess = canManageFolderAccess(userRoles);
   const viewerKey = `${currentUserId}|${userRoles.map((role) => role.toLowerCase()).join('|')}`;
@@ -734,11 +743,11 @@ const FolderManagementSection: React.FC<FolderManagementSectionProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">Folder Management</h2>
+          <h2 className="text-xl font-semibold text-gray-900">{ui('Folder Management')}</h2>
           <p className="text-xs text-gray-500 mt-1">
             {canEditAccess
-              ? 'A new folder is private to its owner. Use the shield to share it with specific users. Admin always sees every folder.'
-              : 'Folders you create are private to you. Admin can share a folder with other users.'}
+              ? ui('A new folder is private to its owner. Use the shield to share it with specific users. Admin always sees every folder.')
+              : ui('Folders you create are private to you. Admin can share a folder with other users.')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -748,7 +757,7 @@ const FolderManagementSection: React.FC<FolderManagementSectionProps> = ({
               className="flex items-center gap-2 bg-[#143087] text-white px-4 py-2 rounded-lg hover:bg-[#0F2466] transition-colors text-sm font-medium"
             >
               <Plus className="w-4 h-4" />
-              New Folder
+              {ui('New Folder')}
             </button>
           )}
           {currentPath.length > 0 && canMutateCurrent && (
@@ -757,7 +766,7 @@ const FolderManagementSection: React.FC<FolderManagementSectionProps> = ({
               className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
             >
               <Upload className="w-4 h-4" />
-              Upload File
+              {ui('Upload File')}
             </button>
           )}
         </div>
@@ -770,11 +779,11 @@ const FolderManagementSection: React.FC<FolderManagementSectionProps> = ({
           className="flex items-center gap-1 hover:text-[#143087] transition-colors font-medium"
         >
           <Home className="w-4 h-4" />
-          <span>Root</span>
+          <span>{t('media_root', 'Root')}</span>
         </button>
         {breadcrumbs.map((crumb, i) => (
           <React.Fragment key={crumb.id}>
-            <ChevronRight className="w-4 h-4 text-gray-300" />
+            <ChevronRight className="w-4 h-4 text-gray-300 rtl:rotate-180" />
             <button
               onClick={() => navigateTo(i)}
               className={`hover:text-[#143087] transition-colors font-medium ${
@@ -804,11 +813,11 @@ const FolderManagementSection: React.FC<FolderManagementSectionProps> = ({
           <p className="text-gray-500 font-medium">
             {currentPath.length === 0
               ? canMutateCurrent
-                ? 'No folders yet. Click "New Folder" to get started.'
-                : 'No folders are shared with you yet.'
+                ? ui('No folders yet. Click "New Folder" to get started.')
+                : ui('No folders are shared with you yet.')
               : canMutateCurrent
-                ? 'This folder is empty. Create a sub-folder or upload a file.'
-                : 'This folder is empty.'}
+                ? ui('This folder is empty. Create a sub-folder or upload a file.')
+                : ui('This folder is empty.')}
           </p>
         </div>
       ) : (
@@ -850,8 +859,8 @@ const FolderManagementSection: React.FC<FolderManagementSectionProps> = ({
       {/* New Folder Dialog */}
       {showNewFolder && canMutateCurrent && (
         <FolderFormDialog
-          title="New Folder"
-          confirmLabel="Create"
+          title={ui('New Folder')}
+          confirmLabel={ui('Create')}
           ownerLabel={currentUserName}
           ownerId={currentUserId}
           availableUsers={availableUsers}
@@ -864,12 +873,12 @@ const FolderManagementSection: React.FC<FolderManagementSectionProps> = ({
 
       {editingFolder && canEditAccess && (
         <FolderFormDialog
-          title="Folder access"
-          confirmLabel="Save"
+          title={ui('Folder access')}
+          confirmLabel={ui('Save')}
           initialName={editingFolder.name}
           ownerLabel={
             editingFolder.ownerName ||
-            (editingFolder.ownerId ? `User #${editingFolder.ownerId}` : 'No owner')
+            (editingFolder.ownerId ? `${ui('User')} #${editingFolder.ownerId}` : ui('No owner'))
           }
           ownerId={normalizeUserId(editingFolder.ownerId)}
           initialAllowedUsers={folderAllowedUsers(editingFolder)}

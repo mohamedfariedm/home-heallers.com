@@ -13,6 +13,8 @@ import EyeIcon from '@/components/icons/eye';
 import { getSubjectHref } from '@/app/shared/activity-logs/subject-link';
 import { routes } from '@/config/routes';
 import { resolveLocalizedNameOrFallback } from '@/utils/resolve-localized-name';
+import { formatDate, formatDateTime } from '@/utils/format-date';
+import { UiString } from '@/components/ui/ui-string';
 import type { DoctorHistoryItem } from '@/types/doctor-activity-report';
 
 function StatusBadge({
@@ -97,13 +99,24 @@ export default function DoctorHistoryCard({ item }: { item: DoctorHistoryItem })
             )}
           </span>
         ) : (
-          <span className="italic text-gray-500">Guest patient</span>
+          <span className="italic text-gray-500">
+            <UiString value="Guest patient" />
+          </span>
         )}
-        <span>Sessions: {item.sessions_count}</span>
+        <span>
+          <UiString value="Sessions" />: {item.sessions_count}
+        </span>
         {item.session_price != null ? (
-          <span>Unit price: {item.session_price} SAR</span>
+          <span>
+            <UiString value="Unit price" />: {item.session_price}{' '}
+            <UiString value="SAR" />
+          </span>
         ) : null}
-        {item.sub_total != null ? <span>Subtotal: {item.sub_total}</span> : null}
+        {item.sub_total != null ? (
+          <span>
+            <UiString value="Subtotal" />: {item.sub_total}
+          </span>
+        ) : null}
       </div>
 
       {item.sessions?.length > 0 ? (
@@ -123,13 +136,13 @@ export default function DoctorHistoryCard({ item }: { item: DoctorHistoryItem })
               <div className="grid flex-1 grid-cols-2 gap-2 text-sm sm:grid-cols-4">
                 <div className="font-medium">#{session.id}</div>
                 <div>
-                  {session.date ? new Date(session.date).toLocaleDateString() : '—'}
+                  {session.date ? formatDate(new Date(session.date)) : '—'}
                 </div>
                 <div className="text-gray-700 dark:text-gray-300">
                   {session.time
                     ? session.time
                     : session.start_time
-                      ? new Date(session.start_time).toLocaleTimeString()
+                      ? formatDateTime(session.start_time, 'hh:mm A')
                       : '—'}
                 </div>
                 <div className="flex items-center">

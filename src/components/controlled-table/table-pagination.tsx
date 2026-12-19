@@ -1,7 +1,10 @@
+'use client';
+
 import { PiCaretDownBold } from 'react-icons/pi';
 import Pagination, { type PaginationProps } from '@/components/ui/pagination';
 import Select from '@/components/ui/select';
 import cn from '@/utils/class-names';
+import { useTranslation } from 'react-i18next';
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [5, 10, 15, 20, 25];
 
@@ -20,6 +23,7 @@ export default function TablePagination({
   pageSizeOptions,
   ...props
 }: TablePaginationProps) {
+  const { t } = useTranslation();
   const paginationLimitOptions = (pageSizeOptions ?? DEFAULT_PAGE_SIZE_OPTIONS).map(
     (v, idx) => ({
       id: idx,
@@ -41,12 +45,16 @@ export default function TablePagination({
       {!setPageSize ? (
         total && (
           <div className="hidden text-sm text-gray-500 sm:inline-flex">
-            {props.current} of {Math.ceil(total / pageSize)} pages
+            {t('shared_pages_of', {
+              current: props.current,
+              total: Math.ceil(total / pageSize),
+              defaultValue: '{{current}} of {{total}} pages',
+            })}
           </div>
         )
       ) : (
         <div className="hidden items-center text-sm text-gray-600 sm:flex">
-          Rows per page:{' '}
+          {t('shared_rows_per_page', 'Rows per page:')}{' '}
           <Select
             options={paginationLimitOptions}
             onChange={setPageSize}

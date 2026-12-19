@@ -1,6 +1,10 @@
 'use client';
 
+'use client';
+
 import { DatePicker, DatePickerProps } from '@/components/ui/datepicker';
+import { useTranslation } from 'react-i18next';
+import { translateUiString } from '@/utils/translate-ui-string';
 
 export default function DateFiled({
   onClear,
@@ -8,11 +12,12 @@ export default function DateFiled({
   inputProps,
   ...props
 }: DatePickerProps<any> & { onClear?: () => void }) {
+  const { t } = useTranslation('forms');
   return (
     <div>
       <DatePicker
         monthsShown={1}
-        placeholderText={placeholderText}
+        placeholderText={translateUiString(placeholderText, t)}
         selectsRange={false}
         inputProps={{
           inputClassName:

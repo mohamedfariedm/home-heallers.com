@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { IconType } from 'react-icons';
 import Link from 'next/link';
 import cn from '@/utils/class-names';
+import { useUiString } from '@/hooks/use-ui-string';
 
 export type KpiStatCardColor =
   | 'purple'
@@ -218,7 +219,11 @@ export default function KpiStatCard({
   checkbox,
 }: KpiStatCardProps) {
   const colors = tone ?? colorStyles[color];
+  const ui = useUiString();
   const [isHoveringCheckbox, setIsHoveringCheckbox] = useState(false);
+  const translatedTitle = ui(title);
+  const translatedSubtitle =
+    typeof subtitle === 'string' ? ui(subtitle) : subtitle;
   const interactive = Boolean(href || onClick);
 
   const handleClick = (event: React.MouseEvent) => {
@@ -293,13 +298,13 @@ export default function KpiStatCard({
 
       <div className="relative z-10 mt-4 flex min-h-0 flex-1 flex-col">
         <p className="line-clamp-2 text-sm font-medium leading-5 text-gray-500 dark:text-gray-400">
-          {title}
+          {translatedTitle}
         </p>
         <p className="mt-1.5 text-2xl font-bold tracking-tight text-gray-900 dark:text-white xl:text-3xl">
           {typeof value === 'number' ? value.toLocaleString() : value}
         </p>
         <p className="mt-auto line-clamp-2 min-h-[2rem] pt-2 text-xs leading-4 text-gray-500 dark:text-gray-400">
-          {subtitle || '\u00A0'}
+          {translatedSubtitle || '\u00A0'}
         </p>
         {footer ? <div className="mt-3 border-t border-gray-100 pt-3 dark:border-gray-700">{footer}</div> : null}
       </div>

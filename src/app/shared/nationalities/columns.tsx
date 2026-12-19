@@ -15,6 +15,7 @@ import CreateButton from '../create-button';
 import { IPermission } from '@/types';
 import TrashIcon from '@/components/icons/trash';
 import CreateNationality from './create-nationality';
+import { currentLocalePrefer } from '@/utils/resolve-localized-name';
 
 
 type Columns = {
@@ -119,7 +120,7 @@ export const getColumns = ({
     render: (_: string, row: Invoice) => (
       <AvatarCard
         src={row.avatar}
-        name={row?.name.en||""}
+        name={row?.name?.[currentLocalePrefer()] ?? row?.name?.en ?? row?.name?.ar ?? ''}
         description={`ID-${row.id}`}
       />
     ),

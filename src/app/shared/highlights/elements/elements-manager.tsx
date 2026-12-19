@@ -30,6 +30,7 @@ import {
 import { HighlightElement } from '@/types/highlights';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { currentLocalePrefer } from '@/utils/resolve-localized-name';
 import {
   PiPlusBold,
   PiTrashBold,
@@ -60,7 +61,7 @@ function entityLabel(item: NamedEntity) {
   } else if (item.name && typeof item.name === 'object') {
     const en = String(item.name.en || '').trim();
     const ar = String(item.name.ar || '').trim();
-    name = en || ar;
+    name = currentLocalePrefer() === 'ar' ? ar || en : en || ar;
   }
   if (name && code) return `${name} (${code})`;
   if (name) return name;
@@ -394,7 +395,7 @@ export default function ElementsManager({
                   <div className="flex items-center gap-1.5 rounded bg-white p-2 text-gray-700 border border-gray-200">
                     <PiBellRingingBold className="h-4 w-4 text-purple-600 flex-shrink-0" />
                     <div className="truncate">
-                      <span className="font-medium text-purple-900">{el.cta_type}</span>
+                      <span className="font-medium text-purple-900">{entityTypeLabel(el.cta_type)}</span>
                       {el.deep_link && <p className="truncate text-[10px] text-gray-500">{el.deep_link}</p>}
                     </div>
                   </div>

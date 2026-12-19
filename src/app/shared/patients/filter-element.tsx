@@ -8,47 +8,16 @@ import { Button } from '@/components/ui/button';
 import StatusField from '@/components/controlled-table/status-field';
 import { Text } from '@/components/ui/text';
 import { useMedia } from '@/hooks/use-media';
+import { useTranslation } from 'react-i18next';
 
 const statusOptions = [
-  {
-    value: 'active',
-    name: 'active',
-    label: (
-      <div className="flex items-center">
-        <Text className="ms-2 font-medium">ACTIVE</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'inactive',
-    name: 'inactive',
-    label: (
-      <div className="flex items-center">
-        <Text className="ms-2 font-medium">INACTIVE</Text>
-      </div>
-    ),
-  },
+  { value: 'active', name: 'active', label: 'Active' },
+  { value: 'inactive', name: 'inactive', label: 'Inactive' },
 ];
 
 const genderOptions = [
-  {
-    value: 'male',
-    name: 'male',
-    label: (
-      <div className="flex items-center">
-        <Text className="ms-2 font-medium">MALE</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'female',
-    name: 'female',
-    label: (
-      <div className="flex items-center">
-        <Text className="ms-2 font-medium">FEMALE</Text>
-      </div>
-    ),
-  },
+  { value: 'male', name: 'male', label: 'Male' },
+  { value: 'female', name: 'female', label: 'Female' },
 ];
 
 type FilterElementProps = {
@@ -69,9 +38,12 @@ export default function FilterElement({
   onClearDates,
   currentDates,
 }: FilterElementProps) {
+  const { t } = useTranslation();
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   // With a special `filter`, the backend reads the dates as its booking period.
-  const dateLabel = useSearchParams().get('filter') ? 'Booked' : 'Registered';
+  const dateLabel = useSearchParams().get('filter')
+    ? t('shared_booked', 'Booked')
+    : t('shared_registered', 'Registered');
   const [dateFrom, setDateFrom] = useState(currentDates?.date_from || '');
   const [dateTo, setDateTo] = useState(currentDates?.date_to || '');
 
@@ -134,7 +106,7 @@ export default function FilterElement({
           type="date"
           value={dateFrom}
           onChange={(e) => handleDateChange('date_from', e.target.value)}
-          placeholder="Date From"
+          placeholder={t('shared_date_from', 'Date From')}
           className="w-40"
           inputClassName="border-gray-200 dark:border-gray-700 focus:ring-[#143087] rounded-lg h-8 text-xs"
         />
@@ -142,7 +114,7 @@ export default function FilterElement({
           type="date"
           value={dateTo}
           onChange={(e) => handleDateChange('date_to', e.target.value)}
-          placeholder="Date To"
+          placeholder={t('shared_date_to', 'Date To')}
           className="w-40"
           inputClassName="border-gray-200 dark:border-gray-700 focus:ring-[#143087] rounded-lg h-8 text-xs"
         />
@@ -150,7 +122,7 @@ export default function FilterElement({
 
       {(dateFrom || dateTo || filters['status'] || filters['gender']) && (
         <Button size="sm" onClick={handleResetAll} className="h-8 bg-gray-200/70" variant="flat">
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear
+          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> {t('shared_clear_filters', 'Clear Filters')}
         </Button>
       )}
     </>

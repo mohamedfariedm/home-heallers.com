@@ -10,6 +10,8 @@ import EyeIcon from '@/components/icons/eye';
 import CreateButton from '@/app/shared/create-button';
 import ActivityLogDetailsModal from '@/app/shared/activity-logs/details-modal';
 import type { ActivityLog } from '@/types/activity-log';
+import { formatUserActivityEventLabel } from '@/utils/user-activity-query';
+import { UiString } from '@/components/ui/ui-string';
 
 type ColumnsProps = {
   data: ActivityLog[];
@@ -27,7 +29,7 @@ function EventBadge({ event }: { event: ActivityLog['event'] }) {
 
   return (
     <Badge variant="flat" color={color} className="capitalize">
-      {event}
+      {formatUserActivityEventLabel(event)}
     </Badge>
   );
 }
@@ -118,7 +120,9 @@ export const getColumns = ({
     width: 240,
     render: (value: string) => (
       <Tooltip content={() => value} placement="top" color="invert">
-        <span>{truncateText(value)}</span>
+        <span>
+          <UiString value={truncateText(value)} />
+        </span>
       </Tooltip>
     ),
   },
@@ -136,6 +140,7 @@ export const getColumns = ({
     dataIndex: 'log_name',
     key: 'log_name',
     width: 140,
-    render: (value: string | null) => value ?? '—',
+    render: (value: string | null) =>
+      value ? <UiString value={value} /> : '—',
   },
 ];

@@ -55,6 +55,7 @@ export const reservationFormSchema = z
     rework: z.coerce.number().int().min(0).optional(),
 
     // Address fields
+    address_country: z.string().min(1, "Country is required"),
     address_city: z.string().min(1, "Address city is required"),
     address_state: z.string().min(1, "Address state is required"),
     // Backend requires address_link when no address_id is present (create path).
@@ -158,6 +159,13 @@ export const reservationFormSchema = z
           path: ["patient_date_of_birth"],
         });
       }
+      if (!data.patient_country || data.patient_country.trim() === "") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Country is required",
+          path: ["patient_country"],
+        });
+      }
     }
 
     // If existing patient, require patient_id
@@ -180,12 +188,19 @@ export const reservationFormSchema = z
       });
     }
 
-    // Backend: source_campaign required unless lead_id is linked
-    if (!data.lead_id && (!data.source_campaign || !String(data.source_campaign).trim())) {
+    if (!data.source_campaign || !String(data.source_campaign).trim()) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Source campaign is required when no lead is linked",
+        message: "Source campaign is required",
         path: ["source_campaign"],
+      });
+    }
+
+    if (!data.address_country || !String(data.address_country).trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Country is required",
+        path: ["address_country"],
       });
     }
 

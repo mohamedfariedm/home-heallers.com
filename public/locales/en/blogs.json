@@ -46,5 +46,6 @@
   "blogs_filter_activation": "Activation",
   "blogs_filter_active": "Active",
   "blogs_filter_inactive": "Inactive",
-  "blogs_filter_clear": "Clear"
+  "blogs_filter_clear": "Clear",
+  "blogs_page_description": "Publish and manage blog posts"
 }

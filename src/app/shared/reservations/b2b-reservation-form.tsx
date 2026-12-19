@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useForm,
   FormProvider,
@@ -42,6 +42,7 @@ import {
 import { calculateSessionsGrandTotal } from '@/utils/b2b/session-totals';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 import { useTranslation } from 'react-i18next';
+import { UiString } from '@/components/ui/ui-string';
 import {
   ModalFormTabs,
   ModalFormTabPanel,
@@ -109,6 +110,7 @@ export default function B2bReservationForm({
   const { data: citiesData } = useCities('');
   const { data: statesData } = useStates('');
   const { mutateAsync: createB2b, isPending } = useCreateB2bReservation();
+  const submitLockRef = useRef(false);
 
   const [referralId, setReferralId] = useState<string | null>(null);
   const [priceBlockMessage, setPriceBlockMessage] = useState<string | null>(
@@ -228,6 +230,7 @@ export default function B2bReservationForm({
       : context?.session_unit;
 
   const onSubmit: SubmitHandler<B2bReservationFormInput> = async (data) => {
+    if (submitLockRef.current || isPending) return;
     if (!context?.price) {
       setPriceBlockMessage(
         t(
@@ -239,6 +242,7 @@ export default function B2bReservationForm({
       return;
     }
 
+    submitLockRef.current = true;
     try {
       const result = await createB2b({
         center_id: Number(data.center_id),
@@ -266,6 +270,7 @@ export default function B2bReservationForm({
         result?.referral_id ?? result?.data?.referral_id ?? null;
       setReferralId(referral);
     } catch (err: any) {
+      submitLockRef.current = false;
       const serverErrors = err?.response?.data?.errors;
       if (serverErrors && typeof serverErrors === 'object') {
         Object.entries(serverErrors).forEach(([field, msgs]) => {
@@ -351,7 +356,13 @@ export default function B2bReservationForm({
     <FormProvider {...({ control: gateControl, trigger: gateTrigger, clearErrors: gateClearErrors } as any)}>
     <form
       noValidate
-      onSubmit={handleSubmit(onSubmit, onInvalid)}
+      onSubmit={(event) => {
+        if (activeTab !== B2B_TABS.length - 1) {
+          event.preventDefault();
+          return;
+        }
+        void handleSubmit(onSubmit, onInvalid)(event);
+      }}
       className={modalFormTabsClassName}
     >
       <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-6 py-4">
@@ -363,7 +374,7 @@ export default function B2bReservationForm({
               onClick={onBack}
               className="rounded-lg border-gray-200 text-gray-500 hover:border-[#143087]/40 hover:bg-blue-50 hover:text-[#143087]"
             >
-              <PiCaretLeftBold className="h-4 w-4" />
+              <PiCaretLeftBold className="h-4 w-4 rtl:rotate-180" />
             </ActionIcon>
           ) : null}
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#143087] to-[#39519B] shadow">
@@ -437,7 +448,7 @@ export default function B2bReservationForm({
                   disabled={servicesLoading}
                   className={selectClassName}
                 >
-                  <option value="">Select service</option>
+                  <option value=""><UiString value="Select service" /></option>
                   {services.map((s: any) => (
                     <option key={s.id} value={s.id}>
                       {resolveLocalizedName(s.name)}

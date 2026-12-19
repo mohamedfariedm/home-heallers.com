@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { PiKanban, PiTable } from 'react-icons/pi';
 import cn from '@/utils/class-names';
+import { UiString } from '@/components/ui/ui-string';
 
 export type CustomerSupportView = 'table' | 'kanban';
 
@@ -60,7 +61,7 @@ export default function CustomerSupportViewTabs() {
           )}
         >
           {tab.icon}
-          {tab.label}
+          <UiString value={tab.label} />
         </button>
       ))}
     </div>

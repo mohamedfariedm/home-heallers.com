@@ -7,7 +7,7 @@ import {
   PiCloudArrowUp,
   PiSlidersHorizontal,
 } from 'react-icons/pi';
-import { Switch } from 'rizzui';
+import { Switch } from '@/components/ui/switch';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { ActionIcon } from '@/components/ui/action-icon';
@@ -33,6 +33,7 @@ import {
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
+import { UiString } from '@/components/ui/ui-string';
 
 type ImportTabId = 'source' | 'options';
 

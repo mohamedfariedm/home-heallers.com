@@ -8,17 +8,18 @@ import { useState } from 'react';
 import GroupsTable from '@/app/shared/groups/table';
 import { useGroups } from '@/framework/groups';
 import GroupsForm from '@/app/shared/groups/groups-form';
-
-const pageHeader = {
-  title: 'Groups',
-  breadcrumb: [
-    { href: '/', name: 'Home' },
-    { name: 'Groups' },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function GroupsPage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('groups_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('groups_title') },
+    ],
+  };
   const params = new URLSearchParams(searchParams);
   if (!params.get('page')) params.set('page', '1');
   if (!params.get('limit')) params.set('limit', '10');
@@ -30,7 +31,7 @@ export default function GroupsPage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Organize doctors into groups"
+      description={t('groups_description')}
       icon={<PiStackDuotone />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -43,7 +44,7 @@ export default function GroupsPage() {
       }}
       fileName="Groups/index"
       header="Name,Doctors"
-      createName="Create group"
+      createName={t('groups_create')}
       createElementButton={<GroupsForm />}
       customSize="960px"
     >

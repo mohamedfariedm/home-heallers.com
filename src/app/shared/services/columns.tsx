@@ -12,7 +12,7 @@ import { Region, City } from '@/types';
 import TrashIcon from '@/components/icons/trash';
 import CreateOrUpdateServices from './services-form';
 import AvatarCard from '@/components/ui/avatar-card';
-import { resolveLocalizedName } from '@/utils/resolve-localized-name';
+import { currentLocalePrefer, resolveLocalizedName } from '@/utils/resolve-localized-name';
 import { getServiceSlug } from '@/utils/slugs';
 
 type Columns = {
@@ -36,7 +36,7 @@ export const getColumns = ({
   onChecked,
   regions
 }: Columns) => {
-const lang="en"
+const lang = currentLocalePrefer();
  return [
   {
     title: (
@@ -124,7 +124,7 @@ const lang="en"
             <AvatarCard
               //@ts-ignore
               src={row?.image?.original || ''}
-              name={resolveLocalizedName(row?.name, 'en') || resolveLocalizedName(row?.name, 'ar')}
+              name={resolveLocalizedName(row?.name, lang) || resolveLocalizedName(row?.name, lang === 'ar' ? 'en' : 'ar')}
               description={slug || '—'}
             />
           }

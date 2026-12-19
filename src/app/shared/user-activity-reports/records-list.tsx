@@ -18,7 +18,10 @@ import {
 import {
   formatLeadStatusLabel,
   formatSourceCampaignLabel,
+  formatUserActivityEventLabel,
 } from '@/utils/user-activity-query';
+import { UiString } from '@/components/ui/ui-string';
+import { useUiString } from '@/hooks/use-ui-string';
 import type { UserActivityLogItem, UserActivityRecord } from '@/types/user-activity-report';
 
 function RecordsFilterBanner() {
@@ -45,7 +48,7 @@ function RecordsFilterBanner() {
       </Text>
       {sourceCampaign && (
         <Badge variant="flat" color="primary" className="gap-2">
-          Campaign:{' '}
+          <UiString value="Campaign" />:{' '}
           {formatSourceCampaignLabel(
             sourceCampaign === 'null' ? null : sourceCampaign
           )}
@@ -61,7 +64,7 @@ function RecordsFilterBanner() {
       )}
       {status && (
         <Badge variant="flat" color="primary" className="gap-2">
-          Status:{' '}
+          <UiString value="Status" />:{' '}
           {formatLeadStatusLabel(status === 'null' ? null : status)}
           <button
             type="button"
@@ -83,7 +86,7 @@ function EventBadge({ event }: { event: string | null }) {
     event === 'created' ? 'success' : event === 'updated' ? 'warning' : 'danger';
   return (
     <Badge variant="flat" color={color} className="capitalize">
-      {event}
+      <UiString value={formatUserActivityEventLabel(event)} />
     </Badge>
   );
 }
@@ -130,7 +133,7 @@ function RecordCard({ record }: { record: UserActivityRecord }) {
           {open ? (
             <PiCaretDownBold className="h-4 w-4" />
           ) : (
-            <PiCaretRightBold className="h-4 w-4" />
+            <PiCaretRightBold className="h-4 w-4 rtl:rotate-180" />
           )}
         </span>
 
@@ -150,20 +153,24 @@ function RecordCard({ record }: { record: UserActivityRecord }) {
               </Text>
             )}
             <Badge variant="flat" color="secondary">
-              {record.model.type} #{record.model.id}
+              <UiString value={record.model.type} /> #{record.model.id}
             </Badge>
           </div>
 
           <div className="mt-2 flex flex-wrap gap-4 text-xs text-gray-500 dark:text-gray-400">
-            <span>{record.total_actions} action(s)</span>
+            <span>
+              {record.total_actions} <UiString value="action(s)" />
+            </span>
             {record.first_activity_at && (
               <span>
-                First: <DateCell date={new Date(record.first_activity_at)} />
+                <UiString value="First" />:{' '}
+                <DateCell date={new Date(record.first_activity_at)} />
               </span>
             )}
             {record.last_activity_at && (
               <span>
-                Last: <DateCell date={new Date(record.last_activity_at)} />
+                <UiString value="Last" />:{' '}
+                <DateCell date={new Date(record.last_activity_at)} />
               </span>
             )}
           </div>
@@ -177,7 +184,8 @@ function RecordCard({ record }: { record: UserActivityRecord }) {
                   color="secondary"
                   className="capitalize"
                 >
-                  {bucket.event ?? 'other'}: {bucket.count}
+                  <UiString value={formatUserActivityEventLabel(bucket.event)} />:{' '}
+                  {bucket.count}
                 </Badge>
               ))}
             </div>
@@ -203,6 +211,7 @@ export default function UserActivityRecordsList({
   records: UserActivityRecord[];
   totalItems: number;
 }) {
+  const ui = useUiString();
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -238,7 +247,7 @@ export default function UserActivityRecordsList({
   return (
     <WidgetCard
       title="Activity Records"
-      description={`${totalItems.toLocaleString()} distinct models`}
+        description={`${totalItems.toLocaleString()} ${ui('distinct models')}`}
     >
       <RecordsFilterBanner />
       <div className="space-y-3">
@@ -253,7 +262,7 @@ export default function UserActivityRecordsList({
       {totalPages > 1 && (
         <div className="mt-6 flex items-center justify-between border-t border-gray-200 pt-4 dark:border-gray-700">
           <Text className="text-sm text-gray-500">
-            Page {currentPage} of {totalPages}
+            {ui('Page')} {currentPage} {ui('of')} {totalPages}
           </Text>
           <div className="flex gap-2">
             <Button

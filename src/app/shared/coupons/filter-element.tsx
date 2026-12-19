@@ -4,39 +4,20 @@ import React, { useState } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import StatusField from '@/components/controlled-table/status-field';
 import { Button } from '@/components/ui/button';
+import { ClearFiltersLabel } from '@/components/ui/clear-filters-label';
 import { useMedia } from '@/hooks/use-media';
 import { Text } from '@/components/ui/text';
 import { COUPON_TYPES } from '@/utils/coupon-constants';
 
 const activeOptions = [
-  {
-    value: '1',
-    name: 'active',
-    label: (
-      <div className="flex items-center">
-        <Text className="ms-2 font-medium">Active</Text>
-      </div>
-    ),
-  },
-  {
-    value: '0',
-    name: 'inactive',
-    label: (
-      <div className="flex items-center">
-        <Text className="ms-2 font-medium">Inactive</Text>
-      </div>
-    ),
-  },
+  { value: '1', name: 'active', label: 'Active' },
+  { value: '0', name: 'inactive', label: 'Inactive' },
 ];
 
 const typeOptions = COUPON_TYPES.map((type) => ({
   value: type.value,
   name: type.value,
-  label: (
-    <div className="flex items-center">
-      <Text className="ms-2 font-medium">{type.label}</Text>
-    </div>
-  ),
+  label: type.label,
 }));
 
 type FilterElementProps = {
@@ -95,8 +76,7 @@ export default function FilterElement({
         className="h-8 bg-gray-200/70"
         variant="flat"
       >
-        <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear
-      </Button>
+        <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /><ClearFiltersLabel /></Button>
     </>
   );
 }

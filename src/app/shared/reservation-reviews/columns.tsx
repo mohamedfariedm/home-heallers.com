@@ -9,6 +9,7 @@ import DateCell from '@/components/ui/date-cell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PiToggleLeft, PiToggleRight } from 'react-icons/pi';
+import { UiString } from '@/components/ui/ui-string';
 
 type Columns = {
   data: any[];
@@ -174,7 +175,7 @@ export const getColumns = ({
         showArrow
         className=""
         content={() => (
-          <div className="max-w-[400px]">{comment || 'No comment'}</div>
+          <div className="max-w-[400px]">{comment || <UiString value="No comment" />}</div>
         )}
       >
         <div className="mx-auto line-clamp-2 max-w-[400px] text-center">
@@ -210,7 +211,7 @@ export const getColumns = ({
         showArrow
         className=""
         content={() => (
-          <div className="max-w-[400px]">{comment || 'No comment'}</div>
+          <div className="max-w-[400px]">{comment || <UiString value="No comment" />}</div>
         )}
       >
         <div className="mx-auto line-clamp-2 max-w-[400px] text-center">

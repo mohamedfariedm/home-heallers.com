@@ -1,5 +1,7 @@
 'use client';
 
+import { useUiString } from '@/hooks/use-ui-string';
+
 import { useMemo, useState } from 'react';
 import { PiUserList, PiTarget, PiXBold } from 'react-icons/pi';
 import type { SubmitHandler, FieldErrors } from 'react-hook-form';
@@ -26,6 +28,7 @@ import { useCreateDoctorTargets } from '@/framework/doctor-targets';
 import { useDoctors } from '@/framework/doctors';
 import SelectBox, { type SelectOption } from '@/components/ui/select';
 import DateInput from './date-input';
+import { UiString } from '@/components/ui/ui-string';
 
 type CreateTabId = 'doctors' | 'target';
 
@@ -62,6 +65,7 @@ function createTabHasErrors(
 }
 
 export default function CreateDoctorTargetsForm() {
+  const ui = useUiString();
   const { closeModal } = useModal();
   const { mutate, isPending } = useCreateDoctorTargets();
   const { data: doctorsRes, isLoading: doctorsLoading } = useDoctors(
@@ -134,10 +138,10 @@ export default function CreateDoctorTargetsForm() {
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    Create doctor target(s)
+                    <UiString value="Create doctor target(s)" />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    One Draft row is created per selected doctor
+                    <UiString value="One Draft row is created per selected doctor" />
                   </p>
                 </div>
               </div>
@@ -191,7 +195,7 @@ export default function CreateDoctorTargetsForm() {
                             }}
                             disabled={doctorsLoading}
                             label="Doctors"
-                            placeholder="Select doctors"
+                            placeholder={ui('Select doctors')}
                             error={(errors.doctor_ids as any)?.message}
                             displayValue={(val: any) => {
                               if (Array.isArray(val)) {

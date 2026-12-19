@@ -18,6 +18,7 @@ import {
 } from '@/app/shared/offers/utils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { PiCopy } from 'react-icons/pi';
+import { UiString } from '@/components/ui/ui-string';
 
 type Columns = {
   data: any[];
@@ -43,7 +44,7 @@ function FlagPills(row: any) {
     <div className="flex flex-wrap gap-1">
       {flags.map((flag) => (
         <Badge key={flag} variant="flat" className="text-[11px]">
-          {flag}
+          <UiString value={flag} />
         </Badge>
       ))}
     </div>
@@ -55,9 +56,10 @@ function formatWindow(startsAt?: string | null, endsAt?: string | null) {
     if (!value) return '—';
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return '—';
-    return date.toLocaleDateString();
+    return date.toLocaleDateString(getDashboardLocale() === 'ar' ? 'ar' : 'en');
   };
-  return `${fmt(startsAt)} → ${fmt(endsAt)}`;
+  const arrow = getDashboardLocale() === 'ar' ? '←' : '→';
+  return `${fmt(startsAt)} ${arrow} ${fmt(endsAt)}`;
 }
 
 export const getColumns = ({
@@ -135,17 +137,17 @@ export const getColumns = ({
         if (row.old_price == null || row.old_price === '') {
           return (
             <span className="font-medium">
-              {row.price} {currency}
+              {row.price} <UiString value={currency} />
             </span>
           );
         }
         return (
           <div className="flex flex-col">
             <span className="text-xs text-gray-400 line-through">
-              {row.old_price} {currency}
+              {row.old_price} <UiString value={currency} />
             </span>
             <span className="font-medium">
-              {row.price} {currency}
+              {row.price} <UiString value={currency} />
               {row.discount_percentage != null && (
                 <span className="ms-1 text-xs text-green-600">
                   −{row.discount_percentage}%
@@ -198,7 +200,7 @@ export const getColumns = ({
       width: 80,
       className: 'hidden xl:table-cell',
       render: (value: number | null) =>
-        value == null ? 'Unlimited' : value,
+        value == null ? <UiString value="Unlimited" /> : value,
     },
     {
       title: <HeaderCell title="Booked" className="hidden xl:block" />,
@@ -228,26 +230,26 @@ export const getColumns = ({
         const name = offerDisplayName(row?.name, lang) || `offer #${row.id}`;
         return (
           <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-            <Tooltip size="sm" content={() => `Edit ${name}`} placement="top" color="invert">
+            <Tooltip size="sm" content={() => 'Edit'} placement="top" color="invert">
               <Link href={routes.offers.edit(row.id)}>
                 <ActionIcon
                   tag="span"
                   size="sm"
                   variant="outline"
-                  aria-label={`Edit ${name}`}
+                  aria-label="Edit"
                   className="hover:!border-[#143087]/40 hover:bg-blue-50 hover:text-[#143087] "
                 >
                   <PencilIcon className="h-4 w-4" />
                 </ActionIcon>
               </Link>
             </Tooltip>
-            <Tooltip size="sm" content={() => `Duplicate ${name}`} placement="top" color="invert">
+            <Tooltip size="sm" content={() => 'Duplicate'} placement="top" color="invert">
               <Link href={`${routes.offers.create}?duplicateFrom=${row.id}`}>
                 <ActionIcon
                   tag="span"
                   size="sm"
                   variant="outline"
-                  aria-label={`Duplicate ${name}`}
+                  aria-label="Duplicate"
                   className="hover:!border-[#143087]/40 hover:bg-blue-50 hover:text-[#143087] "
                 >
                   <PiCopy className="h-4 w-4" />
@@ -257,13 +259,13 @@ export const getColumns = ({
             {canDelete && (
               <DeletePopover
                 title="Delete offer"
-                description={`Delete “${name}”? Its FAQs will be deleted with it (database cascade).`}
+                description="Are you sure you want to delete this offer?"
                 onDelete={() => onDeleteItem([String(row.id)])}
               >
                 <ActionIcon
                   size="sm"
                   variant="outline"
-                  aria-label={`Delete ${name}`}
+                  aria-label="Delete"
                   className="cursor-pointer hover:!border-[#143087]/40 hover:bg-blue-50 hover:text-[#143087] "
                 >
                   <TrashIcon className="h-4 w-4" />

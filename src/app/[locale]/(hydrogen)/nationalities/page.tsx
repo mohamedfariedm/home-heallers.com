@@ -11,25 +11,21 @@ import NationalityTable from '@/app/shared/nationalities/table';
 import CreateNationality from '@/app/shared/nationalities/create-nationality';
 import { useNationality } from '@/framework/nationality';
 import { PiHammerDuotone } from 'react-icons/pi';
+import { useTranslation } from 'react-i18next';
 // export const metadata = {
 //   ...metaObject('Enhanced Table'),
 // };
 
-const pageHeader = {
-  title: 'Nationalities Management',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'Nationalities',
-    },
-  ],
-};
-
 export default function PermitionsTablePage() {
+    const { t } = useTranslation('pages');
     const searchParams = useSearchParams()
+    const pageHeader = {
+      title: t('nationalities_title'),
+      breadcrumb: [
+        { href: '/', name: t('home') },
+        { name: t('nationalities_title') },
+      ],
+    };
     const params = new URLSearchParams(searchParams)
     if(!params.get('page')) params.set('page', '1')
     if(!params.get('limit')) params.set('limit', '10')
@@ -41,13 +37,13 @@ export default function PermitionsTablePage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Manage nationalities master data"
+      description={t('nationalities_description')}
       icon={<PiHammerDuotone />}
       breadcrumb={pageHeader.breadcrumb}
       data={{columns: selectedColumns.filter((column) => column !== 'checked' && column !== 'action').map((column: String) => column.replace(/\./g, '_').replace(/\s/g, '_')), rows: selectedRowKeys}}
       fileName="Nationalities/index"
       header="Nationalities,Created At"
-      createName='Create Nationalities'
+      createName={t('nationalities_create')}
       // isLoading={isPermissionsLoading}
       createElementButton={<CreateNationality  />}
     >

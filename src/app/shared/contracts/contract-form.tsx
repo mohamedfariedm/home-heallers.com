@@ -55,6 +55,7 @@ import {
 } from '@/app/shared/contracts/contract-utils';
 import cn from '@/utils/class-names';
 import toast from 'react-hot-toast';
+import { UiString } from '@/components/ui/ui-string';
 const ownerTypeOptions = [
   { value: 'company', label: 'Company' },
   { value: 'doctor', label: 'Doctor' },
@@ -460,7 +461,7 @@ export default function ContractForm({ initValues }: { initValues?: Contract }) 
                     {isEditing ? 'Update Contract' : 'Create Contract'}
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>
@@ -670,7 +671,7 @@ export default function ContractForm({ initValues }: { initValues?: Contract }) 
                             });
                           }}
                         >
-                          <option value="">Select sales rep (defaults to creator)</option>
+                          <option value=""><UiString value="Select sales rep (defaults to creator)" /></option>
                           {userOptions.map((option: { value: string | number; label: string }) => (
                             <option key={option.value} value={option.value}>
                               {option.label}
@@ -766,12 +767,16 @@ export default function ContractForm({ initValues }: { initValues?: Contract }) 
                                   rel="noreferrer"
                                   className="block truncate text-sm font-medium text-[#143087] hover:text-[#0F2466] hover:underline"
                                 >
-                                  {item.file_name || 'Open file'}
+                                  {item.file_name || <UiString value="Open file" />}
                                 </a>
                                 <Text className="text-xs text-gray-500">
-                                  {ATTACHMENT_TYPE_LABELS[
-                                    item.type as ContractAttachmentType
-                                  ] ?? item.type}
+                                  <UiString
+                                    value={
+                                      ATTACHMENT_TYPE_LABELS[
+                                        item.type as ContractAttachmentType
+                                      ] ?? item.type
+                                    }
+                                  />
                                   {item.created_at
                                     ? ` · ${formatContractDate(item.created_at)}`
                                     : ''}

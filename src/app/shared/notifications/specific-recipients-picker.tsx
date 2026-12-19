@@ -5,6 +5,7 @@ import Select, { type InputActionMeta, type StylesConfig } from 'react-select';
 import { Text } from '@/components/ui/text';
 import { usePatients } from '@/framework/patients';
 import { useDoctors } from '@/framework/doctors';
+import { useUiString } from '@/hooks/use-ui-string';
 import type { NotificationRecipientRef } from '@/types/admin-notifications';
 
 type Option = {
@@ -145,6 +146,7 @@ export default function SpecificRecipientsPicker({
   onChange,
   error,
 }: SpecificRecipientsPickerProps) {
+  const ui = useUiString();
   const [clientSearch, setClientSearch] = useDebouncedSearch();
   const [doctorSearch, setDoctorSearch] = useDebouncedSearch();
   const selectedOptionCache = useRef<Map<string, Option>>(new Map());
@@ -232,9 +234,9 @@ export default function SpecificRecipientsPicker({
             onChange={(selected) => updateKind('client', selected)}
             onInputChange={onClientInputChange}
             filterOption={(option, rawInput) => matchesSearch(option.data, rawInput)}
-            placeholder="Search name, phone, email..."
+            placeholder={ui('Search name, phone, email...')}
             noOptionsMessage={() =>
-              clientSearch.trim() ? 'No clients found' : 'Type to search'
+              clientSearch.trim() ? ui('No clients found') : ui('Type to search')
             }
             menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
             styles={selectStyles}
@@ -251,9 +253,9 @@ export default function SpecificRecipientsPicker({
             onChange={(selected) => updateKind('doctor', selected)}
             onInputChange={onDoctorInputChange}
             filterOption={(option, rawInput) => matchesSearch(option.data, rawInput)}
-            placeholder="Search name, phone, email..."
+            placeholder={ui('Search name, phone, email...')}
             noOptionsMessage={() =>
-              doctorSearch.trim() ? 'No doctors found' : 'Type to search'
+              doctorSearch.trim() ? ui('No doctors found') : ui('Type to search')
             }
             menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
             styles={selectStyles}

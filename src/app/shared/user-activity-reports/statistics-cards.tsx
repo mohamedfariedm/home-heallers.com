@@ -14,9 +14,11 @@ import KpiStatCard, { KPI_STAT_GRID_CLASS } from '@/app/shared/kpis/kpi-stat-car
 import KpiBreakdownCardsSection from '@/app/shared/kpis/kpi-breakdown-cards-section';
 import {
   buildUserActivityPathFromApiLink,
+  formatUserActivityEventLabel,
   formatUserActivityLogName,
 } from '@/utils/user-activity-query';
 import { formatPercent } from '@/utils/dashboard-metric-helpers';
+import { UiString } from '@/components/ui/ui-string';
 import type { UserActivityStatistics } from '@/types/user-activity-report';
 
 interface UserActivityStatisticsCardsProps {
@@ -126,7 +128,7 @@ export default function UserActivityStatisticsCards({
       {operationalCards.length > 0 && (
         <section className="space-y-4">
           <h4 className="text-base font-semibold text-gray-900 dark:text-white">
-            Operational Mix
+            <UiString value="Operational Mix" />
           </h4>
           <div className={KPI_STAT_GRID_CLASS}>
             {operationalCards.map((card) => (
@@ -146,7 +148,7 @@ export default function UserActivityStatisticsCards({
         title="By Event"
         items={(statistics.by_event ?? []).map((bucket, index) => ({
           key: `${bucket.event ?? 'uncategorized'}-${index}`,
-          label: bucket.event ?? 'Uncategorized',
+          label: formatUserActivityEventLabel(bucket.event),
           count: bucket.count,
           href: buildUserActivityPathFromApiLink(locale, bucket.link),
         }))}

@@ -1,5 +1,7 @@
 'use client';
 
+import { useUiString } from '@/hooks/use-ui-string';
+
 import { useMemo, useState } from 'react';
 import { Controller, type SubmitHandler, useForm, FormProvider, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -40,6 +42,7 @@ import type {
   ScheduledNotification,
 } from '@/types/admin-notifications';
 import cn from '@/utils/class-names';
+import { UiString } from '@/components/ui/ui-string';
 
 function toDatetimeLocalValue(value?: string | null) {
   if (!value) return '';
@@ -150,6 +153,7 @@ export default function ScheduledNotificationForm({
 }: {
   initValues?: ScheduledNotification;
 }) {
+  const ui = useUiString();
   const { closeModal } = useModal();
   const { mutate: create, isPending: isCreating } =
     useCreateScheduledNotification();
@@ -240,7 +244,7 @@ export default function ScheduledNotificationForm({
   const onInvalid = (
     formErrors: FieldErrors<ScheduledNotificationInput>
   ) => {
-    toast.error(firstErrorMessage(formErrors as Record<string, unknown>));
+    toast.error(ui(firstErrorMessage(formErrors as Record<string, unknown>)));
     const tabIndex = SCHEDULED_TABS.findIndex((tab) =>
       scheduledTabHasErrors(tab.id, formErrors)
     );
@@ -278,7 +282,7 @@ export default function ScheduledNotificationForm({
                 : 'Schedule notification'}
             </h4>
             <p className="mt-0.5 text-xs text-gray-400">
-              Fill each tab — save stays available on every step
+              <UiString value="Fill each tab — save stays available on every step" />
             </p>
           </div>
         </div>
@@ -310,7 +314,7 @@ export default function ScheduledNotificationForm({
                 name="recipient_type"
                 render={({ field: { value, onChange } }) => (
                   <SelectBox
-                    placeholder="Audience"
+                    placeholder={ui('Audience')}
                     options={AUDIENCE_OPTIONS.map((option) => ({
                       ...option,
                       name: option.value,

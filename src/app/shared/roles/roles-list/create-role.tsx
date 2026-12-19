@@ -16,6 +16,7 @@ import {
   ModalFormFooter,
   modalFormClassName,
 } from '@/components/ui/modal-form-shell';
+import { useUiString } from '@/hooks/use-ui-string';
 
 /** Width for create/update role modals (header button + row edit). */
 export const ROLE_MODAL_CUSTOM_SIZE = 'min(92vw, 820px)';
@@ -24,6 +25,7 @@ export const ROLE_MODAL_CUSTOM_SIZE = 'min(92vw, 820px)';
 const PERMISSIONS_SELECT_INPUT_MAX_HEIGHT_PX = 140;
 
 export default function CreateRole({ initValues }: { initValues?: any }) {
+  const ui = useUiString();
   const { closeModal } = useModal();
   const [lang, setLang] = useState<"en" | "ar">("en");
 
@@ -95,7 +97,7 @@ export default function CreateRole({ initValues }: { initValues?: any }) {
               Select Permissions
             </Title>
             {isPermissionsLoading ? (
-              <div>Loading...</div>
+              <div>{ui('Loading...')}</div>
             ) : (
               <Select
                 key={'permissionsSelect'}
@@ -121,11 +123,11 @@ export default function CreateRole({ initValues }: { initValues?: any }) {
                 }}
                 options={permissions?.data?.map((permission: any) => ({
                   value: permission.id,
-                  label: permission.name || permission.name || 'Unnamed',
+                  label: permission.name || permission.name || ui('Unnamed'),
                 }))}
                 value={selectedPermissions}
                 onChange={handlePermissionChange}
-                placeholder="Select permissions"
+                placeholder={ui('Select permissions')}
               />
             )}
           </div>

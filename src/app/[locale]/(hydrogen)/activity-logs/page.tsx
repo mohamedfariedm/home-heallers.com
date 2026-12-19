@@ -17,17 +17,18 @@ import {
 } from '@/utils/activity-log-query';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
 import type { ActivityLog, ActivityLogListResponse } from '@/types/activity-log';
-
-const pageHeader = {
-  title: 'Activity Logs',
-  breadcrumb: [
-    { href: '/', name: 'Home' },
-    { name: 'Activity Logs' },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function ActivityLogsPage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('activity_logs_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('activity_logs_title') },
+    ],
+  };
   const { permissions } = usePermissions();
   const activityLogPermissions = resolveActivityLogsPermissions(permissions);
 
@@ -60,7 +61,7 @@ export default function ActivityLogsPage() {
   if (!activityLogPermissions.view) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-        You do not have permission to view activity logs.
+        {t('activity_logs_no_permission')}
       </div>
     );
   }
@@ -68,7 +69,7 @@ export default function ActivityLogsPage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Audit recent system activity"
+      description={t('activity_logs_description')}
       icon={<PiHourglassSimpleDuotone />}
       breadcrumb={pageHeader.breadcrumb}
       data={{

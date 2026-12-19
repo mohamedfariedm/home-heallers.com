@@ -6,8 +6,10 @@ import AdminPageShell from '@/components/ui/admin-page-shell';
 import { useSettings, useUpdateSettings } from '@/framework/site-settings';
 import { Settings } from '@/types/settings';
 import { PiGearDuotone } from 'react-icons/pi';
+import { useTranslation } from 'react-i18next';
 
 export default function SettingsPage() {
+  const { t } = useTranslation('pages');
   const { data, isLoading } = useSettings();
   const { mutate: update, isPending } = useUpdateSettings();
 
@@ -17,14 +19,14 @@ export default function SettingsPage() {
 
   return (
     <AdminPageShell
-      title="Settings"
-      description="Configure site-wide options and integrations"
+      title={t('settings_title')}
+      description={t('settings_description')}
       icon={<PiGearDuotone />}
       status={
         isPending ? (
           <div className="flex items-center gap-2 text-sm text-[#143087]">
             <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-[#143087]" />
-            Saving…
+            {t('settings_saving')}
           </div>
         ) : null
       }

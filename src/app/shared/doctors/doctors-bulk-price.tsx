@@ -16,6 +16,7 @@ import {
   doctorsBulkPriceSchema,
   type DoctorsBulkPriceInput,
 } from '@/utils/validators/doctors-bulk-price.schema';
+import { localeRangeArrow } from '@/utils/locale-range-arrow';
 import {
   SETTINGS_PRICE_KEYS,
   type DoctorsBulkPricePayload,
@@ -120,7 +121,7 @@ function DoctorsBulkPriceForm({
             {SETTINGS_PRICE_KEYS.filter((key) => pending.settings?.[key] !== undefined).map(
               (key) => (
                 <li key={key}>
-                  {SETTINGS_PRICE_LABELS[key]}: {String(currentSettings[key] ?? '—')} →{' '}
+                  {SETTINGS_PRICE_LABELS[key]}: {String(currentSettings[key] ?? '—')} {localeRangeArrow()}{' '}
                   <b>{pending.settings?.[key]} SAR</b>
                 </li>
               )

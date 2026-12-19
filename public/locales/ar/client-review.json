@@ -35,5 +35,6 @@
   "client_review_uploaded": "تم رفع {{type}} بنجاح",
   "client_review_upload_retry": "يرجى المحاولة مرة أخرى",
   "client_review_type_image": "الصورة",
-  "client_review_type_file": "الملف"
+  "client_review_type_file": "الملف",
+  "client_review_page_description": "مراجعة شهادات العملاء وإدارتها"
 }

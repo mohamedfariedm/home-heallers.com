@@ -70,6 +70,8 @@ export default function InvoicesTable({
     invoice_date: params.get('invoice_date')
       ? params.get('invoice_date')
       : '',
+    date_from: params.get('date_from') || '',
+    date_to: params.get('date_to') || '',
   };
 
   const onHeaderCellClick = (value: string) => ({

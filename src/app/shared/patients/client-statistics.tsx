@@ -31,6 +31,7 @@ import KpiStatCard, {
   KPI_STAT_GRID_CLASS,
   type KpiStatCardTone,
 } from '@/app/shared/kpis/kpi-stat-card';
+import { useUiString } from '@/hooks/use-ui-string';
 
 interface ClientStatisticsProps {
   statistics?: ClientListStatistics | null;
@@ -136,6 +137,7 @@ function StatCard({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const ui = useUiString();
 
   return (
     <KpiStatCard
@@ -155,7 +157,7 @@ function StatCard({
               style.darkTextColor
             )}
           >
-            {toneLabel}
+            {ui(toneLabel)}
           </span>
         ) : undefined
       }
@@ -181,6 +183,7 @@ const infoStyle: CardStyle = {
 };
 
 export default function ClientStatistics({ statistics, className }: ClientStatisticsProps) {
+  const ui = useUiString();
   if (!statistics) return null;
 
   const statusCards = Object.values(statistics.by_status || {})
@@ -262,7 +265,7 @@ export default function ClientStatistics({ statistics, className }: ClientStatis
     {
       title: 'Repeat Patient Rate',
       value: formatPercent(repeatPatientRate),
-      subtitle: `${repeatBookers} with 2+ reservations`,
+      subtitle: `${repeatBookers} ${ui('with 2+ reservations')}`,
       icon: PiRepeatBold,
       style: {
         bgColor: 'bg-blue-50',
@@ -306,7 +309,7 @@ export default function ClientStatistics({ statistics, className }: ClientStatis
     {
       title: 'Profile Completeness',
       value: `${completenessPercent.toFixed(2)}%`,
-      subtitle: `${statistics.profile_completeness?.patients_count ?? 0} booked profiles`,
+      subtitle: `${statistics.profile_completeness?.patients_count ?? 0} ${ui('booked profiles')}`,
       toneLabel: metricToneLabel(completenessTone),
       icon: PiIdentificationCardBold,
       style: {
@@ -528,7 +531,7 @@ export default function ClientStatistics({ statistics, className }: ClientStatis
       {rows.map((row) => (
         <section key={row.title} className="space-y-4">
           <h4 className="text-base font-semibold text-gray-900 dark:text-white">
-            {row.title}
+            {ui(row.title)}
           </h4>
           <div className={KPI_STAT_GRID_CLASS}>
             {row.cards.map((card) => (

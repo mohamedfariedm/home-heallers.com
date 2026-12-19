@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ActionIcon } from 'rizzui';
 import { PiCaretDownBold, PiCaretUpBold } from 'react-icons/pi';
+import { useTranslation } from 'react-i18next';
 import {
   PATIENTS_PAGE_SIZE,
   useDeletePatients,
@@ -72,6 +73,8 @@ export default function PationtsTable({
   isFetchingMore?: boolean;
   onLoadMore?: () => void;
 }) {
+  const { t } = useTranslation('common');
+  const { t: tf } = useTranslation('forms');
   const { mutate: deletePatient } = useDeletePatients();
   const { openModal } = useModal();
   const searchParams = useSearchParams();
@@ -275,13 +278,13 @@ export default function PationtsTable({
           onClick={clearAllFilters}
           className="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-100"
         >
-          Clear Filters
+          {t('shared_clear_filters')}
         </button>
         <button
           onClick={applyAllFilters}
           className="rounded-xl bg-[#143087] px-4 py-2 text-sm text-white transition hover:bg-[#0F2466]"
         >
-          Apply Filters
+          {t('shared_apply_filters')}
         </button>
       </div>
 
@@ -344,15 +347,15 @@ export default function PationtsTable({
         {isFetchingMore ? (
           <div className="flex items-center gap-2 text-sm text-gray-500">
             <Spinner size="sm" />
-            Loading more patients...
+            {tf('loading_more_patients')}
           </div>
         ) : hasMore ? (
           <Text className="text-sm text-gray-400">
-            Showing {data.length} of {totalItems} — scroll for more
+            {tf('showing')} {data.length} {tf('of')} {totalItems} — {tf('scroll_for_more')}
           </Text>
         ) : data.length > 0 ? (
           <Text className="text-sm text-gray-400">
-            Showing all {data.length} patients
+            {tf('showing_all')} {data.length} {tf('patients_word')}
           </Text>
         ) : null}
       </div>

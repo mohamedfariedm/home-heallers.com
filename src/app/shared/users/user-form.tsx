@@ -1,5 +1,7 @@
 'use client';
 
+import { useUiString } from '@/hooks/use-ui-string';
+
 import { useState, useEffect } from 'react';
 import { PiUser, PiLockKey, PiXBold } from 'react-icons/pi';
 import { SubmitHandler, type FieldErrors } from 'react-hook-form';
@@ -25,6 +27,7 @@ import {
   updateUserFormSchema,
   UserFormInput,
 } from '@/utils/validators/user-form.schema';
+import { UiString } from '@/components/ui/ui-string';
 
 type UserTabId = 'general' | 'security';
 
@@ -62,6 +65,7 @@ export default function CreateOrUpdateUser({
 }: {
   initValues?: any;
 }) {
+  const ui = useUiString();
   const { closeModal } = useModal();
   const { mutate: createUser, isPending: isCreating } = useCreateUser();
   const { mutate: updateUser, isPending: isUpdating } = useUpdateUser();
@@ -169,10 +173,10 @@ export default function CreateOrUpdateUser({
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    {initValues ? 'Update User' : 'Create User'}
+                    <UiString value={initValues ? 'Update User' : 'Create User'} />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>
@@ -243,7 +247,7 @@ export default function CreateOrUpdateUser({
                       error={errors.password_confirmation?.message}
                     />
                     <div className="flex flex-col gap-2 sm:col-span-2">
-                      <label className="text-sm font-medium">Select Roles</label>
+                      <label className="text-sm font-medium"><UiString value="Select Roles" /></label>
                       <Select
                         isMulti
                         options={rolesData?.data?.map((role: any) => ({
@@ -267,7 +271,7 @@ export default function CreateOrUpdateUser({
                         styles={{
                           menuPortal: (base) => ({ ...base, zIndex: 9999 }),
                         }}
-                        placeholder="Select roles"
+                        placeholder={ui('Select roles')}
                       />
                       {errors?.roles?.message && (
                         <p className="text-sm text-red-500">
