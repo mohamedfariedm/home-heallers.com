@@ -1,4 +1,5 @@
 import { routes } from '@/config/routes';
+import { REFERRAL_MENU_PERMISSIONS } from '@/app/shared/referrals/permissions';
 import { DUMMY_ID } from '@/config/constants';
 import {
   PiCirclesThreePlusFill,
@@ -94,6 +95,11 @@ import {
   PiTicketBold,
   PiWarningCircleBold,
   PiGaugeBold,
+  PiShareNetworkDuotone,
+  PiGearSixDuotone,
+  PiShieldWarningDuotone,
+  PiReceiptDuotone,
+  PiClockCounterClockwiseDuotone,
 } from 'react-icons/pi';
 
 // Insights screens stay in the codebase, but stay out of the production sidebar
@@ -424,6 +430,51 @@ export const menuItemsHaydrogen = [
     href: routes.withdrawals.index,
     icon: <PiWallet />,
     permissions: 'withdrawals.approve',
+  },
+
+  // Referral program. The label is hidden from users with no referral permission.
+  { name: 'Referrals', permissions: REFERRAL_MENU_PERMISSIONS },
+  {
+    name: 'Referral Overview',
+    href: routes.referrals.overview,
+    icon: <PiChartLineUpDuotone />,
+    permissions: 'referrals.view',
+  },
+  {
+    name: 'Referrals List',
+    href: routes.referrals.index,
+    icon: <PiShareNetworkDuotone />,
+    permissions: 'referrals.view',
+  },
+  {
+    name: 'Referral Risk Review',
+    href: routes.referrals.flags,
+    icon: <PiShieldWarningDuotone />,
+    permissions: 'referrals.view,referrals.review',
+  },
+  {
+    name: 'Influencers',
+    href: routes.referrals.influencers,
+    icon: <PiUserCircleDuotone />,
+    permissions: 'referrals.view,referrals.influencers',
+  },
+  {
+    name: 'Influencer Statements',
+    href: routes.referrals.payouts,
+    icon: <PiReceiptDuotone />,
+    permissions: 'referrals.payouts',
+  },
+  {
+    name: 'Referral Settings',
+    href: routes.referrals.settings,
+    icon: <PiGearSixDuotone />,
+    permissions: 'referrals.view,referrals.settings',
+  },
+  {
+    name: 'Referral Audit Log',
+    href: routes.referrals.auditLogs,
+    icon: <PiClockCounterClockwiseDuotone />,
+    permissions: 'referrals.view',
   },
 
   { name: 'Finance & Collections' },

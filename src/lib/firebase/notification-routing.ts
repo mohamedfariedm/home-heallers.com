@@ -18,6 +18,12 @@ export function getDashboardNotificationHref(
       return id != null ? routes.supportTickets.detail(id) : routes.supportTickets.index;
     case 'client':
       return id != null ? routes.patients.detail(id) : routes.patients.index;
+    case 'referral':
+      return id != null ? routes.referrals.detail(id) : routes.referrals.index;
+    case 'referral_payout':
+      return id != null ? routes.referrals.payout(id) : routes.referrals.payouts;
+    case 'influencer':
+      return id != null ? routes.referrals.influencer(id) : routes.referrals.influencers;
     default:
       return null;
   }
