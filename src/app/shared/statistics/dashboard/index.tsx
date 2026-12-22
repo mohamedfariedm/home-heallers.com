@@ -551,7 +551,7 @@ export default function StatisticsDashboard() {
                       </h2>
                       <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
                         <table className="min-w-full text-sm">
-                          <thead className="bg-gray-50 text-left dark:bg-gray-900/40">
+                          <thead className="bg-gray-50 text-start dark:bg-gray-900/40">
                             <tr>
                               <th className="px-3 py-2 font-medium">
                                 {t('stats_department', 'Department')}

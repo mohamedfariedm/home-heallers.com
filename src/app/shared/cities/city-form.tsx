@@ -1,5 +1,7 @@
 'use client';
 
+import { useUiString } from '@/hooks/use-ui-string';
+
 import { useEffect, useState } from 'react';
 import { PiBuildings, PiMapPin, PiXBold } from 'react-icons/pi';
 import { SubmitHandler, type FieldErrors } from 'react-hook-form';
@@ -24,6 +26,7 @@ import {
 } from '@/utils/validators/city-form.schema';
 import Spinner from '@/components/ui/spinner';
 import { useCountries } from '@/framework/countrues';
+import { UiString } from '@/components/ui/ui-string';
 
 type CityTabId = 'general' | 'details';
 
@@ -58,6 +61,7 @@ export default function CreateOrUpdateCity({
 }: {
   initValues?: any;
 }) {
+  const ui = useUiString();
   const { closeModal } = useModal();
   const { mutate: createCity, isPending: isCreating } = useCreateCity();
   const { mutate: updateCity, isPending: isUpdating } = useUpdateCity();
@@ -155,10 +159,10 @@ export default function CreateOrUpdateCity({
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    {initValues ? 'Update City' : 'Create City'}
+                    <UiString value={initValues ? 'Update City' : 'Create City'} />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>
@@ -207,7 +211,7 @@ export default function CreateOrUpdateCity({
                     description="Country assignment and publish status"
                   >
                     <div>
-                      <label className="text-sm text-gray-700">Countries</label>
+                      <label className="text-sm text-gray-700"><UiString value="Countries" /></label>
                       <Select
                         options={countriesData?.data?.map((country: any) => ({
                           value: country.id,
@@ -222,26 +226,30 @@ export default function CreateOrUpdateCity({
                         styles={{
                           menuPortal: (base) => ({ ...base, zIndex: 9999 }),
                         }}
-                        placeholder="Select countries"
+                        placeholder={ui('Select countries')}
                       />
                       {errors.country_id && (
                         <p className="text-sm text-red-500">
-                          {errors.country_id.message}
+                          <UiString value={errors.country_id.message || ''} />
                         </p>
                       )}
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700">Status</label>
+                      <label className="text-sm text-gray-700"><UiString value="Status" /></label>
                       <select
                         {...register('status')}
                         className="w-full rounded-lg border border-gray-300 p-2"
                       >
-                        <option value="Published">Published</option>
-                        <option value="Draft">Draft</option>
+                        <option value="Published">
+                          <UiString value="Published" />
+                        </option>
+                        <option value="Draft">
+                          <UiString value="Draft" />
+                        </option>
                       </select>
                       {errors.status && (
                         <p className="text-sm text-red-500">
-                          {errors.status.message}
+                          <UiString value={errors.status.message || ''} />
                         </p>
                       )}
                     </div>

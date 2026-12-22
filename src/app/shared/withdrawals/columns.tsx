@@ -7,6 +7,8 @@ import SettleWithdrawalDialog from './settle-dialog';
 import RejectWithdrawalDialog from './reject-dialog';
 import { formatMoney } from '@/app/shared/doctor-targets/status-badge';
 import type { WithdrawalsPermissions } from './permissions';
+import { UiString } from '@/components/ui/ui-string';
+import { formatDateTime } from '@/utils/format-date';
 
 const STATUS_STYLES: Record<string, string> = {
   pending: 'bg-amber-100 text-amber-800',
@@ -55,7 +57,11 @@ export const getWithdrawalColumns = ({ permissions }: Columns) => [
     width: 120,
     render: (status: string) => (
       <Badge className={STATUS_STYLES[status] || 'bg-gray-100 text-gray-700'}>
-        {STATUS_LABELS[status] || status}
+        {STATUS_LABELS[status] ? (
+          <UiString value={STATUS_LABELS[status]} />
+        ) : (
+          status
+        )}
       </Badge>
     ),
   },
@@ -72,7 +78,7 @@ export const getWithdrawalColumns = ({ permissions }: Columns) => [
     key: 'reviewed_at',
     width: 160,
     render: (value: string | null) =>
-      value ? new Date(value).toLocaleString() : '—',
+      formatDateTime(value),
   },
   {
     title: <HeaderCell title="Actions" />,

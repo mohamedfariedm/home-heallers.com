@@ -19,6 +19,7 @@ import KpiStatCard, { KPI_STAT_GRID_CLASS } from '@/app/shared/kpis/kpi-stat-car
 import Pagination from '@/components/ui/pagination';
 import { Input } from '@/components/ui/input';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
+import { useUiString } from '@/hooks/use-ui-string';
 
 interface DoctorStatisticsProps {
   statistics?: DoctorListStatistics | null;
@@ -34,6 +35,7 @@ function ActiveDoctorsByCategory({
 }) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const ui = useUiString();
 
   const sortedRows = useMemo(
     () =>
@@ -90,16 +92,16 @@ function ActiveDoctorsByCategory({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h4 className="text-base font-semibold text-gray-900 dark:text-white">
-            Active doctors by department
+            {ui('Active doctors by department')}
           </h4>
           <p className="mt-1 text-sm text-gray-500">
-            {departmentsWithDoctors} departments with active doctors ·{' '}
-            {sortedRows.length} total
+            {departmentsWithDoctors} {ui('departments with active doctors')} ·{' '}
+            {sortedRows.length} {ui('total')}
           </p>
         </div>
         <Input
           type="search"
-          placeholder="Search department…"
+          placeholder={ui('Search department…')}
           value={search}
           onClear={() => setSearch('')}
           onChange={(event) => setSearch(event.target.value)}
@@ -116,13 +118,13 @@ function ActiveDoctorsByCategory({
             <thead>
               <tr className="border-b border-gray-100 bg-[#F5F7FB] text-left dark:border-gray-700 dark:bg-gray-900/50">
                 <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                  Department
+                  {ui('Department')}
                 </th>
                 <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                  Distribution
+                  {ui('Distribution')}
                 </th>
                 <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-                  Active doctors
+                  {ui('Active doctors')}
                 </th>
               </tr>
             </thead>
@@ -133,7 +135,7 @@ function ActiveDoctorsByCategory({
                     colSpan={3}
                     className="px-4 py-10 text-center text-sm text-gray-500"
                   >
-                    No departments match your search.
+                    {ui('No departments match your search.')}
                   </td>
                 </tr>
               ) : (
@@ -151,7 +153,7 @@ function ActiveDoctorsByCategory({
                             <PiBuildingsBold className="h-4 w-4" />
                           </span>
                           <span className="font-medium text-gray-900 dark:text-gray-100">
-                            {row.name || 'Unassigned'}
+                            {ui(resolveLocalizedName(row.name) || row.name) || ui('Unassigned')}
                           </span>
                         </div>
                       </td>
@@ -185,7 +187,7 @@ function ActiveDoctorsByCategory({
 
         <div className="flex flex-col gap-3 border-t border-gray-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-gray-700">
           <p className="text-sm text-gray-500">
-            Showing {rangeStart}–{rangeEnd} of {totalItems}
+            {ui('Showing')} {rangeStart}–{rangeEnd} {ui('of')} {totalItems}
           </p>
           {totalItems > DEPARTMENT_PAGE_SIZE && (
             <Pagination
@@ -203,8 +205,7 @@ function ActiveDoctorsByCategory({
       </div>
 
       <p className="text-xs text-gray-500">
-        Uses the doctor status column. A doctor who works in more than one
-        department is counted in each. This is not limited to the session dates.
+        {ui('Uses the doctor status column. A doctor who works in more than one department is counted in each. This is not limited to the session dates.')}
       </p>
     </section>
   );
@@ -247,6 +248,7 @@ export default function DoctorStatistics({
 }: DoctorStatisticsProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const ui = useUiString();
 
   if (!statistics) return null;
 
@@ -303,7 +305,7 @@ export default function DoctorStatistics({
     <div className={cn('w-full space-y-8', className)}>
       <section className="space-y-4">
         <h4 className="text-base font-semibold text-gray-900 dark:text-white">
-          Doctor Workload (session period)
+          {ui('Doctor Workload (session period)')}
         </h4>
         <div className={KPI_STAT_GRID_CLASS}>
           {summaryCards.map((card) => (
@@ -319,21 +321,21 @@ export default function DoctorStatistics({
       {byDoctor.length > 0 && (
         <section className="space-y-4">
           <h4 className="text-base font-semibold text-gray-900 dark:text-white">
-            By Doctor
+            {ui('By Doctor')}
           </h4>
           <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50 text-left dark:bg-gray-900/40">
                 <tr>
-                  <th className="px-3 py-2 font-medium">Doctor</th>
-                  <th className="px-3 py-2 font-medium">Scheduled</th>
-                  <th className="px-3 py-2 font-medium">Completed</th>
-                  <th className="px-3 py-2 font-medium">Cancelled sessions</th>
+                  <th className="px-3 py-2 font-medium">{ui('Doctor')}</th>
+                  <th className="px-3 py-2 font-medium">{ui('Scheduled')}</th>
+                  <th className="px-3 py-2 font-medium">{ui('Completed')}</th>
+                  <th className="px-3 py-2 font-medium">{ui('Cancelled sessions')}</th>
                   {byDoctor.some((r) => typeof r.cancellation_rate === 'number') && (
-                    <th className="px-3 py-2 font-medium">Cancel rate</th>
+                    <th className="px-3 py-2 font-medium">{ui('Cancel rate')}</th>
                   )}
                   {byDoctor.some((r) => typeof r.rating === 'number') && (
-                    <th className="px-3 py-2 font-medium">Rating</th>
+                    <th className="px-3 py-2 font-medium">{ui('Rating')}</th>
                   )}
                 </tr>
               </thead>
@@ -356,7 +358,7 @@ export default function DoctorStatistics({
                       {row.name}
                       {!row.is_active && (
                         <span className="ms-2 text-xs text-amber-600">
-                          (inactive)
+                          ({ui('Inactive')})
                         </span>
                       )}
                     </td>
@@ -383,8 +385,7 @@ export default function DoctorStatistics({
             </table>
           </div>
           <p className="text-xs text-gray-500">
-            Cancelled sessions / cancel rate are factual counts — not doctor blame.
-            Capacity and utilization are not available from Backend.
+            {ui('Cancelled sessions / cancel rate are factual counts — not doctor blame. Capacity and utilization are not available from Backend.')}
           </p>
         </section>
       )}
@@ -392,15 +393,15 @@ export default function DoctorStatistics({
       {byCity.length > 0 && (
         <section className="space-y-4">
           <h4 className="text-base font-semibold text-gray-900 dark:text-white">
-            Demand vs Served Doctors by City
+            {ui('Demand vs Served Doctors by City')}
           </h4>
           <div className={KPI_STAT_GRID_CLASS}>
             {byCity.map((city) => (
               <KpiStatCard
                 key={`${city.city_id ?? 'unknown'}-${city.name}`}
-                title={city.name || 'unknown'}
+                title={city.name || ui('Unassigned')}
                 value={city.sessions_count}
-                subtitle={`${city.reservations_count} reservations · ${city.doctors_served_count} doctors served`}
+                subtitle={`${city.reservations_count} ${ui('reservations')} · ${city.doctors_served_count} ${ui('doctors served')}`}
                 icon={PiMapPinBold}
                 color="sky"
                 onClick={city.link ? () => navigateFromLink(city.link) : undefined}
@@ -408,7 +409,7 @@ export default function DoctorStatistics({
             ))}
           </div>
           <p className="text-xs text-gray-500">
-            Shows served demand only — not capacity or coverage.
+            {ui('Shows served demand only — not capacity or coverage.')}
           </p>
         </section>
       )}

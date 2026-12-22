@@ -124,6 +124,16 @@ export function formatUserActivityLogName(logName: string): string {
   return logName;
 }
 
+export function formatUserActivityEventLabel(
+  event: string | null | undefined
+): string {
+  if (event == null || event === '') return 'Uncategorized';
+  if (event === 'created') return 'Created event';
+  if (event === 'updated') return 'Updated event';
+  if (event === 'deleted') return 'Deleted event';
+  return event;
+}
+
 export function formatSourceCampaignLabel(value: string | null): string {
   if (value == null || value === '' || value === 'null') return 'No campaign';
   return value;

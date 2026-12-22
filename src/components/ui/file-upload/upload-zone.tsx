@@ -18,6 +18,7 @@ import { Text } from '@/components/ui/text';
 import cn from '@/utils/class-names';
 import UploadIcon from '@/components/shape/upload';
 import { FieldError } from '@/components/ui/field-error';
+import { UiString } from '@/components/ui/ui-string';
 import { endsWith } from 'lodash';
 
 interface UploadZoneProps {
@@ -139,7 +140,7 @@ export default function UploadZone({
         >
           <input {...getInputProps()} />
           <UploadIcon className="h-12 w-12" />
-          <Text className="text-base font-medium">Drop or select file</Text>
+          <Text className="text-base font-medium"><UiString value="Drop or select file" /></Text>
         </div>
 
         {!isEmpty(files) && !isEmpty(notUploadedItems) && (

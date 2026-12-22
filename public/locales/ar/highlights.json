@@ -1,5 +1,8 @@
 {
   "highlights_page_title": "الستوريز المميزة",
+  "highlights_page_description": "إدارة الستوريز المميزة الظاهرة في تطبيق الجوال",
+  "highlights_create_description": "إضافة ستوري جديد لتطبيق الجوال",
+  "highlights_edit_description": "تحديث بيانات الستوري وعناصره",
   "highlights_breadcrumb_home": "الرئيسية",
   "highlights_breadcrumb": "الستوريز",
   "highlights_no_permission_view": "ليس لديك صلاحية لعرض الستوريز.",

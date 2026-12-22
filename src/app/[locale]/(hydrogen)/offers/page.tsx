@@ -15,14 +15,7 @@ import { OFFER_PAGE_SIZE_KEY, OFFER_PAGE_SIZES } from '@/types/offer';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { PiArrowClockwise } from 'react-icons/pi';
-
-const pageHeader = {
-  title: 'Offers',
-  breadcrumb: [
-    { href: '/', name: 'Home' },
-    { name: 'Offers' },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 function defaultLimit() {
   if (typeof window === 'undefined') return '25';
@@ -33,7 +26,15 @@ function defaultLimit() {
 }
 
 export default function OffersPage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('offers_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('offers_title') },
+    ],
+  };
   const router = useRouter();
   const pathname = usePathname();
   const { permissions } = usePermissions();
@@ -105,7 +106,7 @@ export default function OffersPage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Manage promotional offers and packages"
+      description={t('offers_description')}
       icon={<PiTagDuotone />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -118,7 +119,7 @@ export default function OffersPage() {
       }}
       fileName="packages"
       header="excel"
-      createName="New Offer"
+      createName={t('offers_create')}
       createHref={access.create ? routes.offers.create : undefined}
       canCreate={access.create}
       canExport={access.export}

@@ -2,6 +2,7 @@
 
 import WidgetCard from '@/components/cards/widget-card';
 import cn from '@/utils/class-names';
+import { useUiString } from '@/hooks/use-ui-string';
 
 const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
 
@@ -27,6 +28,7 @@ export default function KpiBreakdownWidget({
   maxItems = 5,
   className,
 }: KpiBreakdownWidgetProps) {
+  const ui = useUiString();
   if (!items?.length) return null;
 
   const sorted = [...items].sort((a, b) => b.count - a.count);
@@ -35,8 +37,8 @@ export default function KpiBreakdownWidget({
 
   return (
     <WidgetCard
-      title={title}
-      description={description ?? `Total: ${total.toLocaleString()}`}
+      title={ui(title)}
+      description={description ? ui(description) : `${ui('Total')}: ${total.toLocaleString()}`}
       className={cn('flex h-full flex-col', className)}
     >
       <div className="mt-2 space-y-4">
@@ -47,7 +49,7 @@ export default function KpiBreakdownWidget({
             <div key={item.key} className="space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <span className="truncate text-sm font-medium capitalize text-gray-700 dark:text-gray-300">
-                  {item.label}
+                  {ui(item.label)}
                 </span>
                 <span className="shrink-0 text-sm font-semibold text-gray-900 dark:text-white">
                   {item.countNode ?? item.count.toLocaleString()}
@@ -63,7 +65,7 @@ export default function KpiBreakdownWidget({
                 />
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                {percentage.toFixed(1)}% of total
+                {percentage.toFixed(1)}% {ui('of total')}
               </p>
             </div>
           );

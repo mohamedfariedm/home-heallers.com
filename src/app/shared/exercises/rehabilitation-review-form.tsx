@@ -7,7 +7,7 @@ import {
   PiCheckCircle,
   PiNotePencil,
 } from 'react-icons/pi';
-import { Textarea } from 'rizzui';
+import { Textarea } from '@/components/ui/textarea';
 import { Form } from '@/components/ui/form';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Text } from '@/components/ui/text';

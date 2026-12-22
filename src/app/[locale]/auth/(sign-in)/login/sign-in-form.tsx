@@ -14,6 +14,7 @@ import { Form } from '@/components/ui/form';
 // import { Text } from '@/components/ui/text';
 import { routes } from '@/config/routes';
 import { loginSchema, LoginSchema } from '@/utils/validators/login.schema';
+import { useTranslation } from 'react-i18next';
 
 
 const initialValues: LoginSchema = {
@@ -23,6 +24,7 @@ const initialValues: LoginSchema = {
 };
 
 export default function SignInForm() {
+  const { t } = useTranslation('pages');
   //TODO: why we need to reset it here
   const [reset, setReset] = useState({});
   const { mutate: Login, isPending } = useLogin()
@@ -50,8 +52,8 @@ export default function SignInForm() {
             <Input
               type="email"
               size="lg"
-              label="Email"
-              placeholder="Enter your email"
+              label={t('login_email')}
+              placeholder={t('login_email_placeholder')}
               color="info"
               className="[&>label>span]:font-medium"
               inputClassName="text-sm"
@@ -59,8 +61,8 @@ export default function SignInForm() {
               error={errors.email?.message}
             />
             <Password
-              label="Password"
-              placeholder="Enter your password"
+              label={t('login_password')}
+              placeholder={t('login_password_placeholder')}
               size="lg"
               className="[&>label>span]:font-medium"
               inputClassName="text-sm"
@@ -71,7 +73,7 @@ export default function SignInForm() {
             <div className="flex items-center justify-between pb-2">
               <Checkbox
                 {...register('rememberMe')}
-                label="Remember Me"
+                label={t('login_remember')}
                 color="info"
                 variant="flat"
                 className="[&>label>span]:font-medium"
@@ -80,12 +82,12 @@ export default function SignInForm() {
                 href={routes.auth.forgotPassword1}
                 className="h-auto p-0 text-sm font-semibold text-blue underline transition-colors hover:text-gray-900 hover:no-underline"
               >
-                Forget Password?
+                {t('login_forgot')}
               </Link>
             </div>
             <Button className="w-full" isLoading={isPending} type="submit" size="lg" color="danger">
-              <span>Sign in</span>{' '}
-              <PiArrowRightBold className="ms-2 mt-0.5 h-6 w-6" />
+              <span>{t('login_submit')}</span>{' '}
+              <PiArrowRightBold className="ms-2 mt-0.5 h-6 w-6 rtl:rotate-180" />
             </Button>
           </div>
         )}

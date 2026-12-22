@@ -3,6 +3,7 @@
 import RcPagination, {
   PaginationProps as RcPaginationProps,
 } from 'rc-pagination';
+import { useTranslation } from 'react-i18next';
 import cn from '@/utils/class-names';
 import 'rc-pagination/assets/index.css';
 
@@ -183,6 +184,20 @@ export const localeDefault = {
   page_size: 'Page Size',
 };
 
+export const localeArabic = {
+  items_per_page: '/ صفحة',
+  jump_to: 'اذهب إلى',
+  jump_to_confirm: 'تأكيد',
+  page: 'صفحة',
+  prev_page: 'الصفحة السابقة',
+  next_page: 'الصفحة التالية',
+  prev_5: 'الصفحات الخمس السابقة',
+  next_5: 'الصفحات الخمس التالية',
+  prev_3: 'الصفحات الثلاث السابقة',
+  next_3: 'الصفحات الثلاث التالية',
+  page_size: 'حجم الصفحة',
+};
+
 export interface PaginationProps extends RcPaginationProps {
   /** Whether show outline or not */
   outline?: boolean;
@@ -223,9 +238,14 @@ export default function Pagination({
   className,
   ...props
 }: PaginationProps) {
+  const { i18n } = useTranslation();
+  const resolvedLocale =
+    locale ||
+    (i18n.language?.toLowerCase().startsWith('ar') ? localeArabic : localeDefault);
+
   return (
     <RcPagination
-      locale={locale || localeDefault}
+      locale={resolvedLocale}
       nextIcon={
         <NextIcon
           icon={nextIcon as React.ReactNode}

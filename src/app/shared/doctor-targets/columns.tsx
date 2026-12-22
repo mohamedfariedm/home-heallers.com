@@ -9,6 +9,7 @@ import TargetStatusBadge, {
   formatMoney,
 } from './status-badge';
 import type { DoctorTargetsPermissions } from './permissions';
+import { localeRangeArrow } from '@/utils/locale-range-arrow';
 import DoctorTargetRowActions from './row-actions';
 
 interface Columns {
@@ -59,7 +60,7 @@ export const getColumns = ({
     width: 180,
     render: (_: any, row: any) => (
       <span className="text-sm">
-        {row.start_date?.slice?.(0, 10) || '—'} → {row.end_date?.slice?.(0, 10) || '—'}
+        {row.start_date?.slice?.(0, 10) || '—'} {localeRangeArrow()} {row.end_date?.slice?.(0, 10) || '—'}
       </span>
     ),
   },

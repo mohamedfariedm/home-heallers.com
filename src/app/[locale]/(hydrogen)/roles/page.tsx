@@ -10,25 +10,21 @@ import Spinner from '@/components/ui/spinner';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { PiPackageDuotone } from 'react-icons/pi';
+import { useTranslation } from 'react-i18next';
 // export const metadata = {
 //   ...metaObject('Enhanced Table'),
 // };
 
-const pageHeader = {
-  title: 'Roles Management',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'roles',
-    },
-  ],
-};
-
 export default function RolesTablePage() {
+    const { t } = useTranslation('pages');
     const searchParams = useSearchParams()
+    const pageHeader = {
+      title: t('roles_title'),
+      breadcrumb: [
+        { href: '/', name: t('home') },
+        { name: t('roles_breadcrumb') },
+      ],
+    };
     const params = new URLSearchParams(searchParams)
     if(!params.get('page')) params.set('page', '1')
     if(!params.get('limit')) params.set('limit', '10')
@@ -40,13 +36,13 @@ export default function RolesTablePage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Manage user roles"
+      description={t('roles_description')}
       icon={<PiPackageDuotone />}
       breadcrumb={pageHeader.breadcrumb}
       data={{columns: selectedColumns.filter((column) => column !== 'checked' && column !== 'action').map((column: String) => column.replace(/\./g, '_').replace(/\s/g, '_')), rows: selectedRowKeys}}
       fileName="roles/index"
       header="Role,Created At"
-      createName='Create Role'
+      createName={t('roles_create')}
       // isLoading={isPermissionsLoading}
       customSize={ROLE_MODAL_CUSTOM_SIZE}
       createElementButton={<CreateRole />}

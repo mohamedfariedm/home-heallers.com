@@ -35,6 +35,7 @@ import { LANDING_PAGE_TEMPLATE_CATEGORIES } from '@/lib/landing-builder/landing-
 import { hasNestedBlockChildren, type CanvasBlock, type CanvasPage } from '@/types/landing-canvas';
 import cn from '@/utils/class-names';
 import { LandingBuilderAnimatedBackdrop } from '@/components/landing/builder/landing-builder-animated-backdrop';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   project: LandingProjectState;
@@ -67,6 +68,7 @@ function countBlocks(canvas: CanvasPage) {
 }
 
 export function ProjectPageList({ project, onChange, onOpenPage, onPreviewPage }: Props) {
+  const { t } = useTranslation('pages');
   const reduceMotion = useReducedMotion();
 
   const templateListVariants = useMemo(
@@ -251,11 +253,10 @@ export function ProjectPageList({ project, onChange, onOpenPage, onPreviewPage }
               </motion.div>
               <div>
                 <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-3xl">
-                  Landing pages
+                  {t('landing_builder_heading')}
                 </h1>
                 <p className="mt-1 max-w-xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-                  Start from a polished template or a blank canvas — edit blocks, locales, and SEO
-                  in one flow.
+                  {t('landing_builder_intro')}
                 </p>
               </div>
             </div>
@@ -276,8 +277,8 @@ export function ProjectPageList({ project, onChange, onOpenPage, onPreviewPage }
           >
             <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
             <Plus className="relative h-5 w-5" strokeWidth={2.25} />
-            <span className="relative">New page</span>
-            <ArrowRight className="relative h-4 w-4 opacity-80 transition-transform group-hover:translate-x-0.5" />
+            <span className="relative">{t('landing_builder_new_page')}</span>
+            <ArrowRight className="relative h-4 w-4 opacity-80 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
           </motion.button>
         </div>
       </motion.header>
@@ -322,19 +323,19 @@ export function ProjectPageList({ project, onChange, onOpenPage, onPreviewPage }
                           id="create-page-title"
                           className="text-lg font-bold tracking-tight text-zinc-900 dark:text-white"
                         >
-                          Create a page
+                          {t('landing_builder_create_page')}
                         </h2>
                         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                           {templatePickerStep === 'category'
-                            ? 'Name your page, choose a category, then pick a template.'
-                            : 'Pick a template in this category — you can change everything in the editor.'}
+                            ? t('landing_builder_create_hint_category')
+                            : t('landing_builder_create_hint_template')}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => resetCreateModal()}
                         className="rounded-xl p-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-white"
-                        aria-label="Close"
+                        aria-label={t('landing_builder_close')}
                       >
                         <X className="h-5 w-5" />
                       </button>
@@ -343,14 +344,14 @@ export function ProjectPageList({ project, onChange, onOpenPage, onPreviewPage }
                     <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6 sm:px-8">
                       <label className="block max-w-lg">
                         <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                          Page name
+                          {t('landing_builder_page_name')}
                         </span>
                         <input
                           className="mt-2 w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 shadow-inner outline-none ring-zinc-400/0 transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 dark:border-zinc-600 dark:bg-zinc-800/80 dark:text-white dark:focus:border-indigo-400"
                           value={newName}
                           onChange={(e) => setNewName(e.target.value)}
                           autoFocus
-                          placeholder="My landing page"
+                          placeholder={t('landing_builder_page_name_placeholder')}
                         />
                       </label>
 
@@ -364,7 +365,7 @@ export function ProjectPageList({ project, onChange, onOpenPage, onPreviewPage }
                             }}
                             className="mb-4 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/50"
                           >
-                            <ArrowLeft className="h-4 w-4" />
+                            <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
                             All categories
                           </button>
                         ) : null}
@@ -540,7 +541,7 @@ export function ProjectPageList({ project, onChange, onOpenPage, onPreviewPage }
                         onClick={() => resetCreateModal()}
                         className="rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
                       >
-                        Cancel
+                        {t('landing_builder_cancel')}
                       </button>
                       <motion.button
                         type="button"
@@ -548,15 +549,15 @@ export function ProjectPageList({ project, onChange, onOpenPage, onPreviewPage }
                         disabled={templatePickerStep === 'category'}
                         title={
                           templatePickerStep === 'category'
-                            ? 'Choose a category and a template first'
+                            ? t('landing_builder_choose_first')
                             : undefined
                         }
                         className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 disabled:pointer-events-none disabled:opacity-50"
                         whileHover={reduceMotion ? undefined : { scale: 1.02 }}
                         whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                       >
-                        Create &amp; open
-                        <ArrowRight className="h-4 w-4" />
+                        {t('landing_builder_create_open')}
+                        <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                       </motion.button>
                     </div>
                   </div>
@@ -595,9 +596,11 @@ export function ProjectPageList({ project, onChange, onOpenPage, onPreviewPage }
                   </span>
                 </div>
                 <p className="mt-2 pl-11 text-xs text-zinc-500 dark:text-zinc-400">
-                  Updated {formatDate(p.updatedAt)} ·{' '}
-                  {getPageCanvasEn(p).sections.length} sections ·{' '}
-                  {countBlocks(getPageCanvasEn(p))} blocks
+                  {t('landing_builder_updated', {
+                    date: formatDate(p.updatedAt),
+                    sections: getPageCanvasEn(p).sections.length,
+                    blocks: countBlocks(getPageCanvasEn(p)),
+                  })}
                 </p>
                 <p className="mt-1 pl-11 font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
                   /landing-builder/{p.slug}
@@ -610,7 +613,7 @@ export function ProjectPageList({ project, onChange, onOpenPage, onPreviewPage }
                   className="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white dark:bg-white dark:text-zinc-900"
                   whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                 >
-                  Open
+                  {t('landing_builder_open')}
                 </motion.button>
                 <motion.button
                   type="button"
@@ -619,17 +622,17 @@ export function ProjectPageList({ project, onChange, onOpenPage, onPreviewPage }
                   whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                 >
                   <ExternalLink className="h-3.5 w-3.5 opacity-70" />
-                  Preview
+                  {t('landing_builder_preview')}
                 </motion.button>
                 <motion.button
                   type="button"
                   onClick={() => duplicate(p.id)}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-4 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-800"
                   whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-                  title="Duplicate"
+                  title={t('landing_builder_duplicate')}
                 >
                   <Copy className="h-3.5 w-3.5" />
-                  Duplicate
+                  {t('landing_builder_duplicate')}
                 </motion.button>
                 <motion.button
                   type="button"
@@ -641,7 +644,7 @@ export function ProjectPageList({ project, onChange, onOpenPage, onPreviewPage }
                   whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  Delete
+                  {t('landing_builder_delete')}
                 </motion.button>
               </div>
             </motion.li>
@@ -654,8 +657,7 @@ export function ProjectPageList({ project, onChange, onOpenPage, onPreviewPage }
             animate={{ opacity: 1 }}
             className="mt-12 text-center text-sm text-zinc-500 dark:text-zinc-400"
           >
-            No pages yet — tap <span className="font-semibold text-indigo-600 dark:text-indigo-400">New page</span>{' '}
-            to begin.
+            {t('landing_builder_empty')}
           </motion.p>
         ) : null}
       </main>

@@ -16,6 +16,7 @@ import LookupColumnFilterPopover from '@/app/shared/lookup-column-filter-popover
 import { resolveLocalizedNameOrFallback } from '@/utils/resolve-localized-name';
 import { routes } from '@/config/routes';
 import { PiTicket } from 'react-icons/pi';
+import { UiString } from '@/components/ui/ui-string';
 
 interface Columns {
   data: any[];
@@ -200,7 +201,17 @@ export const getColumns = ({
     ),
     dataIndex: 'date_of_birth',
     key: 'date_of_birth',
-    render: (dob: string) => (dob ? new Date(dob).toLocaleDateString() : '—'),
+    render: (dob: string) => {
+      if (!dob) return '—';
+      const date = new Date(dob);
+      if (Number.isNaN(date.getTime())) return '—';
+      const locale =
+        typeof document !== 'undefined' &&
+        document.documentElement.lang?.startsWith('ar')
+          ? 'ar'
+          : 'en';
+      return date.toLocaleDateString(locale);
+    },
   },
   {
     title: <HeaderCell title="Blood Group" />,
@@ -238,7 +249,7 @@ export const getColumns = ({
     ),
     dataIndex: 'gender',
     key: 'gender',
-    render: (gender: string) => gender ?? '—',
+    render: (gender: string) => (gender ? <UiString value={gender} /> : '—'),
   },
   {
     title: <HeaderCell title="Insurance ID" />,
@@ -315,8 +326,8 @@ export const getColumns = ({
     dataIndex: 'status',
     key: 'status',
     render: (status: string | boolean) => {
-      if (status === true || status === 'active' || status === '1') return 'Active';
-      if (status === false || status === 'inactive' || status === '0') return 'Inactive';
+      if (status === true || status === 'active' || status === '1') return <UiString value="Active" />;
+      if (status === false || status === 'inactive' || status === '0') return <UiString value="Inactive" />;
       return status != null ? String(status) : '—';
     },
   },
@@ -331,8 +342,17 @@ export const getColumns = ({
     ),
     dataIndex: 'created_at',
     key: 'created_at',
-    render: (created_at: string) =>
-      created_at ? new Date(created_at).toLocaleString() : '—',
+    render: (created_at: string) => {
+      if (!created_at) return '—';
+      const date = new Date(created_at);
+      if (Number.isNaN(date.getTime())) return created_at;
+      const locale =
+        typeof document !== 'undefined' &&
+        document.documentElement.lang?.startsWith('ar')
+          ? 'ar'
+          : 'en';
+      return date.toLocaleString(locale);
+    },
   },
   {
     title: (
@@ -345,7 +365,16 @@ export const getColumns = ({
     ),
     dataIndex: 'updated_at',
     key: 'updated_at',
-    render: (updated_at: string) =>
-      updated_at ? new Date(updated_at).toLocaleString() : '—',
+    render: (updated_at: string) => {
+      if (!updated_at) return '—';
+      const date = new Date(updated_at);
+      if (Number.isNaN(date.getTime())) return updated_at;
+      const locale =
+        typeof document !== 'undefined' &&
+        document.documentElement.lang?.startsWith('ar')
+          ? 'ar'
+          : 'en';
+      return date.toLocaleString(locale);
+    },
   },
 ];

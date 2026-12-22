@@ -7,18 +7,19 @@ import Spinner from '@/components/ui/spinner';
 import ExercisesTable from '@/app/shared/exercises/table';
 import { useRehabilitationReviewCandidates } from '@/framework/exercises';
 import { routes } from '@/config/routes';
-
-const pageHeader = {
-  title: 'Rehabilitation Review',
-  breadcrumb: [
-    { href: '/', name: 'Home' },
-    { href: routes.exercises.index, name: 'Exercises' },
-    { name: 'Rehabilitation Review' },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function RehabilitationReviewPage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('rehab_review_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { href: routes.exercises.index, name: t('exercises_title') },
+      { name: t('rehab_review_title') },
+    ],
+  };
   const params = new URLSearchParams(searchParams);
   if (!params.get('page')) params.set('page', '1');
   if (!params.get('limit')) params.set('limit', '20');

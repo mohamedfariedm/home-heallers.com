@@ -9,6 +9,7 @@ import { useMedia } from '@/hooks/use-media';
 import DateFiled from '@/components/controlled-table/date-field';
 import StatusField from '@/components/controlled-table/status-field';
 import { formatDate } from '@/utils/format-date';
+import { useTranslation } from 'react-i18next';
 
 const statusOptions = [
   {
@@ -44,6 +45,7 @@ export default function FilterElement({
   updateFilter,
   handleReset,
 }: FilterElementProps) {
+  const { t } = useTranslation();
   const isMediumScreen = useMedia('(max-width: 1024px)', false);
 
   return (
@@ -51,7 +53,7 @@ export default function FilterElement({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
         {/* 🧾 Invoice Number */}
         <Input
-          placeholder="Invoice Number"
+          placeholder={t('tables:invoice_number', 'Invoice Number')}
           className="h-9 w-full"
           value={filters['invoice_number'] ?? ''}
           onChange={(e) => updateFilter('invoice_number', e.target.value)}
@@ -59,31 +61,42 @@ export default function FilterElement({
 
         {/* 👩 Customer Name */}
         <Input
-          placeholder="Customer Name"
+          placeholder={t('tables:customer_name', 'Customer Name')}
           className="h-9 w-full"
           value={filters['customer_name'] ?? ''}
           onChange={(e) => updateFilter('customer_name', e.target.value)}
         />
 
         <Input
-          placeholder="Category Name"
+          placeholder={t('tables:category_name', 'Category Name')}
           className="h-9 w-full"
           value={filters['category_name'] ?? ''}
           onChange={(e) => updateFilter('category_name', e.target.value)}
         />
 
-        {/* 🗓️ Invoice Date */}
+        {/* 🗓️ Invoice date range */}
         <DateFiled
           className="w-full"
-          placeholderText="Invoice Date"
+          placeholderText={t('shared_date_from', 'Date From')}
           selected={
-            filters['invoice_date']
-              ? new Date(filters['invoice_date'])
-              : undefined
+            filters['date_from'] ? new Date(filters['date_from']) : undefined
           }
           onChange={(date: Date | null) =>
             updateFilter(
-              'invoice_date',
+              'date_from',
+              date ? formatDate(date, 'YYYY-MM-DD') : ''
+            )
+          }
+        />
+        <DateFiled
+          className="w-full"
+          placeholderText={t('shared_date_to', 'Date To')}
+          selected={
+            filters['date_to'] ? new Date(filters['date_to']) : undefined
+          }
+          onChange={(date: Date | null) =>
+            updateFilter(
+              'date_to',
               date ? formatDate(date, 'YYYY-MM-DD') : ''
             )
           }
@@ -114,7 +127,8 @@ export default function FilterElement({
             className="h-9 w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium"
             variant="outline"
           >
-            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear Filters
+            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+            {t('shared_clear_filters', 'Clear Filters')}
           </Button>
         </div>
       </div>

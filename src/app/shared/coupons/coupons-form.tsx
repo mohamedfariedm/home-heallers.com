@@ -1,4 +1,6 @@
 'use client';
+
+import { useUiString } from '@/hooks/use-ui-string';
 import {
   ModalFormHeader,
   ModalFormFooter,
@@ -70,6 +72,7 @@ import {
 } from '@/utils/coupon-payload';
 import type { CouponInsuranceFilter } from '@/types/coupon';
 import cn from '@/utils/class-names';
+import { UiString } from '@/components/ui/ui-string';
 
 type CouponTabId = 'general' | 'schedule' | 'audience' | 'targeting';
 
@@ -109,7 +112,7 @@ function CouponEnumSelect<T extends string>({
   return (
     <div>
       <label className="mb-1.5 block text-sm font-medium text-gray-900">
-        {label}
+        <UiString value={label} />
       </label>
       <select
         value={value}
@@ -150,7 +153,7 @@ function CouponPortalSelect({
   return (
     <div>
       <label className="mb-1.5 block text-sm font-medium text-gray-900">
-        {label}
+        <UiString value={label} />
       </label>
       <Select
         options={options}
@@ -180,7 +183,7 @@ const CountedInput = forwardRef<
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <span className="text-sm font-medium text-gray-900">{label}</span>
+        <span className="text-sm font-medium text-gray-900"><UiString value={label} /></span>
         <span
           className={cn(
             'text-xs tabular-nums',
@@ -314,6 +317,7 @@ function GeneralTab({
   linkedClient,
   originalCode = '',
 }: FormFieldsProps) {
+  const ui = useUiString();
   const watchType = watch('type');
   const codeValue = watch('code') ?? '';
   const savedCode = originalCode.trim();
@@ -362,7 +366,7 @@ function GeneralTab({
           label="Coupon Code"
           {...register('code')}
           error={errors.code?.message}
-          placeholder="SAVE20"
+          placeholder={ui('SAVE20')}
           {...(codeValue.length <= COUPON_CODE_MAX
             ? { maxLength: COUPON_CODE_MAX }
             : {})}
@@ -486,7 +490,7 @@ function GeneralTab({
             step="0.01"
             {...register('max_discount')}
             error={errors.max_discount?.message}
-            placeholder="Optional"
+            placeholder={ui('Optional')}
           />
         )}
         {watchType === 'free_delivery' && (
@@ -502,9 +506,7 @@ function GeneralTab({
         )}
         {watchType === 'free_service' && (
           <div className="col-span-full">
-            <label className="mb-1.5 block text-sm font-medium text-gray-900">
-              Free services
-            </label>
+            <label className="mb-1.5 block text-sm font-medium text-gray-900"><UiString value="Free services" /></label>
             <Controller
               control={control}
               name="free_service_ids"
@@ -522,7 +524,7 @@ function GeneralTab({
                     )
                   }
                   {...selectMenuPortal}
-                  placeholder="Select services to make free"
+                  placeholder={ui('Select services to make free')}
                 />
               )}
             />
@@ -545,6 +547,7 @@ function GeneralTab({
 }
 
 function ScheduleTab({ register, control, errors }: FormFieldsProps) {
+  const ui = useUiString();
   return (
     <div className="space-y-5">
       <TabPanelCard
@@ -556,9 +559,7 @@ function ScheduleTab({ register, control, errors }: FormFieldsProps) {
           name="starts_at"
           render={({ field }) => (
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-900">
-                Starts at
-              </label>
+              <label className="mb-1.5 block text-sm font-medium text-gray-900"><UiString value="Starts at" /></label>
               <DatePicker
                 selected={field.value ?? undefined}
                 onChange={(date) => field.onChange(date ?? null)}
@@ -575,9 +576,7 @@ function ScheduleTab({ register, control, errors }: FormFieldsProps) {
           name="ends_at"
           render={({ field }) => (
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-900">
-                Ends at
-              </label>
+              <label className="mb-1.5 block text-sm font-medium text-gray-900"><UiString value="Ends at" /></label>
               <DatePicker
                 selected={field.value ?? undefined}
                 onChange={(date) => field.onChange(date ?? null)}
@@ -605,14 +604,14 @@ function ScheduleTab({ register, control, errors }: FormFieldsProps) {
           type="number"
           {...register('max_redemptions')}
           error={errors.max_redemptions?.message}
-          placeholder="Unlimited"
+          placeholder={ui('Unlimited')}
         />
         <Input
           label="Daily limit"
           type="number"
           {...register('daily_limit')}
           error={errors.daily_limit?.message}
-          placeholder="Unlimited"
+          placeholder={ui('Unlimited')}
         />
         <Input
           label="Per-client limit"
@@ -639,6 +638,7 @@ function AudienceTab({
   categoryOptions,
   isCategoriesLoading,
 }: FormFieldsProps) {
+  const ui = useUiString();
   const watchFirstBookingScope = watch('first_booking_scope');
 
   return (
@@ -679,7 +679,7 @@ function AudienceTab({
           render={({ field }) => (
             <CouponPortalSelect
               label="First booking category"
-              placeholder="Select category"
+              placeholder={ui('Select category')}
               options={categoryOptions.map((c) => ({
                 value: c.value,
                 label: c.label,
@@ -711,6 +711,7 @@ function TargetingTab({
   insuranceTypes,
   setInsuranceTypes,
 }: FormFieldsProps) {
+  const ui = useUiString();
   return (
     <div className="space-y-5">
       <TabPanelCard
@@ -718,9 +719,7 @@ function TargetingTab({
         description="Empty selections mean no restriction"
       >
         <div className="col-span-full">
-          <label className="mb-1.5 block text-sm font-medium text-gray-900">
-            Services
-          </label>
+          <label className="mb-1.5 block text-sm font-medium text-gray-900"><UiString value="Services" /></label>
           <Text className="mb-2 text-xs text-gray-500">
             Order must include at least one selected service
           </Text>
@@ -741,15 +740,13 @@ function TargetingTab({
                   )
                 }
                 {...selectMenuPortal}
-                placeholder="All services"
+                placeholder={ui('All services')}
               />
             )}
           />
         </div>
         <div className="col-span-full">
-          <label className="mb-1.5 block text-sm font-medium text-gray-900">
-            Cities
-          </label>
+          <label className="mb-1.5 block text-sm font-medium text-gray-900"><UiString value="Cities" /></label>
           <Controller
             control={control}
             name="city_ids"
@@ -767,15 +764,13 @@ function TargetingTab({
                   )
                 }
                 {...selectMenuPortal}
-                placeholder="All cities"
+                placeholder={ui('All cities')}
               />
             )}
           />
         </div>
         <div className="col-span-full">
-          <label className="mb-1.5 block text-sm font-medium text-gray-900">
-            Countries
-          </label>
+          <label className="mb-1.5 block text-sm font-medium text-gray-900"><UiString value="Countries" /></label>
           <Controller
             control={control}
             name="country_ids"
@@ -793,7 +788,7 @@ function TargetingTab({
                   )
                 }
                 {...selectMenuPortal}
-                placeholder="All countries"
+                placeholder={ui('All countries')}
               />
             )}
           />
@@ -805,9 +800,7 @@ function TargetingTab({
         description="Restrict by phone, tier, or insurance"
       >
         <div className="col-span-full">
-          <label className="mb-1.5 block text-sm font-medium text-gray-900">
-            Phone whitelist
-          </label>
+          <label className="mb-1.5 block text-sm font-medium text-gray-900"><UiString value="Phone whitelist" /></label>
           <Controller
             control={control}
             name="phone_numbers"
@@ -823,16 +816,14 @@ function TargetingTab({
                     selected ? selected.map((s) => s.value) : []
                   )
                 }
-                placeholder="Type a number and press Enter"
+                placeholder={ui('Type a number and press Enter')}
                 {...selectMenuPortal}
               />
             )}
           />
         </div>
         <div className="col-span-full">
-          <label className="mb-1.5 block text-sm font-medium text-gray-900">
-            Patient segments
-          </label>
+          <label className="mb-1.5 block text-sm font-medium text-gray-900"><UiString value="Patient segments" /></label>
           <Controller
             control={control}
             name="patient_segments"
@@ -849,7 +840,7 @@ function TargetingTab({
                   )
                 }
                 {...selectMenuPortal}
-                placeholder="All segments"
+                placeholder={ui('All segments')}
               />
             )}
           />
@@ -857,9 +848,7 @@ function TargetingTab({
         <div className="col-span-full space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <label className="text-sm font-medium text-gray-900">
-                Insurance filters
-              </label>
+              <label className="text-sm font-medium text-gray-900"><UiString value="Insurance filters" /></label>
               <Text className="text-xs text-gray-500">
                 Match by insurance ID and/or company name
               </Text>
@@ -917,7 +906,7 @@ function TargetingTab({
                     };
                     setInsuranceTypes(next);
                   }}
-                  placeholder="Optional"
+                  placeholder={ui('Optional')}
                 />
                 <Button
                   type="button"
@@ -1176,7 +1165,7 @@ export default function CreateOrUpdateCoupon({
                 </div>
                 <div>
                   <Title as="h4" className="text-lg font-bold text-gray-900">
-                    {initValues ? 'Update Coupon' : 'Create Coupon'}
+                    <UiString value={initValues ? 'Update Coupon' : 'Create Coupon'} />
                   </Title>
                   <div className="mt-0.5 flex items-center gap-2">
                     {codePreview && (
@@ -1185,7 +1174,7 @@ export default function CreateOrUpdateCoupon({
                       </span>
                     )}
                     <Badge color={isActive ? 'success' : 'danger'}>
-                      {isActive ? 'Active' : 'Inactive'}
+                      <UiString value={isActive ? 'Active' : 'Inactive'} />
                     </Badge>
                     {isGlobal && <Badge color="info">Global</Badge>}
                   </div>

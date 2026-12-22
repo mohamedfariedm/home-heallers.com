@@ -10,8 +10,10 @@ import { useState, useEffect } from 'react';
 import { Sparkles } from 'lucide-react';
 import { PiBrowserDuotone } from 'react-icons/pi';
 import cn from '@/utils/class-names';
+import { useTranslation } from 'react-i18next';
 
 export default function LandingPagesPage() {
+  const { t } = useTranslation('pages');
   const { data, isLoading } = useSettings();
   const { mutate: update, isPending } = useUpdateSettings();
   
@@ -201,14 +203,14 @@ export default function LandingPagesPage() {
 
   return (
     <AdminPageShell
-      title="Landing Pages"
-      description="Create and manage your landing pages with customizable sections"
+      title={t('landing_pages_title')}
+      description={t('landing_pages_description')}
       icon={<PiBrowserDuotone />}
       status={
         isPending ? (
           <div className="flex items-center gap-2 text-sm text-[#143087]">
             <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-[#143087]" />
-            Saving…
+            {t('settings_saving')}
           </div>
         ) : null
       }
@@ -222,7 +224,7 @@ export default function LandingPagesPage() {
           title="Create a landing page with all section types"
         >
           <Sparkles className="h-4 w-4" />
-          <span>Create Complete Landing Page</span>
+          <span>{t('landing_pages_create_complete')}</span>
         </button>
       }
     >

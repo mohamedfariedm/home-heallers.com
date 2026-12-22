@@ -9,6 +9,11 @@ import { ExtractProps } from '@/components/ui/table';
 import cn from '@/utils/class-names';
 import { PiCaretUpDown } from 'react-icons/pi';
 import { FieldError } from '@/components/ui/field-error';
+import { useTranslation } from 'react-i18next';
+import {
+  translateUiNode,
+  translateUiString,
+} from '@/utils/translate-ui-string';
 import {
   type Placement,
   FloatingPortal,
@@ -302,6 +307,7 @@ export default function SelectBox<OptionType extends SelectOption>({
   emptyText = 'Nothing found.',
   ...props
 }: SelectBoxProps<OptionType>) {
+  const { t } = useTranslation('forms');
   const [ref, { width }] = useElementSize();
   const { x, y, refs, strategy } = useFloating({
     placement,
@@ -357,7 +363,7 @@ export default function SelectBox<OptionType extends SelectOption>({
                   labelClassName
                 )}
               >
-                {label}
+                {translateUiNode(label, t)}
                 {isRequired && (
                   <span className="ms-1 font-medium text-red-light">*</span>
                 )}
@@ -414,13 +420,13 @@ export default function SelectBox<OptionType extends SelectOption>({
                     <>
                       {selectedOptions.length === 0 ? (
                         <span className="truncate text-gray-500">
-                          {placeholder}
+                          {translateUiString(placeholder, t)}
                         </span>
                       ) : (
                         <>
                           {collapsed.shown.map((opt) => (
                             <Chip key={String(opt.value)}>
-                              {opt.label ?? opt.name}
+                              {translateUiNode(opt.label ?? opt.name, t)}
                             </Chip>
                           ))}
                           {collapsed.hidden.length > 0 && (
@@ -440,7 +446,28 @@ export default function SelectBox<OptionType extends SelectOption>({
                         emptyValue && 'text-gray-500 dark:text-gray-400'
                       )}
                     >
-                      {emptyValue ? placeholder : displayValue(value)}
+                      {emptyValue
+                        ? translateUiString(placeholder, t)
+                        : translateUiNode(
+                            (() => {
+                              const shown = displayValue(value);
+                              if (
+                                (isString(shown) || isNumber(shown)) &&
+                                Array.isArray(options)
+                              ) {
+                                const match = options.find(
+                                  (option) =>
+                                    option.value === shown ||
+                                    String(option.value) === String(shown)
+                                );
+                                if (match) {
+                                  return match.label ?? match.name ?? shown;
+                                }
+                              }
+                              return shown;
+                            })(),
+                            t
+                          )}
                     </span>
                   )}
                 </div>
@@ -491,7 +518,7 @@ export default function SelectBox<OptionType extends SelectOption>({
                           'h-auto py-2'
                         )}
                       >
-                        {emptyText}
+                        {translateUiString(emptyText, t)}
                       </li>
                     ) : (
                       options.map((option) => (
@@ -513,7 +540,7 @@ export default function SelectBox<OptionType extends SelectOption>({
                           }
                           value={getOptionValue(option)}
                         >
-                          {getOptionDisplayValue(option)}
+                          {translateUiNode(getOptionDisplayValue(option), t)}
                         </Listbox.Option>
                       ))
                     )}
@@ -527,11 +554,15 @@ export default function SelectBox<OptionType extends SelectOption>({
 
       {!error && helperText && (
         <FieldHelperText size={size} className={helperClassName}>
-          {helperText}
+          {translateUiNode(helperText, t)}
         </FieldHelperText>
       )}
       {error && (
-        <FieldError size={size} error={error} className={errorClassName} />
+        <FieldError
+          size={size}
+          error={translateUiString(error, t)}
+          className={errorClassName}
+        />
       )}
     </div>
   );

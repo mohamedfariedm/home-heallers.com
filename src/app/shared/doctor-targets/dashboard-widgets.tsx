@@ -24,6 +24,7 @@ import {
   formatAchievement,
   formatMoney,
 } from './status-badge';
+import { useUiString } from '@/hooks/use-ui-string';
 
 export default function DoctorTargetsDashboardWidgets({
   className,
@@ -31,6 +32,7 @@ export default function DoctorTargetsDashboardWidgets({
   className?: string;
 }) {
   const { data, isLoading, isError, error } = useDoctorTargetsDashboard();
+  const ui = useUiString();
   const metrics = data?.data ?? data ?? {};
   const counts = metrics?.counts_by_status ?? {};
 
@@ -45,7 +47,7 @@ export default function DoctorTargetsDashboardWidgets({
   if (isError) {
     return (
       <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-900/20 dark:text-red-300">
-        {(error as Error)?.message || 'Failed to load dashboard metrics'}
+        {(error as Error)?.message || ui('Failed to load dashboard metrics')}
       </div>
     );
   }

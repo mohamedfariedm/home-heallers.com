@@ -7,6 +7,7 @@ import DoctorProfileView from '@/app/shared/doctors/profile';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { PiArrowLeftBold } from 'react-icons/pi';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export default function DoctorProfilePage() {
   const params = useParams();
@@ -23,6 +24,7 @@ export default function DoctorProfilePage() {
   );
   const { data, isLoading, isFetching } = useDoctor(id, historyFilters);
 
+  const { t } = useTranslation('pages');
   const doctor = useMemo(() => {
     if (!data) return null;
     return Array.isArray(data?.data) ? data.data[0] : (data?.data ?? data);
@@ -35,11 +37,11 @@ export default function DoctorProfilePage() {
           size="sm"
           variant="outline"
           onClick={() => router.back()}
-          aria-label="Back"
+          aria-label={t('back', 'Back')}
         >
-          <PiArrowLeftBold className="h-4 w-4" />
+          <PiArrowLeftBold className="h-4 w-4 rtl:rotate-180" />
         </ActionIcon>
-        <h1 className="text-lg font-semibold">Doctor profile</h1>
+        <h1 className="text-lg font-semibold">{t('doctor_profile', 'Doctor profile')}</h1>
       </div>
 
       {isLoading && !doctor ? (

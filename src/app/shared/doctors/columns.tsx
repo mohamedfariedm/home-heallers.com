@@ -18,7 +18,22 @@ import LookupColumnFilterPopover from '@/app/shared/lookup-column-filter-popover
 import { resolveLocalizedNameOrFallback } from '@/utils/resolve-localized-name';
 import { routes } from '@/config/routes';
 import { PiToggleLeft, PiToggleRight } from 'react-icons/pi';
+import { UiString } from '@/components/ui/ui-string';
+import { useUiString } from '@/hooks/use-ui-string';
 import { isActiveDoctor } from '@/framework/doctors';
+
+function LanguagesCell({ value }: { value: string }) {
+  const ui = useUiString();
+  return (
+    <>
+      {value
+        .split(',')
+        .map((part) => ui(part.trim()))
+        .filter(Boolean)
+        .join(', ')}
+    </>
+  );
+}
 
 interface Columns {
   data: any[];
@@ -179,7 +194,7 @@ export const getColumns = ({
     key: 'doctor_role',
     render: (doctor_role: string) => (
       <Badge variant="outline" className="capitalize">
-        {doctor_role ?? '—'}
+        {doctor_role ? <UiString value={doctor_role} /> : '—'}
       </Badge>
     ),
   },
@@ -194,7 +209,8 @@ export const getColumns = ({
     ),
     dataIndex: 'department',
     key: 'department',
-    render: (department: string) => department ?? '—',
+    render: (department: string) =>
+      department ? <UiString value={department} /> : '—',
   },
   {
     title: (
@@ -207,7 +223,8 @@ export const getColumns = ({
     ),
     dataIndex: 'specialized_in',
     key: 'specialized_in',
-    render: (specialized_in: string) => specialized_in ?? '—',
+    render: (specialized_in: string) =>
+      specialized_in ? <UiString value={specialized_in} /> : '—',
   },
   {
     title: (
@@ -256,15 +273,15 @@ export const getColumns = ({
     key: 'employment_type',
     render: (employment_type: string | null, row: any) => {
       if (employment_type === 'full_time') {
-        return <Badge variant="outline">Full time</Badge>;
+        return <Badge variant="outline"><UiString value="Full time" /></Badge>;
       }
       if (employment_type === 'part_time') {
         return (
           <div className="flex flex-col gap-1">
-            <Badge variant="outline">Part time</Badge>
+            <Badge variant="outline"><UiString value="Part time" /></Badge>
             {row?.part_time_session_price != null && (
               <span className="text-xs text-gray-500">
-                {row.part_time_session_price} SAR / session
+                {row.part_time_session_price} <UiString value="SAR / session" />
               </span>
             )}
           </div>
@@ -272,7 +289,7 @@ export const getColumns = ({
       }
       return (
         <Badge color="warning" variant="outline">
-          Not set
+          <UiString value="Not set" />
         </Badge>
       );
     },
@@ -281,7 +298,12 @@ export const getColumns = ({
     title: <HeaderCell title="Experience" />,
     dataIndex: 'experience',
     key: 'experience',
-    render: (experience: number) => `${experience} years` ?? '—',
+    render: (experience: number) =>
+      experience == null ? '—' : (
+        <>
+          {experience} <UiString value="years" />
+        </>
+      ),
   },
   {
     title: (
@@ -323,7 +345,7 @@ export const getColumns = ({
     key: 'gender',
     render: (gender: string) => (
       <Badge >
-        {gender ? gender.charAt(0).toUpperCase() + gender.slice(1) : '—'}
+        {gender ? <UiString value={gender} /> : '—'}
       </Badge>
     ),
   },
@@ -343,7 +365,8 @@ export const getColumns = ({
     title: <HeaderCell title="Classification" />,
     dataIndex: 'classification',
     key: 'classification',
-    render: (classification: string) => classification ?? '—',
+    render: (classification: string) =>
+      classification ? <UiString value={classification} /> : '—',
   },
   {
     title: <HeaderCell title="Medical School" />,
@@ -404,12 +427,12 @@ export const getColumns = ({
       return (
         <div className="flex items-center gap-2">
           <Badge color={isActive ? 'success' : 'danger'}>
-            {isActive ? 'Active' : 'Inactive'}
+            {isActive ? <UiString value="Active" /> : <UiString value="Inactive" />}
           </Badge>
           {onToggleStatus && (
             <Tooltip
               size="sm"
-              content={() => (isActive ? 'Deactivate doctor' : 'Activate doctor')}
+              content={() => (isActive ? <UiString value="Deactivate doctor" /> : <UiString value="Activate doctor" />)}
               placement="top"
               color="invert"
             >
@@ -437,7 +460,12 @@ export const getColumns = ({
     title: <HeaderCell title="Languages" />,
     dataIndex: 'languages_spoken',
     key: 'languages_spoken',
-    render: (languages_spoken: string) => languages_spoken ?? '—',
+    render: (languages_spoken: string) =>
+      languages_spoken ? (
+        <LanguagesCell value={languages_spoken} />
+      ) : (
+        '—'
+      ),
   },
   {
     title: (
@@ -450,6 +478,16 @@ export const getColumns = ({
     ),
     dataIndex: 'created_at',
     key: 'created_at',
-    render: (created_at: string) => new Date(created_at).toLocaleString(),
+    render: (created_at: string) => {
+      if (!created_at) return '—';
+      const date = new Date(created_at);
+      if (Number.isNaN(date.getTime())) return created_at;
+      const locale =
+        typeof document !== 'undefined' &&
+        document.documentElement.lang?.startsWith('ar')
+          ? 'ar'
+          : 'en';
+      return date.toLocaleString(locale);
+    },
   },
 ];

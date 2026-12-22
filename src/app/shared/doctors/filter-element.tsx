@@ -7,59 +7,28 @@ import { Button } from '@/components/ui/button';
 import StatusField from '@/components/controlled-table/status-field';
 import { Text } from '@/components/ui/text';
 import { useMedia } from '@/hooks/use-media';
+import { useTranslation } from 'react-i18next';
 
 const statusOptions = [
-  {
-    value: 'active',
-    name: 'active',
-    label: (
-      <div className="flex items-center">
-        <Text className="ms-2 font-medium">ACTIVE</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'inactive',
-    name: 'inactive',
-    label: (
-      <div className="flex items-center">
-        <Text className="ms-2 font-medium">INACTIVE</Text>
-      </div>
-    ),
-  },
+  { value: 'active', name: 'active', label: 'Active' },
+  { value: 'inactive', name: 'inactive', label: 'Inactive' },
 ];
 
 const genderOptions = [
-  {
-    value: 'male',
-    name: 'male',
-    label: (
-      <div className="flex items-center">
-        <Text className="ms-2 font-medium">MALE</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'female',
-    name: 'female',
-    label: (
-      <div className="flex items-center">
-        <Text className="ms-2 font-medium">FEMALE</Text>
-      </div>
-    ),
-  },
+  { value: 'male', name: 'male', label: 'Male' },
+  { value: 'female', name: 'female', label: 'Female' },
 ];
 
 const doctorRoleOptions = [
-  { value: 'Consultant', name: 'Consultant', label: <Text className="ms-2 font-medium">CONSULTANT</Text> },
-  { value: 'Specialist', name: 'Specialist', label: <Text className="ms-2 font-medium">SPECIALIST</Text> },
-  { value: 'Resident', name: 'Resident', label: <Text className="ms-2 font-medium">RESIDENT</Text> },
-  { value: 'Intern', name: 'Intern', label: <Text className="ms-2 font-medium">INTERN</Text> },
+  { value: 'Consultant', name: 'Consultant', label: 'Consultant' },
+  { value: 'Specialist', name: 'Specialist', label: 'Specialist' },
+  { value: 'Resident', name: 'Resident', label: 'Resident' },
+  { value: 'Intern', name: 'Intern', label: 'Intern' },
 ];
 
 const employmentTypeFilterOptions = [
-  { value: 'full_time', name: 'full_time', label: <Text className="ms-2 font-medium">FULL TIME</Text> },
-  { value: 'part_time', name: 'part_time', label: <Text className="ms-2 font-medium">PART TIME</Text> },
+  { value: 'full_time', name: 'full_time', label: 'Full time' },
+  { value: 'part_time', name: 'part_time', label: 'Part time' },
 ];
 
 type FilterElementProps = {
@@ -80,6 +49,7 @@ export default function FilterElement({
   onClearDates,
   currentDates,
 }: FilterElementProps) {
+  const { t } = useTranslation();
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   const [dateFrom, setDateFrom] = useState(currentDates?.date_from || '');
   const [dateTo, setDateTo] = useState(currentDates?.date_to || '');
@@ -129,8 +99,8 @@ export default function FilterElement({
         displayValue={(selected: string) =>
           statusOptions.find((option) => option.value === selected)?.label ?? selected
         }
-        placeholder="Select status"
-        label="Status"
+        placeholder={t('shared_select_status', 'Select status')}
+        label={t('shared_status', 'Status')}
         labelClassName="font-medium text-gray-700"
       />
 
@@ -184,7 +154,7 @@ export default function FilterElement({
           type="date"
           value={dateFrom}
           onChange={(e) => handleDateChange('date_from', e.target.value)}
-          placeholder="Date From"
+          placeholder={t('shared_date_from', 'Date From')}
           className="w-40"
           inputClassName="border-gray-200 dark:border-gray-700 focus:ring-[#143087] rounded-lg h-8 text-xs"
         />
@@ -192,7 +162,7 @@ export default function FilterElement({
           type="date"
           value={dateTo}
           onChange={(e) => handleDateChange('date_to', e.target.value)}
-          placeholder="Date To"
+          placeholder={t('shared_date_to', 'Date To')}
           className="w-40"
           inputClassName="border-gray-200 dark:border-gray-700 focus:ring-[#143087] rounded-lg h-8 text-xs"
         />
@@ -205,7 +175,7 @@ export default function FilterElement({
           className="h-8 bg-gray-200/70"
           variant="flat"
         >
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear
+          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> {t('shared_clear_filters', 'Clear Filters')}
         </Button>
       )}
     </>

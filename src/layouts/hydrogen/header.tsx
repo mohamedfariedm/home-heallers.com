@@ -13,6 +13,7 @@ import { useIsMounted } from '@/hooks/use-is-mounted';
 import { useWindowScroll } from '@/hooks/use-window-scroll';
 import SettingsButton from '@/components/settings/settings-button';
 import LanguageChanger from '@/components/LanguageChanger';
+import { useUiString } from '@/hooks/use-ui-string';
 import SupportChatButton from '@/layouts/support-chat-button';
 
 function HeaderMenuRight() {
@@ -28,6 +29,7 @@ function HeaderMenuRight() {
 }
 
 export default function Header() {
+  const ui = useUiString();
   const isMounted = useIsMounted();
   const windowScroll = useWindowScroll();
   return (
@@ -49,7 +51,7 @@ export default function Header() {
         />
         <Link
           href={'/'}
-          aria-label="Site Logo"
+          aria-label={ui('Site Logo')}
           className="me-4 w-9 shrink-0 lg:me-5 xl:hidden"
         >
           <Logo iconOnly={true} />

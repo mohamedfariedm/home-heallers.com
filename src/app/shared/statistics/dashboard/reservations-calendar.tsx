@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
+import 'dayjs/locale/ar';
 import { Calendar, dayjsLocalizer, type View } from 'react-big-calendar';
 import {
   PiCalendarBlankBold,
@@ -369,7 +370,7 @@ function SessionDetailModal({
           className="flex-[1.4] rounded-xl"
         >
           View full reservation
-          <PiArrowRightBold className="ms-1.5 h-4 w-4" />
+          <PiArrowRightBold className="ms-1.5 h-4 w-4 rtl:rotate-180" />
         </Button>
       </div>
     </div>
@@ -406,8 +407,13 @@ export default function ReservationsCalendar({
   /** Shared dashboard filters — doctor + date range seed the calendar. */
   filters?: StatisticsFilters;
 }) {
-  const { t } = useTranslation('statistics');
+  const { t, i18n } = useTranslation('statistics');
   const { openModal } = useModal();
+  const calendarLocale = i18n.language?.toLowerCase().startsWith('ar') ? 'ar' : 'en';
+
+  useEffect(() => {
+    dayjs.locale(calendarLocale);
+  }, [calendarLocale]);
   const [currentDate, setCurrentDate] = useState(() => {
     const anchor = filters?.date_to || filters?.date_from;
     const d = anchor ? dayjs(anchor) : dayjs();
@@ -636,7 +642,7 @@ export default function ReservationsCalendar({
                   onClick={() => shiftMonth(-1)}
                   aria-label={t('cal_prev_month', 'Previous month')}
                 >
-                  <PiCaretLeftBold className="h-4 w-4" />
+                  <PiCaretLeftBold className="h-4 w-4 rtl:rotate-180" />
                 </Button>
                 <Button
                   variant="outline"
@@ -653,7 +659,7 @@ export default function ReservationsCalendar({
                   onClick={() => shiftMonth(1)}
                   aria-label={t('cal_next_month', 'Next month')}
                 >
-                  <PiCaretRightBold className="h-4 w-4" />
+                  <PiCaretRightBold className="h-4 w-4 rtl:rotate-180" />
                 </Button>
               </div>
 
@@ -765,6 +771,7 @@ export default function ReservationsCalendar({
           ) : (
             <Calendar
               localizer={localizer}
+              culture={calendarLocale}
               events={events}
               date={currentDate}
               view={view}

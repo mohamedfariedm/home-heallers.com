@@ -12,6 +12,8 @@ import AdminPageShell, {
   adminSecondaryButtonClass,
 } from '@/components/ui/admin-page-shell';
 import cn from '@/utils/class-names';
+import { useTranslation } from 'react-i18next';
+import { translateUiString } from '@/utils/translate-ui-string';
 
 type TableLayoutProps = {
   data: { columns: unknown[]; rows: unknown[] };
@@ -61,6 +63,10 @@ export default function TableLayout({
   breadcrumb,
   className,
 }: React.PropsWithChildren<TableLayoutProps>) {
+  const { t } = useTranslation('forms');
+  const resolvedCreateName = createName
+    ? translateUiString(createName, t)
+    : createName;
   const actions = (
     <>
       {canImport && importButton ? (
@@ -82,7 +88,7 @@ export default function TableLayout({
           />
         ))}
       {headerActions}
-      {canCreate && createName && createHref ? (
+      {canCreate && resolvedCreateName && createHref ? (
         <Link href={createHref} className="w-full @sm:w-auto">
           <Button
             className={cn(
@@ -92,12 +98,12 @@ export default function TableLayout({
             disabled={isLoading}
           >
             <PiPlusBold className="me-1.5 h-[17px] w-[17px]" />
-            {createName}
+            {resolvedCreateName}
           </Button>
         </Link>
-      ) : canCreate && createName ? (
+      ) : canCreate && resolvedCreateName ? (
         <CreateButton
-          label={createName}
+          label={resolvedCreateName}
           view={createElementButton}
           className={cn(
             adminPrimaryButtonClass,

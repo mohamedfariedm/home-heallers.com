@@ -12,6 +12,8 @@ import CreateButton from '../create-button';
 import { Region, City } from '@/types';
 import TrashIcon from '@/components/icons/trash';
 import CreateOrUpdateState from './states-form';
+import { currentLocalePrefer } from '@/utils/resolve-localized-name';
+import { UiString } from '@/components/ui/ui-string';
 
 type Columns = {
   data: any[];
@@ -34,7 +36,7 @@ export const getColumns = ({
   onChecked,
   regions
 }: Columns) => {
-const lang="en"
+const lang = currentLocalePrefer();
  return [
   {
     title: (
@@ -131,7 +133,9 @@ const lang="en"
     key: 'status',
     width: 120,
     render: (status: string) => (
-      <span className="capitalize font-medium">{status}</span>
+      <span className="capitalize font-medium">
+        <UiString value={status} />
+      </span>
     ),
   },
   {

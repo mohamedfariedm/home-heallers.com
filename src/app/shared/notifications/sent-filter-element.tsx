@@ -8,6 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { formatDate } from '@/utils/format-date';
 import { useSentNotificationFilterOptions } from '@/framework/notifications';
+import { useUiString } from '@/hooks/use-ui-string';
+import { useTranslation } from 'react-i18next';
 import type { SentFilterOptions } from '@/types/admin-notifications';
 import {
   AUDIENCE_OPTIONS,
@@ -29,9 +31,10 @@ function FilterField({
   label: string;
   children: React.ReactNode;
 }) {
+  const ui = useUiString();
   return (
     <div className="w-full min-w-0 space-y-1.5">
-      <Text className="text-sm font-medium text-gray-700">{label}</Text>
+      <Text className="text-sm font-medium text-gray-700">{ui(label)}</Text>
       <div className="w-full min-w-0 [&_.rizzui-select]:w-full [&_input]:w-full">
         {children}
       </div>
@@ -44,6 +47,8 @@ export default function SentNotificationFilterElement({
   updateFilter,
   handleReset,
 }: FilterElementProps) {
+  const ui = useUiString();
+  const { t } = useTranslation();
   const { data: filterOptionsData } = useSentNotificationFilterOptions();
   const filterOptions = (filterOptionsData as { data?: SentFilterOptions } | undefined)
     ?.data;
@@ -231,7 +236,7 @@ export default function SentNotificationFilterElement({
           className="gap-2"
         >
           <PiTrashDuotone className="h-4 w-4" />
-          Clear filters
+          {ui('Clear filters')}
         </Button>
       </div>
     </div>

@@ -15,6 +15,7 @@ import {
   isReservationFilterLinkActive,
 } from '@/utils/doctor-activity-query';
 import type { DoctorActivitySummary, DoctorRef } from '@/types/doctor-activity-report';
+import { useUiString } from '@/hooks/use-ui-string';
 
 export default function DoctorActivitySummaryPanel({
   doctor,
@@ -23,6 +24,7 @@ export default function DoctorActivitySummaryPanel({
   doctor: DoctorRef;
   summary: DoctorActivitySummary;
 }) {
+  const ui = useUiString();
   const searchParams = useSearchParams();
   const current = new URLSearchParams(searchParams.toString());
   const locale = Cookies.get('NEXT_LOCALE') || 'en';
@@ -83,7 +85,7 @@ export default function DoctorActivitySummaryPanel({
             value={sessionsStats.total_sessions}
             icon={PiCalendarCheckBold}
             color="amber"
-            subtitle={`${sessionsStats.total_reservations} reservations`}
+            subtitle={`${sessionsStats.total_reservations} ${ui('reservations')}`}
           />
         )}
       </div>
@@ -134,9 +136,9 @@ export default function DoctorActivitySummaryPanel({
         title="By Session Count"
         items={(sessionsStats?.by_session_count ?? []).map((item) => ({
           key: String(item.sessions_count),
-          label: `${item.sessions_count} session${item.sessions_count !== 1 ? 's' : ''}`,
+          label: `${item.sessions_count} ${ui(item.sessions_count === 1 ? 'session' : 'sessions')}`,
           count: item.reservations_count,
-          subtitle: `${item.total_sessions} slots`,
+          subtitle: `${item.total_sessions} ${ui('slots')}`,
         }))}
         icon={PiCalendarCheckBold}
       />

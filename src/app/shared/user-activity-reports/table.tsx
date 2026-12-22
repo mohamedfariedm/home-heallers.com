@@ -215,7 +215,7 @@ export default function UserActivityReportsTable({
         hasSearched: isFiltered || Boolean(searchInput),
         showSearchOnTheRight: true,
         enableDrawerFilter: true,
-        drawerTitle: 'User Activity Filters',
+        drawerTitle: 'User activity filters',
         columns,
         checkedColumns,
         setCheckedColumns,

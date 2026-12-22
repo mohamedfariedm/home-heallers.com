@@ -49,6 +49,7 @@ import {
 } from '@/utils/seo-fields';
 import type { SeoLocale } from '@/types/seo-locale';
 import { useTranslation } from 'react-i18next';
+import { UiString } from '@/components/ui/ui-string';
 import { useModal } from '../modal-views/use-modal';
 import {
   ModalFormTabs,
@@ -339,7 +340,7 @@ function BlogFormFields({ initValues }: { initValues?: any }) {
                     {initValues ? t('blogs_update') : t('blogs_add')}
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>

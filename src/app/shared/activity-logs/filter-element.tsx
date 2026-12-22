@@ -4,17 +4,19 @@ import { PiTrashDuotone } from 'react-icons/pi';
 import DateFiled from '@/components/controlled-table/date-field';
 import StatusField from '@/components/controlled-table/status-field';
 import { Button } from '@/components/ui/button';
+import { ClearFiltersLabel } from '@/components/ui/clear-filters-label';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { formatDate } from '@/utils/format-date';
 import { useActivityLogFilterOptions } from '@/framework/activity-logs';
 import type { ActivityLogFilterOptions } from '@/types/activity-log';
+import { useUiString } from '@/hooks/use-ui-string';
 
 const eventOptions = [
   { value: '', name: 'all', label: 'All events' },
-  { value: 'created', name: 'created', label: 'Created' },
-  { value: 'updated', name: 'updated', label: 'Updated' },
-  { value: 'deleted', name: 'deleted', label: 'Deleted' },
+  { value: 'created', name: 'created', label: 'Created event' },
+  { value: 'updated', name: 'updated', label: 'Updated event' },
+  { value: 'deleted', name: 'deleted', label: 'Deleted event' },
 ];
 
 const dateShortcutOptions = [
@@ -44,9 +46,10 @@ function FilterField({
   label: string;
   children: React.ReactNode;
 }) {
+  const ui = useUiString();
   return (
     <div className="w-full min-w-0 space-y-1.5">
-      <Text className="text-sm font-medium text-gray-700">{label}</Text>
+      <Text className="text-sm font-medium text-gray-700">{ui(label)}</Text>
       <div className="w-full min-w-0 [&_.rizzui-select]:w-full [&_input]:w-full">
         {children}
       </div>
@@ -261,8 +264,7 @@ export default function ActivityLogFilterElement({
         variant="outline"
         className="mt-1 h-10 w-full bg-gray-100 text-gray-700"
       >
-        <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear filters
-      </Button>
+        <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /><ClearFiltersLabel /></Button>
     </div>
   );
 }

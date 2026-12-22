@@ -18,6 +18,7 @@ import { useModal } from '@/app/shared/modal-views/use-modal';
 import CreateOrUpdateCustomerSupport from '@/app/shared/customer-suport/suport-form';
 import { PiGlobe, PiPlusBold } from 'react-icons/pi';
 import KanbanFilters from '@/app/shared/customer-suport/kanban-filters';
+import { UiString } from '@/components/ui/ui-string';
 import KanbanStatisticsCards from '@/app/shared/customer-suport/kanban-statistics-cards';
 import ExportButton from '@/app/shared/export-button';
 import { usePermissions } from '@/context/PermissionsContext';
@@ -347,7 +348,7 @@ export default function CustomerSupportsOperationKanbanPage() {
               className={cn(adminPrimaryButtonClass, 'w-full @lg:w-auto')}
             >
               <PiPlusBold className="me-1.5 h-[17px] w-[17px]" />
-              Create New Customer Support
+              <UiString value="Create New Customer Support" />
             </Button>
           )}
         </>

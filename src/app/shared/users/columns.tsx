@@ -18,6 +18,7 @@ import DeletePopover from '@/app/shared/delete-popover';
 import CreateButton from '../create-button';
 import UserForm from './user-form';
 import { IPermission, Role } from '@/types';
+import { currentLocalePrefer } from '@/utils/resolve-localized-name';
 import TrashIcon from '@/components/icons/trash';
 
 // function getStatusBadge(status: string) {
@@ -75,7 +76,7 @@ export const getColumns = ({
   roles
 }: Columns) => {
   
-  const lang="en";
+  const lang = currentLocalePrefer();
   return[
     
   {

@@ -37,7 +37,7 @@ export default function ClientReviewPage() {
         {
           <TableLayout
   title={pageHeader.title}
-       description="Review and moderate client testimonials"
+       description={t('client_review_page_description')}
        icon={<IoStarOutline />}
        breadcrumb={pageHeader.breadcrumb}
        data={{

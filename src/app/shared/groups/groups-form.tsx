@@ -1,5 +1,7 @@
 'use client';
 
+import { useUiString } from '@/hooks/use-ui-string';
+
 import { useMemo, useState } from 'react';
 import { PiUsersThree, PiUserList, PiXBold } from 'react-icons/pi';
 import type { SubmitHandler, FieldErrors } from 'react-hook-form';
@@ -24,6 +26,7 @@ import {
 import { useCreateGroup, useUpdateGroup } from '@/framework/groups';
 import { useDoctors } from '@/framework/doctors';
 import SelectBox, { type SelectOption } from '@/components/ui/select';
+import { UiString } from '@/components/ui/ui-string';
 
 type GroupTabId = 'general' | 'doctors';
 
@@ -54,6 +57,7 @@ function groupTabHasErrors(
 }
 
 export default function GroupsForm({ initValues }: { initValues?: any }) {
+  const ui = useUiString();
   const { closeModal } = useModal();
   const { mutate: createGroup, isPending: isCreating } = useCreateGroup();
   const { mutate: updateGroup, isPending: isUpdating } = useUpdateGroup();
@@ -132,10 +136,10 @@ export default function GroupsForm({ initValues }: { initValues?: any }) {
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    {initValues ? 'Update group' : 'Create group'}
+                    <UiString value={initValues ? 'Update group' : 'Create group'} />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>
@@ -164,7 +168,7 @@ export default function GroupsForm({ initValues }: { initValues?: any }) {
                   >
                     <Input
                       label="Group name"
-                      placeholder="e.g. Night shift"
+                      placeholder={ui('e.g. Night shift')}
                       {...register('name')}
                       error={errors.name?.message}
                     />
@@ -204,7 +208,7 @@ export default function GroupsForm({ initValues }: { initValues?: any }) {
                             }}
                             disabled={doctorsLoading}
                             label="Doctors (optional)"
-                            placeholder="Assign doctors"
+                            placeholder={ui('Assign doctors')}
                             error={(errors.doctor_ids as any)?.message}
                             displayValue={(val: any) => {
                               if (Array.isArray(val)) {

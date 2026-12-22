@@ -21,6 +21,7 @@ import axios from "axios"
 import Cookies from "js-cookie"
 import toast from "react-hot-toast"
 import EntitySeoSection from "@/app/shared/seo/entity-seo-section"
+import { UiString } from "@/components/ui/ui-string"
 import {
   applySeoValidationErrors,
   asLocaleTextMap,
@@ -161,7 +162,7 @@ function CategoryForm({ initValues }: { initValues?: any }) {
           <>
             <div className="flex items-center justify-between">
               <Title as="h4" className="font-semibold">
-                {initValues ? "Update Category" : "Add a new Category"}
+                <UiString value={initValues ? "Update Category" : "Add a new Category"} />
               </Title>
               <ActionIcon size="sm" variant="text" onClick={closeModal}>
                 <PiXBold className="h-auto w-5" />
@@ -170,7 +171,7 @@ function CategoryForm({ initValues }: { initValues?: any }) {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="space-y-4">
-                <h5 className="mb-4 font-semibold text-gray-900">English Fields</h5>
+                <h5 className="mb-4 font-semibold text-gray-900"><UiString value="English Fields" /></h5>
                 <Input
                   key="name.en"
                   label="Category Name (English)"
@@ -189,7 +190,7 @@ function CategoryForm({ initValues }: { initValues?: any }) {
                 />
               </div>
               <div className="space-y-4">
-                <h5 className="mb-4 font-semibold text-gray-900">Arabic Fields</h5>
+                <h5 className="mb-4 font-semibold text-gray-900"><UiString value="Arabic Fields" /></h5>
                 <Input
                   key="name.ar"
                   label="Category Name (Arabic)"
@@ -241,7 +242,7 @@ function CategoryForm({ initValues }: { initValues?: any }) {
                   }}
                 />
                 {imageError > 0 && (
-                  <p className="text-xs text-red-500">Image is required.</p>
+                  <p className="text-xs text-red-500"><UiString value="Image is required." /></p>
                 )}
                 {(isImageData?.[0]?.thumbnail || isImageData?.[0]?.original) && (
                   <div className="relative flex justify-center items-center w-full mt-2">

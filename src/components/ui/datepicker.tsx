@@ -1,5 +1,8 @@
+'use client';
+
 import { useState } from 'react';
-import { cn, Input, InputProps } from 'rizzui';
+import { cn, type InputProps } from 'rizzui';
+import { Input } from '@/components/ui/input';
 import { PiCalendarBlank, PiCaretDownBold } from 'react-icons/pi';
 import ReactDatePicker, { type ReactDatePickerProps } from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';

@@ -17,6 +17,7 @@ import StatusBadge from '@/app/shared/zatca/status-badge';
 import type { ZatcaPermissions } from '@/app/shared/zatca/permissions';
 import { PiShieldCheck } from 'react-icons/pi';
 import { resolveInvoiceCategories } from '@/utils/invoice-category';
+import { UiString } from '@/components/ui/ui-string';
 
 type Columns = {
   data: any[];
@@ -282,7 +283,9 @@ export const getColumns = ({
     key: 'status',
     width: 100,
     render: (_: string, row: any) => (
-      <div className="w-full text-center">{row.status}</div>
+      <div className="w-full text-center">
+        {row.status ? <UiString value={String(row.status)} /> : '—'}
+      </div>
     ),
   },
   ...(zatcaPermissions?.view
@@ -326,11 +329,11 @@ export const getColumns = ({
       <div className="w-full text-center">
         {row.is_paid ? (
           <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
-            Paid
+            <UiString value="Paid" />
           </span>
         ) : (
           <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">
-            Unpaid
+            <UiString value="Unpaid" />
           </span>
         )}
       </div>

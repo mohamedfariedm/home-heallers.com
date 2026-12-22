@@ -21,14 +21,7 @@ import { Text } from '@/components/ui/text';
 import type { ZatcaInvoice } from '@/types/zatca';
 import cn from '@/utils/class-names';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
-
-const pageHeader = {
-  title: 'invoices',
-  breadcrumb: [
-    { href: '/', name: 'Home' },
-    { name: 'invoices' },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 type InvoiceView = 'management' | 'zatca';
 
@@ -40,7 +33,15 @@ function normalizeZatcaRows(data: unknown): ZatcaInvoice[] {
 }
 
 export default function InvoicesTablePage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('invoices_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('invoices_title') },
+    ],
+  };
   const router = useRouter();
   const pathname = usePathname();
 
@@ -94,7 +95,7 @@ export default function InvoicesTablePage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Manage patient and doctor invoices"
+      description={t('invoices_description')}
       icon={<PiReceipt />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -105,7 +106,7 @@ export default function InvoicesTablePage() {
       }}
       fileName="invoices"
       header="invoices"
-      createName="Create Invoice"
+      createName={t('invoices_create')}
       createElementButton={<InvoiceForm />}
       customSize="960px"
       canCreate
@@ -113,7 +114,7 @@ export default function InvoicesTablePage() {
     >
       {!canViewInvoices && !canViewZatca ? (
         <Text className="p-8 text-center text-gray-600">
-          You do not have permission to view invoices.
+          {t('invoices_no_permission')}
         </Text>
       ) : (
         <>

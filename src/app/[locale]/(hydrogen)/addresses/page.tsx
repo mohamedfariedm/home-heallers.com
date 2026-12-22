@@ -7,17 +7,18 @@ import { useState } from 'react';
 import { useAddresses } from '@/framework/addresses';
 import AddressForm from '@/app/shared/addresses/address-form';
 import AddressesTable from '@/app/shared/addresses/table';
-
-const pageHeader = {
-  title: 'Addresses',
-  breadcrumb: [
-    { href: '/', name: 'Home' },
-    { name: 'Addresses' },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function AddressesTablePage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('addresses_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('addresses_title') },
+    ],
+  };
   const params = new URLSearchParams(searchParams);
   if (!params.get('page')) params.set('page', '1');
   if (!params.get('limit')) params.set('limit', '10');
@@ -29,7 +30,7 @@ export default function AddressesTablePage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Manage addresses master data"
+      description={t('addresses_description')}
       icon={<PiMapPinDuotone />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -38,7 +39,7 @@ export default function AddressesTablePage() {
       }}
       fileName="Addresses/index"
       header="Street,Created At"
-      createName="Create Address"
+      createName={t('addresses_create')}
       createElementButton={<AddressForm />}
       customSize="960px"
     >

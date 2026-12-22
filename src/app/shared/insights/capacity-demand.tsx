@@ -15,6 +15,7 @@ import {
   YAxis,
 } from 'recharts';
 import { Button } from '@/components/ui/button';
+import { localeRangeArrow } from '@/utils/locale-range-arrow';
 import { DatePicker } from '@/components/ui/datepicker';
 import {
   DATE_DISPLAY_FORMAT,
@@ -476,7 +477,7 @@ export default function CapacityDemandInsights() {
           </Notice>
           <DefinitionsPanel definitions={data.definitions} />
           <p className="text-xs text-gray-500">
-            {t('insights_history_caption', 'History')}: {data.history.week_starts[0]} →{' '}
+            {t('insights_history_caption', 'History')}: {data.history.week_starts[0]} {localeRangeArrow()}{' '}
             {data.history.week_starts[data.history.week_starts.length - 1]} · {data.history.note}
           </p>
 

@@ -4,9 +4,11 @@ import React, { useState } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import StatusField from '@/components/controlled-table/status-field';
 import { Button } from '@/components/ui/button';
+import { ClearFiltersLabel } from '@/components/ui/clear-filters-label';
 import { useMedia } from '@/hooks/use-media';
 import { Title, Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from 'react-i18next';
 
 const statusOptions = [
   {
@@ -42,13 +44,14 @@ export default function FilterElement({
   updateFilter,
   handleReset,
 }: FilterElementProps) {
+  const { t } = useTranslation();
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
 
   return (
     <>
       <StatusField
         options={statusOptions}
-        placeholder="Status"
+        placeholder={t('shared_status', 'Status')}
         value={filters['status']}
         onChange={(value: string) => {
           updateFilter('status', value);
@@ -60,7 +63,7 @@ export default function FilterElement({
       />
 
       <Input
-        placeholder="Search by name"
+        placeholder={t('shared_search_by_name', 'Search by name')}
         value={filters['name'] || ''}
         onChange={(e) => {
           updateFilter('name', e.target.value);
@@ -69,7 +72,7 @@ export default function FilterElement({
       />
 
       <Input
-        placeholder="Search by phone"
+        placeholder={t('shared_search_by_phone', 'Search by phone')}
         value={filters['phone'] || ''}
         onChange={(e) => {
           updateFilter('phone', e.target.value);
@@ -78,7 +81,7 @@ export default function FilterElement({
       />
 
       <Input
-        placeholder="Search by email"
+        placeholder={t('shared_search_by_email', 'Search by email')}
         value={filters['email'] || ''}
         onChange={(e) => {
           updateFilter('email', e.target.value);
@@ -94,7 +97,7 @@ export default function FilterElement({
           variant="flat"
         >
           <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />
-          Clear
+          <ClearFiltersLabel />
         </Button>
       )}
     </>

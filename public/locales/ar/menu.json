@@ -92,5 +92,13 @@
   "Payments Reconciliation": "مطابقة المدفوعات",
   "Coupon ROI": "عائد الكوبونات",
   "Cancellations & Quality": "الإلغاءات والجودة",
-  "Capacity vs Demand": "الطاقة مقابل الطلب"
+  "Capacity vs Demand": "الطاقة مقابل الطلب",
+  "Referrals": "الإحالات",
+  "Referral Overview": "ملخص الإحالات",
+  "Referrals List": "قائمة الإحالات",
+  "Referral Risk Review": "مراجعة الإحالات",
+  "Influencers": "المؤثرون",
+  "Influencer Statements": "كشوفات المؤثرين",
+  "Referral Settings": "إعدادات الإحالة",
+  "Referral Audit Log": "سجل تغييرات الإحالة"
 }

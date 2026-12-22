@@ -105,7 +105,7 @@ export default function CreateReservationEntry() {
                 </p>
                 <p className="mt-0.5 text-xs text-gray-500">{option.hint}</p>
               </div>
-              <PiCaretRightBold className="h-4 w-4 shrink-0 text-gray-400 transition-colors group-hover:text-[#143087]" />
+              <PiCaretRightBold className="h-4 w-4 shrink-0 text-gray-400 transition-colors group-hover:text-[#143087] rtl:rotate-180" />
             </button>
           );
         })}

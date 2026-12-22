@@ -37,6 +37,7 @@ import {
   formatContractDate,
 } from '@/app/shared/contracts/contract-utils';
 import cn from '@/utils/class-names';
+import { UiString } from '@/components/ui/ui-string';
 
 type PendingFile = {
   id: string;
@@ -219,9 +220,11 @@ export default function AttachmentsForm({ contract }: { contract: Contract }) {
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
                     <PiFile className="h-6 w-6 text-gray-400" />
                   </div>
-                  <Text className="text-sm font-medium text-gray-800">No documents yet</Text>
+                  <Text className="text-sm font-medium text-gray-800">
+                    <UiString value="No documents yet" />
+                  </Text>
                   <Text className="max-w-xs text-xs text-gray-500">
-                    Upload commercial registration, VAT, national ID, or other required files.
+                    <UiString value="Upload commercial registration, VAT, national ID, or other required files." />
                   </Text>
                 </div>
               ) : (
@@ -256,7 +259,7 @@ export default function AttachmentsForm({ contract }: { contract: Contract }) {
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="flat" className="max-w-full truncate">
-                              {typeLabel}
+                              <UiString value={typeLabel} />
                             </Badge>
                             {item.created_at && (
                               <Text className="text-xs text-gray-400">

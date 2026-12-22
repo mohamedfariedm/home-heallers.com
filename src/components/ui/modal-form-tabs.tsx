@@ -7,6 +7,8 @@ import { PiCaretLeft, PiCaretRight } from 'react-icons/pi';
 import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import cn from '@/utils/class-names';
+import { useTranslation } from 'react-i18next';
+import { translateUiString } from '@/utils/translate-ui-string';
 
 export type ModalFormTabItem = {
   id: string;
@@ -49,6 +51,7 @@ export function useTabStepGate({
   activeTab,
   setActiveTab,
 }: UseTabStepGateOptions): TabStepGate {
+  const { t: formsT } = useTranslation('forms');
   const [maxStep, setMaxStep] = useState(0);
   const [isValidating, setIsValidating] = useState(false);
 
@@ -92,7 +95,12 @@ export function useTabStepGate({
         }
 
         if (!ok) {
-          toast.error('Please complete the required fields on this tab first.');
+          toast.error(
+            translateUiString(
+              'Please complete the required fields on this tab first.',
+              formsT
+            )
+          );
           return;
         }
         setMaxStep((m) => Math.max(m, activeTab + 1));
@@ -137,6 +145,7 @@ export function ModalFormTabPanelCard({
   className?: string;
   contentClassName?: string;
 }) {
+  const { t } = useTranslation('forms');
   return (
     <div
       className={cn(
@@ -145,9 +154,13 @@ export function ModalFormTabPanelCard({
       )}
     >
       <div className="mb-4 border-b border-gray-200 pb-3 dark:border-gray-300">
-        <h5 className="text-sm font-semibold text-gray-900">{title}</h5>
+        <h5 className="text-sm font-semibold text-gray-900">
+          {translateUiString(title, t)}
+        </h5>
         {description ? (
-          <p className="mt-1 text-xs text-gray-500">{description}</p>
+          <p className="mt-1 text-xs text-gray-500">
+            {translateUiString(description, t)}
+          </p>
         ) : null}
       </div>
       <div className={cn('grid gap-4 sm:grid-cols-2', contentClassName)}>
@@ -175,6 +188,7 @@ export function ModalFormTabs({
   className,
   gate,
 }: ModalFormTabsProps) {
+  const { t: formsT } = useTranslation('forms');
   const gated = Boolean(gate?.enabled);
   return (
     <Tabs
@@ -202,7 +216,7 @@ export function ModalFormTabs({
                 }
               >
                 {Icon ? <Icon className="h-4 w-4" /> : null}
-                {tab.label}
+                {translateUiString(tab.label, formsT)}
                 {tab.hasError ? (
                   <span className="absolute right-1 top-2 h-2 w-2 rounded-full bg-red-500" />
                 ) : null}
@@ -252,15 +266,25 @@ export function ModalFormTabsFooter({
   onPrev,
   onNext,
   submitLabel,
-  cancelLabel = 'Cancel',
+  cancelLabel,
   isLoading,
   disabled,
   onCancel,
   gate,
 }: ModalFormTabsFooterProps) {
+  const { t } = useTranslation();
+  const { t: formsT } = useTranslation('forms');
   const methods = useFormContext();
   const gated = Boolean(gate?.enabled);
   const isLast = activeTab === tabCount - 1;
+  const resolvedCancelLabel =
+    typeof cancelLabel === 'string'
+      ? translateUiString(cancelLabel, formsT)
+      : (cancelLabel ?? t('shared_cancel', 'Cancel'));
+  const resolvedSubmitLabel =
+    typeof submitLabel === 'string'
+      ? translateUiString(submitLabel, formsT)
+      : submitLabel;
   // While creating, save only appears on the last step and Next is the primary action before it.
   const showSubmit = !gated || isLast;
   const handleNext = () => {
@@ -279,8 +303,8 @@ export function ModalFormTabsFooter({
           onClick={onPrev}
           className="border-gray-200 hover:border-[#143087]/40 hover:text-[#143087]"
         >
-          <PiCaretLeft className="me-1 h-4 w-4" />
-          Previous
+          <PiCaretLeft className="me-1 h-4 w-4 rtl:rotate-180" />
+          {t('shared_previous', 'Previous')}
         </Button>
         {!gated ? (
           <Button
@@ -291,8 +315,8 @@ export function ModalFormTabsFooter({
             onClick={handleNext}
             className="border-gray-200 hover:border-[#143087]/40 hover:text-[#143087]"
           >
-            Next
-            <PiCaretRight className="ms-1 h-4 w-4" />
+            {t('shared_next', 'Next')}
+            <PiCaretRight className="ms-1 h-4 w-4 rtl:rotate-180" />
           </Button>
         ) : null}
       </div>
@@ -304,7 +328,7 @@ export function ModalFormTabsFooter({
             onClick={onCancel}
             className="border-gray-200 hover:border-[#143087]/40 hover:text-[#143087]"
           >
-            {cancelLabel}
+            {resolvedCancelLabel}
           </Button>
         ) : null}
         {gated && !isLast ? (
@@ -314,8 +338,8 @@ export function ModalFormTabsFooter({
             isLoading={gate!.isValidating}
             className="bg-[#143087] hover:bg-[#0F2466]"
           >
-            Next
-            <PiCaretRight className="ms-1 h-4 w-4" />
+            {t('shared_next', 'Next')}
+            <PiCaretRight className="ms-1 h-4 w-4 rtl:rotate-180" />
           </Button>
         ) : null}
         {showSubmit ? (
@@ -325,7 +349,7 @@ export function ModalFormTabsFooter({
             disabled={disabled}
             className="bg-[#143087] hover:bg-[#0F2466]"
           >
-            {submitLabel}
+            {resolvedSubmitLabel}
           </Button>
         ) : null}
       </div>

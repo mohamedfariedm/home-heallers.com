@@ -8,6 +8,7 @@ import {
   useAssignableUsers,
   useAssignCustomerSupport,
 } from '@/framework/customer-suport';
+import { useUiString } from '@/hooks/use-ui-string';
 
 type AssignmentUser = {
   id: number;
@@ -46,6 +47,7 @@ export default function KanbanAssignFlag({
   currentUserId = null,
 }: KanbanAssignFlagProps) {
   const [search, setSearch] = useState('');
+  const ui = useUiString();
   const { mutate: assignLead, isPending } = useAssignCustomerSupport();
   const { data: users = [], isLoading } = useAssignableUsers(
     canAssign && isAdmin,
@@ -67,8 +69,8 @@ export default function KanbanAssignFlag({
           : ''
       }`,
     }));
-    return [{ id: null as number | null, label: 'Unassigned' }, ...list];
-  }, [users]);
+    return [{ id: null as number | null, label: ui('Unassigned') }, ...list];
+  }, [users, ui]);
 
   const assignTo = (nextId: number | null) => {
     if (isPending) return;
@@ -92,7 +94,7 @@ export default function KanbanAssignFlag({
     isPending && 'pointer-events-none opacity-60'
   );
 
-  const label = isAssigned ? assigneeName : 'Unassigned';
+  const label = isAssigned ? assigneeName : ui('Unassigned');
 
   // Admin: dropdown to change assignee
   if (canAssign && isAdmin) {
@@ -197,7 +199,7 @@ export default function KanbanAssignFlag({
       onMouseDown={stopDrag}
       onClick={stopDrag}
     >
-      <span className={flagClass} title={isAssigned ? `Assigned to ${label}` : 'Unassigned'}>
+      <span className={flagClass} title={isAssigned ? `${ui('Assigned to')} ${label}` : ui('Unassigned')}>
         <PiFlag className="h-3.5 w-3.5 shrink-0" />
         <span className="truncate">{label}</span>
       </span>

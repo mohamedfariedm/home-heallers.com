@@ -24,6 +24,7 @@ import {
   isMarketingSystemCommunicationChannel,
 } from './kanban-column-select-options';
 import { useState, useRef } from 'react';
+import { useUiString } from '@/hooks/use-ui-string';
 
 interface KanbanItem {
   id: number;
@@ -84,6 +85,7 @@ export default function KanbanCard({
   supportType,
 }: KanbanCardProps) {
   const { openModal } = useModal();
+  const ui = useUiString();
   const [hasMoved, setHasMoved] = useState(false);
   const justDragged = useRef(false);
   const clickStartPos = useRef<{ x: number; y: number; time: number } | null>(
@@ -297,13 +299,13 @@ export default function KanbanCard({
     >
       {/* Edit, View, and Activity Logs Buttons - positioned absolutely to not interfere with drag */}
       {(canEdit || canViewDetails || canViewActivityLogs || canViewQualifications) && (
-        <div className="absolute right-2 top-2 z-10 flex flex-col gap-1.5 opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="absolute end-2 top-2 z-10 flex flex-col gap-1.5 opacity-0 transition-opacity group-hover:opacity-100">
           {canEdit && (
             <button
               onClick={handleEditClick}
               onPointerDown={(e) => e.stopPropagation()}
               className="rounded-full bg-blue-50 p-1.5 text-[#143087] hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50"
-              title="Edit"
+              title={ui('Edit')}
             >
               <PiPencilSimpleBold className="h-4 w-4" />
             </button>
@@ -313,7 +315,7 @@ export default function KanbanCard({
               onClick={handleViewClick}
               onPointerDown={(e) => e.stopPropagation()}
               className="rounded-full bg-blue-50 p-1.5 text-[#143087] hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50"
-              title="View"
+              title={ui('View')}
             >
               <PiEye className="h-4 w-4" />
             </button>
@@ -323,7 +325,7 @@ export default function KanbanCard({
               onClick={handleActivityLogsClick}
               onPointerDown={(e) => e.stopPropagation()}
               className="rounded-full bg-blue-50 p-1.5 text-[#143087] hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50"
-              title="Activity Logs"
+              title={ui('Activity Logs')}
             >
               <PiClock className="h-4 w-4" />
             </button>
@@ -333,7 +335,7 @@ export default function KanbanCard({
               onClick={handleQualificationClick}
               onPointerDown={(e) => e.stopPropagation()}
               className="rounded-full bg-blue-50 p-1.5 text-[#143087] hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50"
-              title="Lead Qualification"
+              title={ui('Lead Qualification')}
             >
               <PiListChecks className="h-4 w-4" />
             </button>
@@ -344,11 +346,11 @@ export default function KanbanCard({
       {/* Card Header */}
       <div className="mb-3 pr-12">
         <h3 className="font-semibold text-gray-900 dark:text-gray-100">
-          {item.name || 'Unnamed Customer'}
+          {item.name || ui('Unnamed Customer')}
         </h3>
         {item.agent_name && (
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Agent: {item.agent_name}
+            {ui('Agent')}: {item.agent_name}
           </p>
         )}
         <KanbanAssignFlag
@@ -404,20 +406,20 @@ export default function KanbanCard({
 
         {item.offer && (
           <div className="rounded-lg bg-blue-50 px-2 py-1 text-xs font-medium text-[#143087] dark:bg-blue-900/30 dark:text-blue-300">
-            Offer: {item.offer}
+            {ui('Offer')}: {item.offer}
           </div>
         )}
 
         {item.lead_source && (
           <div className="text-xs text-gray-500 dark:text-gray-400">
-            Source: {item.lead_source}
+            {ui('Source')}: {item.lead_source}
           </div>
         )}
 
         {supportType === 'marketing' &&
           isMarketingSystemCommunicationChannel(item.communication_channel) && (
             <div className="text-xs text-gray-500 dark:text-gray-400">
-              Channel: {formatCommunicationChannelLabel(item.communication_channel)}
+              {ui('Channel')}: {formatCommunicationChannelLabel(item.communication_channel)}
             </div>
           )}
 
@@ -425,12 +427,12 @@ export default function KanbanCard({
           <div className="flex flex-wrap gap-1.5">
             {Number(item.communication_times) > 0 && (
               <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-[#143087] dark:bg-blue-900/30 dark:text-blue-300">
-                Contacts: {item.communication_times}
+                {ui('Contacts')}: {item.communication_times}
               </span>
             )}
             {Number(item.rework) > 0 && (
               <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-                Rework: {item.rework}
+                {ui('Rework')}: {item.rework}
               </span>
             )}
           </div>
@@ -438,7 +440,7 @@ export default function KanbanCard({
 
         {item.age && (
           <div className="text-xs text-gray-500 dark:text-gray-400">
-            Age: {item.age} {item.gender && `• ${item.gender}`}
+            {ui('Age')}: {item.age} {item.gender && `• ${ui(String(item.gender))}`}
           </div>
         )}
 
@@ -447,13 +449,13 @@ export default function KanbanCard({
             {item.created_at && (
               <div className="flex items-center gap-2">
                 <PiCalendar className="h-3 w-3" />
-                <span>Created: {item.created_at}</span>
+                <span>{ui('Created')}: {item.created_at}</span>
               </div>
             )}
             {item.updated_at && (
               <div className="flex items-center gap-2">
                 <PiCalendar className="h-3 w-3" />
-                <span>Modified On: {item.updated_at}</span>
+                <span>{ui('Modified On')}: {item.updated_at}</span>
               </div>
             )}
           </div>

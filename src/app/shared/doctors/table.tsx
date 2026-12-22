@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ActionIcon } from 'rizzui';
 import { PiCaretDownBold, PiCaretUpBold } from 'react-icons/pi';
+import { useTranslation } from 'react-i18next';
 import { isActiveDoctor, useDeleteDoctors, useUpdateDoctors } from '@/framework/doctors';
 import {
   applyDateRangeToParams,
@@ -59,6 +60,7 @@ export default function DoctorsTable({
   getSelectedRowKeys: React.Dispatch<React.SetStateAction<any[]>>;
   totalItems: number;
 }) {
+  const { t } = useTranslation('common');
   const { mutate: deleteDoctor } = useDeleteDoctors();
   const { mutate: updateDoctor, isPending: isUpdatingDoctor } = useUpdateDoctors();
   const searchParams = useSearchParams();
@@ -290,13 +292,13 @@ export default function DoctorsTable({
           onClick={clearAllFilters}
           className="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-100"
         >
-          Clear Filters
+          {t('shared_clear_filters')}
         </button>
         <button
           onClick={applyAllFilters}
           className="rounded-xl bg-[#143087] px-4 py-2 text-sm text-white transition hover:bg-[#0F2466]"
         >
-          Apply Filters
+          {t('shared_apply_filters')}
         </button>
       </div>
 

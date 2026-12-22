@@ -7,6 +7,7 @@ import { usePatient, type PatientHistoryFilters } from '@/framework/patients';
 import PatientProfileView from '@/app/shared/patients/profile';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { PiArrowLeftBold } from 'react-icons/pi';
+import { useTranslation } from 'react-i18next';
 
 export default function PatientProfilePage() {
   const params = useParams();
@@ -31,6 +32,7 @@ export default function PatientProfilePage() {
     hasFilters ? historyFilters : undefined
   );
 
+  const { t } = useTranslation('pages');
   const patient = useMemo(() => {
     if (!data) return null;
     return Array.isArray(data?.data) ? data.data[0] : (data?.data ?? data);
@@ -43,11 +45,11 @@ export default function PatientProfilePage() {
           size="sm"
           variant="outline"
           onClick={() => router.back()}
-          aria-label="Back"
+          aria-label={t('back', 'Back')}
         >
-          <PiArrowLeftBold className="h-4 w-4" />
+          <PiArrowLeftBold className="h-4 w-4 rtl:rotate-180" />
         </ActionIcon>
-        <h1 className="text-lg font-semibold">Patient profile</h1>
+        <h1 className="text-lg font-semibold">{t('patient_profile', 'Patient profile')}</h1>
       </div>
 
       {isLoading && !patient ? (

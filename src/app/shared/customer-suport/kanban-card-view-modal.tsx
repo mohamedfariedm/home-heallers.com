@@ -10,6 +10,7 @@ import DateCell from '@/components/ui/date-cell';
 import { useIncrementLeadCommunication } from '@/framework/customer-suport';
 import { LEAD_REASON_CALL_OPTIONS } from '@/config/dashboard-enums';
 import { formatCommunicationChannelLabel } from '@/app/shared/customer-suport/kanban-column-select-options';
+import { UiString } from '@/components/ui/ui-string';
 
 interface KanbanCardViewModalProps {
   item: any;
@@ -42,9 +43,7 @@ export default function KanbanCardViewModal({
   return (
     <div className="flex flex-grow flex-col gap-6 p-6 @container [&_.rizzui-input-label]:font-medium [&_.rizzui-input-label]:text-gray-900">
       <div className="flex items-center justify-between">
-        <Title as="h4" className="font-semibold">
-          Lead Details
-        </Title>
+        <Title as="h4" className="font-semibold"><UiString value="Lead Details" /></Title>
         <Button onClick={closeModal}>
           <PiXBold className="h-4 w-4" />
         </Button>
@@ -52,13 +51,13 @@ export default function KanbanCardViewModal({
 
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 bg-gray-50/80 p-4">
         <div className="flex items-center gap-2">
-          <Text className="text-sm text-gray-600">Communication Times</Text>
+          <Text className="text-sm text-gray-600"><UiString value="Communication Times" /></Text>
           <Badge variant="flat" color="info">
             {communicationTimes}
           </Badge>
         </div>
         <div className="flex items-center gap-2">
-          <Text className="text-sm text-gray-600">Rework</Text>
+          <Text className="text-sm text-gray-600"><UiString value="Rework" /></Text>
           <Badge
             variant="flat"
             color={rework > 0 ? 'warning' : 'secondary'}
@@ -74,7 +73,7 @@ export default function KanbanCardViewModal({
             onClick={handleIncrementCommunication}
             className="ms-auto"
           >
-            {isPending ? 'Saving...' : '+1 Contact'}
+            {isPending ? <UiString value="Saving..." /> : <UiString value="+1 Contact" />}
           </Button>
         )}
       </div>
@@ -82,7 +81,7 @@ export default function KanbanCardViewModal({
       <div className="grid grid-cols-2 gap-x-4">
         {/* User Information */}
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Full Name</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Full Name" /></Title>
           <Text as="p" className="leading-relaxed">
             {item?.name || '-'}
           </Text>
@@ -93,21 +92,21 @@ export default function KanbanCardViewModal({
 
         {/* Personal Information */}
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">First Name</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="First Name" /></Title>
           <Text as="p" className="leading-relaxed">
             {item?.first_name || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Middle Name</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Middle Name" /></Title>
           <Text as="p" className="leading-relaxed">
             {item?.middle_name || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Last Name</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Last Name" /></Title>
           <Text as="p" className="leading-relaxed">
             {item?.last_name || '-'}
           </Text>
@@ -115,28 +114,28 @@ export default function KanbanCardViewModal({
 
         {/* Lead Information */}
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Offer</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Offer" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.offer || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Agent Name</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Agent Name" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.agent_name || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Lead Status</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Lead Status" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.status || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Status Reason</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Status Reason" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.status_reason
               ? String(item.status_reason).replace(/_/g, ' ')
@@ -145,14 +144,14 @@ export default function KanbanCardViewModal({
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Last Follow-up</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Last Follow-up" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.last_follow_up_at || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Chief Comment</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Chief Comment" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.reason || '-'}
           </Text>
@@ -160,21 +159,21 @@ export default function KanbanCardViewModal({
 
         {/* Contact and Phone Details */}
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Mobile Phone</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Mobile Phone" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.mobile_phone || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Booking Phone Number</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Booking Phone Number" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.booking_phone_number || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Home Phone</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Home Phone" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.home_phone || '-'}
           </Text>
@@ -182,21 +181,21 @@ export default function KanbanCardViewModal({
 
         {/* Address Details */}
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Address</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Address" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.address_1 || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">City</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="City" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.city || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">State / Region</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="State / Region" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.state || '-'}
           </Text>
@@ -204,21 +203,21 @@ export default function KanbanCardViewModal({
 
         {/* Source Details */}
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Source</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Source" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.source_campaign || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Lead Source</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Lead Source" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.lead_source || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Communication Channel</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Communication Channel" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {formatCommunicationChannelLabel(item?.communication_channel) || '-'}
           </Text>
@@ -226,7 +225,7 @@ export default function KanbanCardViewModal({
 
         {item?.type === 'operation' && (
           <div>
-            <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Reason Call</Title>
+            <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Reason Call" /></Title>
             <Text as="p" className="pb-2 leading-relaxed">
               {LEAD_REASON_CALL_OPTIONS.find((o) => o.value === item?.reason_call)?.label || '-'}
             </Text>
@@ -234,21 +233,21 @@ export default function KanbanCardViewModal({
         )}
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">CC</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="CC" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.cc || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Call Count</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Call Count" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.call_count ?? 0}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Activity Code</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Activity Code" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.activity_code || '-'}
           </Text>
@@ -256,7 +255,7 @@ export default function KanbanCardViewModal({
 
         {/* Call Results */}
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Call Sub Result</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Call Sub Result" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.call_sub_result || '-'}
           </Text>
@@ -264,7 +263,7 @@ export default function KanbanCardViewModal({
 
         {item?.first_call_time && (
           <div>
-            <Title as="h6" className="mt-6 font-inter text-sm font-semibold">First Call Time</Title>
+            <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="First Call Time" /></Title>
             <Text as="p" className="pb-2 text-start  leading-relaxed">
               <DateCell date={new Date(item?.first_call_time)} />
             </Text>
@@ -272,14 +271,14 @@ export default function KanbanCardViewModal({
         )}
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Last Call Result</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Last Call Result" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.last_call_result || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Call Duration (sec)</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Call Duration (sec)" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.last_call_total_duration || '-'}
           </Text>
@@ -287,7 +286,7 @@ export default function KanbanCardViewModal({
 
         {/* Booking Details */}
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Booking Count</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Booking Count" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.booking_count || 0}
           </Text>
@@ -295,7 +294,7 @@ export default function KanbanCardViewModal({
 
         {item?.reservation_date_1 && (
           <div>
-            <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Reservation Date</Title>
+            <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Reservation Date" /></Title>
             <Text as="p" className="pb-2 leading-relaxed">
               <DateCell date={new Date(item?.reservation_date_1)} />
             </Text>
@@ -304,14 +303,14 @@ export default function KanbanCardViewModal({
 
         {/* Doctors and Specialties */}
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Doctor</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Doctor" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.doctor1 || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Specialties</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Specialties" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {[item?.specialtie_1, item?.specialtie_2, item?.specialtie_3].filter(Boolean).join(', ') || '-'}
           </Text>
@@ -319,14 +318,14 @@ export default function KanbanCardViewModal({
 
         {/* Notes and Ads */}
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Notes</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Notes" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.notes || '-'}
           </Text>
         </div>
 
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Ads</Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Ads" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.ads || '-'}
           </Text>
@@ -335,7 +334,7 @@ export default function KanbanCardViewModal({
         {/* Dates */}
         {item?.created_at && (
           <div>
-            <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Created At</Title>
+            <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Created At" /></Title>
             <Text as="p" className="pb-2 leading-relaxed">
               {item?.created_at}
             </Text>
@@ -344,7 +343,7 @@ export default function KanbanCardViewModal({
 
         {item?.updated_at && (
           <div>
-            <Title as="h6" className="mt-6 font-inter text-sm font-semibold">Modified On</Title>
+            <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Modified On" /></Title>
             <Text as="p" className="pb-2 leading-relaxed">
               {item?.updated_at}
             </Text>

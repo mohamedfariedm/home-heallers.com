@@ -9,6 +9,8 @@ import CreateButton from '../create-button';
 import AddressForm from './address-form';
 import BenchmarkModal from './report-modal';
 import EyeIcon from '@/components/icons/eye';
+import { currentLocalePrefer } from '@/utils/resolve-localized-name';
+import { UiString } from '@/components/ui/ui-string';
 
 type Columns = {
   data: any[];
@@ -101,19 +103,22 @@ export const getColumns = ({
     title: <HeaderCell title="Country" />,
     dataIndex: 'country',
     key: 'country',
-    render: (_: string, row: any) => row.country?.name?.en ?? '—'
+    render: (_: string, row: any) =>
+      row.country?.name?.[currentLocalePrefer()] ?? row.country?.name?.en ?? '—'
   },
   {
     title: <HeaderCell title="State" />,
     dataIndex: 'state',
     key: 'state',
-    render: (_: string, row: any) => row.state?.name?.en ?? '—'
+    render: (_: string, row: any) =>
+      row.state?.name?.[currentLocalePrefer()] ?? row.state?.name?.en ?? '—'
   },
   {
     title: <HeaderCell title="City" />,
     dataIndex: 'city',
     key: 'city',
-    render: (_: string, row: any) => row.city?.name?.en ?? '—'
+    render: (_: string, row: any) =>
+      row.city?.name?.[currentLocalePrefer()] ?? row.city?.name?.en ?? '—'
   },
   {
     title: <HeaderCell title="ZIP Code" />,
@@ -124,6 +129,6 @@ export const getColumns = ({
     title: <HeaderCell title="Default" />,
     dataIndex: 'is_default',
     key: 'is_default',
-    render: (val: boolean) => (val ? 'Yes' : 'No')
+    render: (val: boolean) => <UiString value={val ? 'Yes' : 'No'} />
   },
 ];

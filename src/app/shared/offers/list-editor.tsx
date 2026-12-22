@@ -5,6 +5,8 @@ import { Input } from '@/components/ui/input';
 import { PiPlusBold, PiTrashBold, PiArrowUp, PiArrowDown } from 'react-icons/pi';
 import type { LocaleListMap } from '@/types/offer';
 import type { OfferLocale } from '@/types/offer';
+import { UiString } from '@/components/ui/ui-string';
+import { useUiString } from '@/hooks/use-ui-string';
 
 export default function LocaleListEditor({
   label,
@@ -25,6 +27,7 @@ export default function LocaleListEditor({
   chips?: boolean;
   disabled?: boolean;
 }) {
+  const ui = useUiString();
   const rows = value?.[locale] ?? [];
 
   const setRows = (nextRows: string[]) => {
@@ -49,8 +52,8 @@ export default function LocaleListEditor({
   if (chips) {
     return (
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-gray-900">{label}</label>
-        {hint && <p className="mb-2 text-xs text-gray-500">{hint}</p>}
+        <label className="mb-1.5 block text-sm font-medium text-gray-900"><UiString value={label} /></label>
+        {hint && <p className="mb-2 text-xs text-gray-500"><UiString value={hint} /></p>}
         <div className="flex flex-wrap gap-2 rounded-md border border-gray-200 p-2">
           {rows.map((tag, index) => (
             <span
@@ -59,7 +62,7 @@ export default function LocaleListEditor({
             >
               {tag}
               {!disabled && (
-                <button type="button" onClick={() => removeRow(index)} aria-label={`Remove ${tag}`}>
+                <button type="button" onClick={() => removeRow(index)} aria-label={ui('Remove')}>
                   ×
                 </button>
               )}
@@ -68,7 +71,7 @@ export default function LocaleListEditor({
           {!disabled && (
             <input
               className="min-w-[120px] flex-1 bg-transparent text-sm outline-none"
-              placeholder="Type and press Enter"
+              placeholder={ui('Type and press Enter')}
               onKeyDown={(e) => {
                 if (e.key !== 'Enter') return;
                 e.preventDefault();
@@ -87,17 +90,17 @@ export default function LocaleListEditor({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="text-sm font-medium text-gray-900">{label}</label>
+        <label className="text-sm font-medium text-gray-900"><UiString value={label} /></label>
         {!disabled && (
           <Button type="button" size="sm" variant="outline" onClick={() => addRow('')}>
             <PiPlusBold className="me-1 h-3.5 w-3.5" />
-            Add
+            <UiString value="Add" />
           </Button>
         )}
       </div>
-      {hint && <p className="text-xs text-gray-500">{hint}</p>}
+      {hint && <p className="text-xs text-gray-500"><UiString value={hint} /></p>}
       {rows.length === 0 && (
-        <p className="text-sm text-gray-400">No items yet.</p>
+        <p className="text-sm text-gray-400"><UiString value="No items yet." /></p>
       )}
       {rows.map((row, index) => (
         <div key={index} className="flex items-center gap-2">

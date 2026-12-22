@@ -15,6 +15,7 @@ import { toDoctorActivityQuery } from '@/utils/doctor-activity-query';
 import { routes } from '@/config/routes';
 import type { DoctorActivityDetailResponse } from '@/types/doctor-activity-report';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
+import { useTranslation } from 'react-i18next';
 
 export default function DoctorKpiDetailPage() {
   const params = useParams();
@@ -22,8 +23,10 @@ export default function DoctorKpiDetailPage() {
   const { permissions } = usePermissions();
   const { data: session } = useSession();
 
+  const { t } = useTranslation('pages');
   const doctorId = Number(params.doctorId);
   const locale = String(params.locale ?? 'en');
+  const backArrow = locale === 'ar' ? '→' : '←';
 
   useEnsureDefaultDateRange({ mode: 'last10Days' });
 
@@ -49,21 +52,21 @@ export default function DoctorKpiDetailPage() {
     (data as DoctorActivityDetailResponse | undefined)?.meta?.total ?? 0;
 
   const pageHeader = {
-    title: detail?.doctor?.name ?? 'Doctor KPIs',
+    title: detail?.doctor?.name ?? t('kpis_doctor_kpis'),
     breadcrumb: [
-      { href: '/', name: 'Home' },
+      { href: '/', name: t('home') },
       {
         href: `/${locale}${routes.kpis.index}?tab=doctors`,
-        name: 'KPIs',
+        name: t('kpis_title'),
       },
-      { name: detail?.doctor?.name ?? 'Doctor Detail' },
+      { name: detail?.doctor?.name ?? t('kpis_doctor_detail') },
     ],
   };
 
   if (!kpisPermissions.viewDoctors) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-        You do not have permission to view doctor KPI reports (requires the <code>doctor_reports</code> permission).
+        {t('kpis_no_doctor_permission')}
       </div>
     );
   }
@@ -84,7 +87,7 @@ export default function DoctorKpiDetailPage() {
           href={`/${locale}${routes.kpis.index}?tab=doctors`}
           className="inline-flex items-center text-sm font-medium text-[#143087] hover:text-[#0F2466]"
         >
-          ← Back to Doctor KPIs
+          {backArrow} {t('kpis_back_to_doctor')}
         </Link>
 
         {isLoading ? (
@@ -93,10 +96,10 @@ export default function DoctorKpiDetailPage() {
           </div>
         ) : isError ? (
           <div className="rounded-md border border-red-200 bg-red-50 p-6 text-sm text-red-700 dark:border-red-900 dark:bg-red-900/20 dark:text-red-300">
-            {error?.message ?? 'Failed to load doctor KPI detail.'}
+            {error?.message ?? t('kpis_doctor_detail_failed')}
           </div>
         ) : !detail ? (
-          <Text className="text-gray-500">Doctor not found.</Text>
+          <Text className="text-gray-500">{t('kpis_doctor_not_found')}</Text>
         ) : (
           <>
             <DoctorActivitySummaryPanel
@@ -110,7 +113,7 @@ export default function DoctorKpiDetailPage() {
             />
 
             {isFetching && !isLoading && (
-              <Text className="text-xs text-gray-500">Refreshing…</Text>
+              <Text className="text-xs text-gray-500">{t('refreshing')}</Text>
             )}
           </>
         )}

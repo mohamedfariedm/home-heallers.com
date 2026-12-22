@@ -8,6 +8,8 @@ import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import DoctorHistoryCard from '@/app/shared/doctor-activity-reports/doctor-history-card';
 import { formatReservationStatusLabel } from '@/utils/doctor-activity-query';
+import { UiString } from '@/components/ui/ui-string';
+import { useUiString } from '@/hooks/use-ui-string';
 import type { DoctorHistoryItem } from '@/types/doctor-activity-report';
 
 export default function DoctorReservationsList({
@@ -17,6 +19,7 @@ export default function DoctorReservationsList({
   reservations: DoctorHistoryItem[];
   totalItems: number;
 }) {
+  const ui = useUiString();
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -60,12 +63,18 @@ export default function DoctorReservationsList({
             </Text>
             {activeStatus != null && (
               <Badge variant="flat" color="secondary">
-                Status: {formatReservationStatusLabel(activeStatus)}
+                <UiString value="Status" />:{' '}
+                {formatReservationStatusLabel(activeStatus)}
               </Badge>
             )}
             {activeCampaign != null && (
               <Badge variant="flat" color="secondary">
-                Campaign: {activeCampaign === 'null' ? 'Unknown' : activeCampaign}
+                <UiString value="Campaign" />:{' '}
+                {activeCampaign === 'null' ? (
+                  <UiString value="Unknown" />
+                ) : (
+                  activeCampaign
+                )}
               </Badge>
             )}
             <Button size="sm" variant="outline" onClick={clearRecordFilters}>
@@ -85,7 +94,7 @@ export default function DoctorReservationsList({
   return (
     <WidgetCard
       title="Reservations"
-      description={`${totalItems.toLocaleString()} reservations`}
+      description={`${totalItems.toLocaleString()} ${ui('reservations')}`}
     >
       {hasRecordFilter && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -94,12 +103,18 @@ export default function DoctorReservationsList({
           </Text>
           {activeStatus != null && (
             <Badge variant="flat" color="secondary">
-              Status: {formatReservationStatusLabel(activeStatus)}
+              <UiString value="Status" />:{' '}
+              {formatReservationStatusLabel(activeStatus)}
             </Badge>
           )}
           {activeCampaign != null && (
             <Badge variant="flat" color="secondary">
-              Campaign: {activeCampaign === 'null' ? 'Unknown' : activeCampaign}
+              <UiString value="Campaign" />:{' '}
+              {activeCampaign === 'null' ? (
+                <UiString value="Unknown" />
+              ) : (
+                activeCampaign
+              )}
             </Badge>
           )}
           <Button size="sm" variant="outline" onClick={clearRecordFilters}>
@@ -117,7 +132,7 @@ export default function DoctorReservationsList({
       {totalPages > 1 && (
         <div className="mt-6 flex items-center justify-between border-t border-gray-200 pt-4 dark:border-gray-700">
           <Text className="text-sm text-gray-500">
-            Page {currentPage} of {totalPages}
+            {ui('Page')} {currentPage} {ui('of')} {totalPages}
           </Text>
           <div className="flex gap-2">
             <Button

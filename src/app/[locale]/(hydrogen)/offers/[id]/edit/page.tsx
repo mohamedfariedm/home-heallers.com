@@ -11,8 +11,10 @@ import { resolveOffersPermissions } from '@/app/shared/offers/permissions';
 import { routes } from '@/config/routes';
 import { Button } from '@/components/ui/button';
 import { offerDisplayName } from '@/app/shared/offers/utils';
+import { useTranslation } from 'react-i18next';
 
 export default function EditOfferPage() {
+  const { t } = useTranslation('pages');
   const params = useParams();
   const id = params?.id as string;
   const { permissions } = usePermissions();
@@ -23,7 +25,7 @@ export default function EditOfferPage() {
   if (!access.view) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600">
-        You don&apos;t have permission to view offers.
+        {t('offers_no_view_permission')}
       </div>
     );
   }
@@ -31,9 +33,9 @@ export default function EditOfferPage() {
   if (status === 404) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6">
-        <p>Offer not found.</p>
+        <p>{t('offers_not_found')}</p>
         <Link href={routes.offers.index}>
-          <Button className="mt-4">Back to list</Button>
+          <Button className="mt-4">{t('back')}</Button>
         </Link>
       </div>
     );
@@ -42,24 +44,24 @@ export default function EditOfferPage() {
   if (error && status !== 403) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6">
-        <p>Could not load this offer.</p>
+        <p>{t('offers_load_failed')}</p>
         <Button className="mt-4" onClick={() => refetch()}>
-          Retry
+          {t('retry')}
         </Button>
       </div>
     );
   }
 
-  const title = data ? offerDisplayName(data.name) || 'Edit offer' : 'Edit offer';
+  const title = data ? offerDisplayName(data.name) || t('offers_edit_title') : t('offers_edit_title');
 
   return (
     <>
       <PageHeader
         title={title}
         breadcrumb={[
-          { href: '/', name: 'Home' },
-          { href: routes.offers.index, name: 'Offers' },
-          { name: 'Edit' },
+          { href: '/', name: t('home') },
+          { href: routes.offers.index, name: t('offers_title') },
+          { name: t('offers_edit_title') },
         ]}
       />
       {isLoading && !data ? (

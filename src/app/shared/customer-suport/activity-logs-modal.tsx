@@ -81,7 +81,7 @@ export default function ActivityLogsModal({
               )}
             </div>
           </div>
-          <PiArrowRight className="h-4 w-4 text-gray-400" />
+          <PiArrowRight className="h-4 w-4 text-gray-400 rtl:rotate-180" />
           <div className="flex-1 rounded-md bg-green-50 px-2 py-1.5 text-sm dark:bg-green-900/20">
             <div className="text-xs text-green-600 dark:text-green-400">New Value:</div>
             <div className="font-medium text-green-700 dark:text-green-300">

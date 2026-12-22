@@ -22,6 +22,7 @@ import {
   OWNER_TYPE_LABELS,
   resolveLocalizedName,
 } from '@/app/shared/contracts/contract-utils';
+import { UiString } from '@/components/ui/ui-string';
 
 type Columns = {
   data: any[];
@@ -43,7 +44,7 @@ function EnumBadge({
   if (!value) return <Text className="text-gray-400">—</Text>;
   return (
     <Badge variant="flat" className="capitalize">
-      {labels[value] ?? value}
+      <UiString value={labels[value] ?? value} />
     </Badge>
   );
 }

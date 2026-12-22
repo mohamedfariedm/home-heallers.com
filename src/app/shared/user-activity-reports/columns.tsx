@@ -12,9 +12,11 @@ import AvatarCard from '@/components/ui/avatar-card';
 import EyeIcon from '@/components/icons/eye';
 import {
   buildUserActivityDetailPath,
+  formatUserActivityEventLabel,
   formatUserActivityLogName,
   parseUserApiLinkToSearchParams,
 } from '@/utils/user-activity-query';
+import { UiString } from '@/components/ui/ui-string';
 import UserActivityDrillDownLink from '@/app/shared/user-activity-reports/drill-down-link';
 import type { UserActivityRow } from '@/types/user-activity-report';
 
@@ -99,7 +101,9 @@ function EventCounts({ row }: { row: UserActivityRow }) {
         return (
           <Tooltip
             key={bucket.event ?? 'none'}
-            content={() => `${bucket.event ?? 'other'}: ${bucket.count}`}
+            content={() =>
+              `${formatUserActivityEventLabel(bucket.event)}: ${bucket.count}`
+            }
             placement="top"
             color="invert"
           >
@@ -123,7 +127,12 @@ function TopModels({ row }: { row: UserActivityRow }) {
 
   return (
     <span className="text-sm text-gray-700 dark:text-gray-300">
-      {models.map((m) => `${m.type} (${m.count})`).join(', ')}
+      {models.map((m, index) => (
+        <span key={`${m.type}-${index}`}>
+          {index > 0 ? ', ' : null}
+          <UiString value={m.type} /> ({m.count})
+        </span>
+      ))}
     </span>
   );
 }
@@ -145,8 +154,8 @@ export const getUserActivityColumns = ({
 
       return (
         <Tooltip size="sm" content={() => 'View records'} placement="top" color="invert">
-          <Link href={href} aria-label="View user activity">
-            <ActionIcon size="sm" variant="outline">
+          <Link href={href}>
+            <ActionIcon size="sm" variant="outline" aria-label="View user activity">
               <EyeIcon className="h-4 w-4" />
             </ActionIcon>
           </Link>

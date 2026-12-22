@@ -8,7 +8,9 @@ import {
 } from 'react-icons/pi';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Password, ActionIcon } from 'rizzui';
+import { ActionIcon } from 'rizzui';
+import { Password } from '@/components/ui/password';
+import { UiString } from '@/components/ui/ui-string';
 import {
   ModalFormTabs,
   ModalFormTabPanel,
@@ -30,6 +32,8 @@ import { useCities } from '@/framework/cities';
 import { routes } from '@/config/routes';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
+import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 
 const bloodGroups = [
   { id: 'A+', name: 'A+' },
@@ -105,6 +109,8 @@ export default function CreateOrUpdatePationts({
 }: {
   initValues?: any;
 }) {
+  const { i18n } = useTranslation();
+  const nameLocale = i18n.language?.startsWith('ar') ? 'ar' : 'en';
   const { mutate: createSupport, isPending: isCreating } = useCreatePatients();
   const { mutate: updateSupport, isPending: isUpdating } = useUpdatePatients();
   const [lang, setLang] = useState<'en' | 'ar'>('ar');
@@ -239,10 +245,10 @@ export default function CreateOrUpdatePationts({
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    {initValues ? 'Update patient' : 'Create patient'}
+                    <UiString value={initValues ? 'Update patient' : 'Create patient'} />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>
@@ -344,15 +350,15 @@ export default function CreateOrUpdatePationts({
                       error={errors.date_of_birth?.message}
                     />
                     <div>
-                      <label className="text-sm text-gray-700">Gender</label>
+                      <label className="text-sm text-gray-700"><UiString value="Gender" /></label>
                       <select
                         {...register('gender')}
                         className="w-full rounded-lg border border-gray-300 p-2"
                       >
-                        <option value="">Select Gender</option>
+                        <option value=""><UiString value="Select Gender" /></option>
                         {genders.map((gender) => (
                           <option key={gender.id} value={gender.id}>
-                            {gender.name}
+                            <UiString value={gender.name} />
                           </option>
                         ))}
                       </select>
@@ -363,14 +369,12 @@ export default function CreateOrUpdatePationts({
                       )}
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700">
-                        Blood Group (Optional)
-                      </label>
+                      <label className="text-sm text-gray-700"><UiString value="Blood Group (Optional)" /></label>
                       <select
                         {...register('blood_group')}
                         className="w-full rounded-lg border border-gray-300 p-2"
                       >
-                        <option value="">Select Blood Group</option>
+                        <option value=""><UiString value="Select Blood Group" /></option>
                         {bloodGroups.map((group) => (
                           <option key={group.id} value={group.id}>
                             {group.name}
@@ -384,15 +388,15 @@ export default function CreateOrUpdatePationts({
                       )}
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700">Language</label>
+                      <label className="text-sm text-gray-700"><UiString value="Language" /></label>
                       <select
                         {...register('languages_spoken')}
                         className="w-full rounded-lg border border-gray-300 p-2"
                       >
-                        <option value="">Select Language</option>
+                        <option value=""><UiString value="Select Language" /></option>
                         {languages.map((langOption) => (
                           <option key={langOption.id} value={langOption.id}>
-                            {langOption.name}
+                            <UiString value={langOption.name} />
                           </option>
                         ))}
                       </select>
@@ -435,17 +439,15 @@ export default function CreateOrUpdatePationts({
                       error={errors.insurance_company?.message}
                     />
                     <div>
-                      <label className="text-sm text-gray-700">
-                        Nationality (Optional)
-                      </label>
+                      <label className="text-sm text-gray-700"><UiString value="Nationality (Optional)" /></label>
                       <select
                         {...register('nationality_id')}
                         className="w-full rounded-lg border border-gray-300 p-2"
                       >
-                        <option value="">Select Nationality</option>
+                        <option value=""><UiString value="Select Nationality" /></option>
                         {nationalities?.data?.map((nationality: any) => (
                           <option key={nationality.id} value={nationality.id}>
-                            {nationality.name.en}
+                            {resolveLocalizedName(nationality.name, nameLocale)}
                           </option>
                         ))}
                       </select>
@@ -456,17 +458,15 @@ export default function CreateOrUpdatePationts({
                       )}
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700">
-                        Country (Optional)
-                      </label>
+                      <label className="text-sm text-gray-700"><UiString value="Country (Optional)" /></label>
                       <select
                         {...register('country_id')}
                         className="w-full rounded-lg border border-gray-300 p-2"
                       >
-                        <option value="">Select Country</option>
+                        <option value=""><UiString value="Select Country" /></option>
                         {countries?.data?.map((country: any) => (
                           <option key={country.id} value={country.id}>
-                            {country.name.en}
+                            {resolveLocalizedName(country.name, nameLocale)}
                           </option>
                         ))}
                       </select>
@@ -477,17 +477,15 @@ export default function CreateOrUpdatePationts({
                       )}
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700">
-                        City (Optional)
-                      </label>
+                      <label className="text-sm text-gray-700"><UiString value="City (Optional)" /></label>
                       <select
                         {...register('city_id')}
                         className="w-full rounded-lg border border-gray-300 p-2"
                       >
-                        <option value="">Select City</option>
+                        <option value=""><UiString value="Select City" /></option>
                         {cities?.data?.map((city: any) => (
                           <option key={city.id} value={city.id}>
-                            {city.name.en}
+                            {resolveLocalizedName(city.name, nameLocale)}
                           </option>
                         ))}
                       </select>

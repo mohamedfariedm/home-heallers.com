@@ -11,6 +11,7 @@ import cn from '@/utils/class-names';
 import type { ActivityLogStatistics } from '@/types/activity-log';
 import KpiStatCard, { KPI_STAT_GRID_CLASS } from '@/app/shared/kpis/kpi-stat-card';
 import KpiBreakdownCardsSection from '@/app/shared/kpis/kpi-breakdown-cards-section';
+import { formatUserActivityEventLabel } from '@/utils/user-activity-query';
 
 interface ActivityLogStatisticsCardsProps {
   statistics?: ActivityLogStatistics | null;
@@ -70,7 +71,7 @@ export default function ActivityLogStatisticsCards({
         title="By Event"
         items={eventEntries.map(([event, count]) => ({
           key: event,
-          label: event,
+          label: formatUserActivityEventLabel(event),
           count: Number(count) || 0,
         }))}
         icon={PiListChecksBold}

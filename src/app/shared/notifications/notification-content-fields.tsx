@@ -1,5 +1,7 @@
 'use client';
 
+import { useUiString } from '@/hooks/use-ui-string';
+
 import { useMemo } from 'react';
 import {
   Controller,
@@ -76,6 +78,7 @@ export default function NotificationContentFields<T extends FieldValues>({
   watch,
   setValue,
 }: NotificationContentFieldsProps<T>) {
+  const ui = useUiString();
   const selectedType = String(watch('type' as never) ?? '');
   const usesEntityPicker = isDeepLinkEntityType(selectedType);
 
@@ -138,31 +141,31 @@ export default function NotificationContentFields<T extends FieldValues>({
   };
 
   const deepLinkLabel = usesEntityPicker
-    ? `${deepLinkEntityLabel(selectedType)} (optional)`
-    : 'Deep link (optional)';
+    ? ui(`${deepLinkEntityLabel(selectedType)} (optional)`)
+    : ui('Deep link (optional)');
 
   const externalUrlLabel = usesEntityPicker
-    ? 'App path / External URL (optional)'
-    : 'External URL (optional)';
+    ? ui('App path / External URL (optional)')
+    : ui('External URL (optional)');
 
   return (
     <>
       <Input
         label="Title"
-        placeholder="Notification title"
+        placeholder={ui('Notification title')}
         {...register('title' as never)}
         error={errors.title?.message as string}
       />
 
       <Textarea
         label="Message"
-        placeholder="Notification body"
+        placeholder={ui('Notification body')}
         {...register('body' as never)}
         error={errors.body?.message as string}
       />
 
       <div className="min-w-0 w-full space-y-1.5">
-        <label className="text-sm font-medium text-gray-900">Type (optional)</label>
+        <label className="text-sm font-medium text-gray-900">{ui('Type (optional)')}</label>
         <Controller
           control={control}
           name={'type' as never}
@@ -181,7 +184,7 @@ export default function NotificationContentFields<T extends FieldValues>({
             return (
               <SelectBox
                 className="w-full"
-                placeholder="Select type"
+                placeholder={ui('Select type')}
                 options={typeOptions.map((option) => ({
                   ...option,
                   name: option.value || 'none',
@@ -191,7 +194,7 @@ export default function NotificationContentFields<T extends FieldValues>({
                 getOptionValue={(option) => option.value}
                 displayValue={(selected) =>
                   typeOptions.find((option) => option.value === selected)?.label ??
-                  'None'
+                  ui('None')
                 }
                 error={errors.type?.message as string}
               />
@@ -227,8 +230,8 @@ export default function NotificationContentFields<T extends FieldValues>({
                       className="w-full"
                       placeholder={
                         entityLoading
-                          ? 'Loading…'
-                          : `Select ${deepLinkEntityLabel(selectedType).toLowerCase()}`
+                          ? ui('Loading…')
+                          : ui(`Select ${deepLinkEntityLabel(selectedType).toLowerCase()}`)
                       }
                       options={options}
                       value={current}
@@ -251,7 +254,7 @@ export default function NotificationContentFields<T extends FieldValues>({
           ) : (
             <Input
               label={deepLinkLabel}
-              placeholder="offers/summer-sale"
+              placeholder={ui('offers/summer-sale')}
               {...register('deep_link' as never)}
               error={errors.deep_link?.message as string}
             />

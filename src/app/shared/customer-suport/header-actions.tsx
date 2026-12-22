@@ -18,6 +18,7 @@ import {
   buildClearedFiltersParams,
 } from '@/utils/default-date-range';
 import cn from '@/utils/class-names';
+import { UiString } from '@/components/ui/ui-string';
 import CreateOrUpdateCustomerSupport from './suport-form';
 import KanbanFilters from './kanban-filters';
 import CustomerSupportViewTabs from './view-switcher';
@@ -180,7 +181,7 @@ export default function CustomerSupportHeaderActions({ type }: Props) {
           className={cn(adminPrimaryButtonClass, 'w-full @lg:w-auto')}
         >
           <PiPlusBold className="me-1.5 h-[17px] w-[17px]" />
-          Create New Customer Support
+          <UiString value="Create New Customer Support" />
         </Button>
       )}
     </>

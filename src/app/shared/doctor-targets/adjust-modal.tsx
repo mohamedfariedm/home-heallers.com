@@ -13,6 +13,7 @@ import {
   doctorTargetAdjustSchema,
   type DoctorTargetAdjustInput,
 } from '@/utils/validators/doctor-targets-form.schema';
+import { localeRangeArrow } from '@/utils/locale-range-arrow';
 import { useAdjustDoctorTarget } from '@/framework/doctor-targets';
 
 export default function AdjustSessionsModal({ target }: { target: any }) {
@@ -54,7 +55,7 @@ export default function AdjustSessionsModal({ target }: { target: any }) {
 
             <Text className="rounded-md bg-gray-50 px-3 py-2 text-sm text-gray-700">
               Current completed: <strong>{target?.completed_sessions ?? 0}</strong>
-              {' → '}
+              {` ${localeRangeArrow()} `}
               New value: <strong>{Number.isFinite(next) ? next : '—'}</strong>
             </Text>
 
