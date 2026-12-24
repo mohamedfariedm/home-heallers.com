@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { PiShareNetworkDuotone, PiWarningBold } from 'react-icons/pi';
-import { buildQuery, formatDate, formatMoney } from '@/app/shared/referrals/format';
+import { buildQuery, formatDate, formatMoney, personName } from '@/app/shared/referrals/format';
 import { resolveReferralPermissions } from '@/app/shared/referrals/permissions';
 import {
   Empty,
@@ -223,7 +223,7 @@ export default function ReferralsPage() {
                 <Td>
                   {row.referrer ? (
                     <>
-                      <div className="text-gray-900">{row.referrer.name || `#${row.referrer.owner_id}`}</div>
+                      <div className="text-gray-900">{personName(row.referrer.name, locale) || `#${row.referrer.owner_id}`}</div>
                       <div className="text-xs text-gray-500">{t(`referrer_type_${row.referrer.type}`)}</div>
                     </>
                   ) : (
@@ -231,7 +231,7 @@ export default function ReferralsPage() {
                   )}
                 </Td>
                 <Td className="font-mono text-xs">{row.referrer?.code || '—'}</Td>
-                <Td>{row.invitee.name || `#${row.invitee.id}`}</Td>
+                <Td>{personName(row.invitee.name, locale) || `#${row.invitee.id}`}</Td>
                 <Td>
                   <StatusBadge kind="referral" value={row.status} />
                 </Td>

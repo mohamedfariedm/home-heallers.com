@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { PiShareNetworkDuotone } from 'react-icons/pi';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import { auditValue } from '@/app/shared/referrals/audit-log-table';
-import { formatDate, formatMoney, localized } from '@/app/shared/referrals/format';
+import { formatDate, formatMoney, localized, personName } from '@/app/shared/referrals/format';
 import { resolveReferralPermissions } from '@/app/shared/referrals/permissions';
 import ReviewFlagDialog, { flagDetails } from '@/app/shared/referrals/review-dialog';
 import {
@@ -66,7 +66,7 @@ export default function ReferralDetailsPage() {
   const openFlags = referral.risk_flags.filter((f) => f.status === 'open');
   const currency = reward?.currency || 'SAR';
 
-  const referrerName = referrer ? referrer.name || `#${referrer.owner_id}` : '—';
+  const referrerName = referrer ? personName(referrer.name, locale) || `#${referrer.owner_id}` : '—';
   const referrerHref =
     referrer?.type === 'influencer'
       ? routes.referrals.influencer(referrer.owner_id)
@@ -154,7 +154,7 @@ export default function ReferralDetailsPage() {
                 <span className="text-gray-500">{t('invitee_deleted')}</span>
               ) : (
                 <Link href={routes.patients.detail(referral.invitee.id)} className="text-[#143087] hover:underline">
-                  {referral.invitee.name || `#${referral.invitee.id}`}
+                  {personName(referral.invitee.name, locale) || `#${referral.invitee.id}`}
                 </Link>
               )}
               {referral.invitee.mobile && (

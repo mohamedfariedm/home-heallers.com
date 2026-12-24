@@ -50,6 +50,17 @@ export function localized(value: Localized | null | undefined, locale?: string):
   return (isArabic(locale) ? value.ar || value.en : value.en || value.ar) || '';
 }
 
+/**
+ * A customer's or specialist's name. The API sends it either as text or as `{ar, en}`
+ * (translatable names), so never render it directly.
+ */
+export function personName(value: string | Localized | null | undefined, locale?: string): string {
+  if (!value) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'object') return localized(value, locale);
+  return String(value);
+}
+
 /** `YYYY-MM-DD` for a date input, in local time. */
 export function toDateInput(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');

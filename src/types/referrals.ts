@@ -91,7 +91,7 @@ export interface ReferrerSummary {
   id: number;
   type: 'client' | 'influencer' | 'specialist';
   owner_id: number;
-  name: string | null;
+  name: string | Localized | null;
   code: string | null;
 }
 
@@ -118,7 +118,7 @@ export interface ReferralRow {
   status: ReferralStatus;
   source: 'link' | 'manual';
   referrer: ReferrerSummary | null;
-  invitee: { id: number; name: string | null };
+  invitee: { id: number; name: string | Localized | null };
   reward: RewardSummary | null;
   open_flags: number;
   claimed_at: string | null;
@@ -157,7 +157,7 @@ export interface ReferralDetails {
   cancelled_reason: string | null;
   referrer: ReferrerSummary | null;
   deal_id: number | null;
-  invitee: { id: number; name: string | null; mobile: string | null; deleted: boolean };
+  invitee: { id: number; name: string | Localized | null; mobile: string | null; deleted: boolean };
   terms: Record<string, unknown> | null;
   budget_reserved: string | null;
   coupon: { id: number; code: string; is_active: boolean; ends_at: string | null; used: boolean } | null;
