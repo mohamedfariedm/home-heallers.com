@@ -15,9 +15,8 @@ export const ALL_DATES_PARAM = 'all_dates';
 
 /** Reservation operational KPI filters that intentionally omit date_from/date_to. */
 export const NO_DATE_DEFAULT_RESERVATION_FILTERS = new Set([
-  'unassigned',
   'same_day_unassigned',
-  'unscheduled_sessions',
+  'upcoming_sessions',
 ]);
 
 /** Query keys that mean “keep all-time / no date default”. */
@@ -77,7 +76,8 @@ export function shouldSkipDefaultDateRange(
   params: URLSearchParams | { get: (key: string) => string | null }
 ): boolean {
   const filter = params.get('filter');
-  if (filter && NO_DATE_DEFAULT_RESERVATION_FILTERS.has(filter)) {
+  // Several filters can be combined with commas.
+  if (filter?.split(',').some((name) => NO_DATE_DEFAULT_RESERVATION_FILTERS.has(name.trim()))) {
     return true;
   }
 

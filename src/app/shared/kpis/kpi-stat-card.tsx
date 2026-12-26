@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { IconType } from 'react-icons';
 import Link from 'next/link';
 import cn from '@/utils/class-names';
+import WithCardFormula, { type CardFormula } from './card-formula';
 
 export type KpiStatCardColor =
   | 'purple'
@@ -196,6 +197,8 @@ interface KpiStatCardProps {
   className?: string;
   badge?: React.ReactNode;
   footer?: React.ReactNode;
+  /** Adds the "عرض المعادلة" button that explains the number. */
+  formula?: CardFormula;
   checkbox?: {
     checked: boolean;
     onChange: (checked: boolean) => void;
@@ -215,6 +218,7 @@ export default function KpiStatCard({
   className,
   badge,
   footer,
+  formula,
   checkbox,
 }: KpiStatCardProps) {
   const colors = tone ?? colorStyles[color];
@@ -253,6 +257,7 @@ export default function KpiStatCard({
         'group relative flex h-full min-h-[158px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-200 dark:border-gray-700 dark:bg-gray-800',
         'hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-md dark:hover:border-gray-600',
         interactive && !isHoveringCheckbox && 'cursor-pointer',
+        formula && 'pb-12',
         selected && 'border-[#143087] ring-2 ring-[#143087]/20',
         className
       )}
@@ -314,13 +319,15 @@ export default function KpiStatCard({
     </div>
   );
 
-  if (href) {
-    return (
-      <Link href={href} className="block h-full min-h-[158px]">
-        {card}
-      </Link>
-    );
-  }
-
-  return card;
+  return (
+    <WithCardFormula title={title} value={value} formula={formula}>
+      {href ? (
+        <Link href={href} className="block h-full min-h-[158px]">
+          {card}
+        </Link>
+      ) : (
+        card
+      )}
+    </WithCardFormula>
+  );
 }

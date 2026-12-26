@@ -42,6 +42,9 @@ import {
 } from '@/utils/dashboard-metric-helpers';
 import { formatStatusReasonLabel } from '@/config/dashboard-enums';
 import { formatSourceCampaign } from '@/app/shared/source-campaign-options';
+import type { CardFormula } from '@/app/shared/kpis/card-formula';
+import { statLinkToHref, withSourceCampaigns } from '@/utils/stat-link';
+import { reservationCardFormula } from './reservation-card-formulas';
 
 interface StatusCount {
   count?: number;
@@ -57,7 +60,27 @@ interface ReservationStatistics {
     canceled?: StatusCount | number;
     completed?: StatusCount | number;
     failed?: StatusCount | number;
+    pendingpayment?: StatusCount | number;
   };
+  total_sessions_count?: number;
+  /** Failed reservations are left out of every other number. */
+  failed_statistics?: StatusCount;
+  links?: Partial<
+    Record<
+      | 'total'
+      | 'billable'
+      | 'package'
+      | 'completed_sessions'
+      | 'unknown_source'
+      | 'unknown_location'
+      | 'seen'
+      | 'unseen',
+      string
+    >
+  >;
+  unassigned_all_count?: number;
+  unscheduled_reservations_count?: number;
+  unscheduled_sessions_all_count?: number;
   seen_count?: number;
   unseen_count?: number;
   total_count?: number;
@@ -73,6 +96,7 @@ interface ReservationStatistics {
   };
   cash_pending_statistics?: {
     count?: number;
+    drafts_count?: number;
     total_amount?: number;
     link?: string;
   };
@@ -132,6 +156,7 @@ interface ReservationStatistics {
     count: number;
     reservations_count: number;
     link: string;
+    reservations_link?: string;
   };
   unscheduled_sessions_count?: number;
   unscheduled_sessions_link?: string;
@@ -203,35 +228,6 @@ const getStatusLink = (status: StatusCount | number | undefined): string | undef
   return status.link;
 };
 
-// Helper function to convert API link to frontend query params
-const convertApiLinkToQueryParams = (apiLink: string | undefined): string => {
-  if (!apiLink) return '';
-  
-  try {
-    const url = new URL(apiLink);
-    const params = new URLSearchParams(url.search);
-    
-    // Convert API query params to frontend format
-    const frontendParams = new URLSearchParams();
-    
-    params.forEach((value, key) => {
-      // Convert API format to frontend format
-      // e.g., status_equal=1 -> status=1
-      // e.g., paid_equal=1 -> paid=1
-      // e.g., source_campaign_equal=google -> source_campaign=google
-      
-      
-        frontendParams.set(key, value);
-      
-    });
-    
-    return frontendParams.toString();
-  } catch (error) {
-    console.error('Error converting API link:', error);
-    return '';
-  }
-};
-
 const StatCard = ({
   title,
   value,
@@ -245,7 +241,7 @@ const StatCard = ({
   blurColor,
   darkBlurColor,
   link,
-  onClick,
+  formula,
   showCheckbox = false,
   checked = false,
   onCheckboxChange,
@@ -262,7 +258,7 @@ const StatCard = ({
   blurColor: string;
   darkBlurColor: string;
   link?: string;
-  onClick?: () => void;
+  formula?: CardFormula;
   compact?: boolean;
   showCheckbox?: boolean;
   checked?: boolean;
@@ -270,9 +266,11 @@ const StatCard = ({
 }) => {
   const router = useRouter();
   const pathname = usePathname();
+  const href = statLinkToHref(link, pathname);
 
   return (
     <KpiStatCard
+      formula={formula}
       title={title}
       value={value}
       subtitle={subtitle}
@@ -309,19 +307,7 @@ const StatCard = ({
             }
           : undefined
       }
-      onClick={
-        link || onClick
-          ? () => {
-              if (link) {
-                const queryParams = convertApiLinkToQueryParams(link);
-                const url = queryParams ? `${pathname}?${queryParams}` : pathname;
-                router.push(url);
-                return;
-              }
-              onClick?.();
-            }
-          : undefined
-      }
+      onClick={href ? () => router.push(href) : undefined}
     />
   );
 };
@@ -355,14 +341,14 @@ export default function ReservationStatistics({
 
   const hasPermission = (permission: string) => permissions.includes(permission);
 
-  // Calculate total sessions from all statuses
-  const totalSessions = 
-    getStatusSessionsCount(stats.by_status?.reviewing) +
-    getStatusSessionsCount(stats.by_status?.waitconfirm) +
-    getStatusSessionsCount(stats.by_status?.confirmed) +
-    getStatusSessionsCount(stats.by_status?.completed) +
-    getStatusSessionsCount(stats.by_status?.canceled) +
-    getStatusSessionsCount(stats.by_status?.failed);
+  // Every status counts, including the ones without a card of their own.
+  const totalSessions =
+    stats.total_sessions_count ??
+    Object.values(stats.by_status ?? {}).reduce<number>(
+      (sum, status) => sum + getStatusSessionsCount(status),
+      0
+    );
+  const failed = stats.failed_statistics ?? stats.by_status?.failed;
 
   const totalReservations = stats.total_count || 0;
   const confirmedCount = getStatusCount(stats.by_status?.confirmed);
@@ -398,6 +384,7 @@ export default function ReservationStatistics({
   const topKpiCards = [
     {
       title: 'Total Reservations',
+      link: stats.links?.total,
       value: totalReservations,
       icon: PiCalendarCheckBold,
       bgColor: 'bg-blue-50',
@@ -410,6 +397,7 @@ export default function ReservationStatistics({
     },
     {
       title: 'Total Sessions',
+      link: stats.links?.total,
       value: totalSessions,
       icon: PiCalendarCheckBold,
       bgColor: 'bg-sky-50',
@@ -422,6 +410,7 @@ export default function ReservationStatistics({
     },
     {
       title: 'Confirmation Rate',
+      link: getStatusLink(stats.by_status?.confirmed),
       value: formatPercent(confirmationRate),
       subtitle: `${confirmedCount} confirmed`,
       toneLabel: metricToneLabel(confirmationToneKey),
@@ -431,6 +420,7 @@ export default function ReservationStatistics({
     },
     {
       title: 'Cancellation Rate',
+      link: getStatusLink(stats.by_status?.canceled),
       value: formatPercent(cancellationRate),
       subtitle: `${canceledCount} canceled`,
       toneLabel: metricToneLabel(cancellationToneKey),
@@ -442,6 +432,7 @@ export default function ReservationStatistics({
       ? [
           {
             title: 'Collection Rate',
+            link: stats.links?.billable,
             value: formatPercent(collectionRate),
             subtitle:
               typeof stats.collected_revenue === 'number'
@@ -456,6 +447,7 @@ export default function ReservationStatistics({
       : []),
     {
       title: '% Unknown Source',
+      link: stats.links?.unknown_source,
       value: formatPercent(unknownSourceRate),
       subtitle: `${unknownCount} of ${sourceTotal || totalReservations}`,
       toneLabel: metricToneLabel(unknownToneKey),
@@ -466,7 +458,7 @@ export default function ReservationStatistics({
     {
       title: 'Unassigned',
       value: stats.unassigned_count ?? 0,
-      subtitle: 'Open without doctor',
+      subtitle: `Open without doctor · ${stats.unassigned_all_count ?? stats.unassigned_count ?? 0} all dates`,
       icon: PiUserMinusBold,
       bgColor: 'bg-red-50',
       textColor: 'text-red-600',
@@ -501,12 +493,16 @@ export default function ReservationStatistics({
       darkTextColor: 'dark:text-sky-400',
       blurColor: 'bg-sky-50/50',
       darkBlurColor: 'dark:bg-sky-900/10',
-      link: stats.upcoming_sessions?.link,
+      link: stats.upcoming_sessions?.reservations_link,
       compact: true,
     },
     {
       title: 'Unscheduled Sessions',
       value: stats.unscheduled_sessions_count ?? 0,
+      subtitle:
+        stats.unscheduled_sessions_all_count !== undefined
+          ? `${stats.unscheduled_reservations_count ?? 0} reservations · ${stats.unscheduled_sessions_all_count} sessions all dates`
+          : undefined,
       icon: PiHourglassBold,
       bgColor: 'bg-amber-50',
       textColor: 'text-amber-600',
@@ -539,6 +535,7 @@ export default function ReservationStatistics({
       ? [
           {
             title: 'Sessions / Reservation',
+            link: stats.links?.total,
             value: Number(stats.sessions_per_reservation ?? 0).toFixed(2),
             icon: PiCalendarCheckBold,
             bgColor: 'bg-sky-50',
@@ -554,8 +551,10 @@ export default function ReservationStatistics({
     ...('package_conversion_rate' in stats
       ? [
           {
-            title: 'Package Conversion',
+            title: 'Package Clients',
+            link: stats.links?.package,
             value: formatPercent(Number(stats.package_conversion_rate ?? 0)),
+            subtitle: 'Clients with a package',
             icon: PiChartBarBold,
             bgColor: 'bg-indigo-50',
             textColor: 'text-indigo-600',
@@ -589,6 +588,7 @@ export default function ReservationStatistics({
       ? [
           {
             title: 'Package Completion',
+            link: stats.links?.package,
             value: formatPercent(Number(stats.package_completion_rate ?? 0)),
             icon: PiCheckBold,
             bgColor: 'bg-emerald-50',
@@ -605,6 +605,7 @@ export default function ReservationStatistics({
       ? [
           {
             title: 'Session Completion',
+            link: stats.links?.completed_sessions,
             value: formatPercent(Number(stats.completion_rate ?? 0)),
             icon: PiCheckCircleBold,
             bgColor: 'bg-blue-50',
@@ -623,6 +624,7 @@ export default function ReservationStatistics({
   const reservationByStatusCards = [
     {
       title: 'Total Reservations',
+      link: stats.links?.total,
       value: totalReservations,
       icon: PiCalendarCheckBold,
       bgColor: 'bg-blue-50',
@@ -635,6 +637,7 @@ export default function ReservationStatistics({
     },
     {
       title: 'Total Sessions',
+      link: stats.links?.total,
       value: totalSessions,
       subtitle: 'Across all statuses',
       icon: PiCalendarCheckBold,
@@ -674,6 +677,24 @@ export default function ReservationStatistics({
       link: getStatusLink(stats.by_status?.waitconfirm),
       compact: true,
     },
+    ...(stats.by_status?.pendingpayment !== undefined
+      ? [
+          {
+            title: 'Pending Payment',
+            value: getStatusCount(stats.by_status.pendingpayment),
+            subtitle: `${getStatusSessionsCount(stats.by_status.pendingpayment)} sessions`,
+            icon: PiCreditCardBold,
+            bgColor: 'bg-indigo-50',
+            textColor: 'text-indigo-600',
+            darkBgColor: 'dark:bg-indigo-900/20',
+            darkTextColor: 'dark:text-indigo-400',
+            blurColor: 'bg-indigo-50/50',
+            darkBlurColor: 'dark:bg-indigo-900/10',
+            link: getStatusLink(stats.by_status.pendingpayment),
+            compact: true,
+          },
+        ]
+      : []),
     {
       title: 'Confirmed',
       value: getStatusCount(stats.by_status?.confirmed),
@@ -718,8 +739,8 @@ export default function ReservationStatistics({
     },
     {
       title: 'Failed',
-      value: getStatusCount(stats.by_status?.failed),
-      subtitle: `${getStatusSessionsCount(stats.by_status?.failed)} sessions`,
+      value: getStatusCount(failed),
+      subtitle: `${getStatusSessionsCount(failed)} sessions · not in totals`,
       icon: PiWarningBold,
       bgColor: 'bg-orange-50',
       textColor: 'text-orange-600',
@@ -727,7 +748,7 @@ export default function ReservationStatistics({
       darkTextColor: 'dark:text-orange-400',
       blurColor: 'bg-orange-50/50',
       darkBlurColor: 'dark:bg-orange-900/10',
-      link: getStatusLink(stats.by_status?.failed),
+      link: getStatusLink(failed),
       compact: true,
     },
     
@@ -750,7 +771,7 @@ export default function ReservationStatistics({
       compact: true,
     },
     {
-      title: 'Unpaid (online)',
+      title: 'Unpaid',
       value: stats.unpaid_statistics?.count || 0,
       subtitle: `${(stats.unpaid_statistics?.total_amount || 0).toLocaleString()} SAR`,
       icon: PiXCircleBold,
@@ -766,7 +787,11 @@ export default function ReservationStatistics({
     {
       title: 'Cash to collect',
       value: stats.cash_pending_statistics?.count || 0,
-      subtitle: `${(stats.cash_pending_statistics?.total_amount || 0).toLocaleString()} SAR`,
+      subtitle: `${(stats.cash_pending_statistics?.total_amount || 0).toLocaleString()} SAR${
+        stats.cash_pending_statistics?.drafts_count
+          ? ` · ${stats.cash_pending_statistics.drafts_count} drafts not counted`
+          : ''
+      }`,
       icon: PiMoneyBold,
       bgColor: 'bg-orange-50',
       textColor: 'text-orange-600',
@@ -793,6 +818,7 @@ export default function ReservationStatistics({
     },
     {
       title: 'Seen',
+      link: stats.links?.seen,
       value: stats.seen_count || 0,
       icon: PiEyeBold,
       bgColor: 'bg-indigo-50',
@@ -805,6 +831,7 @@ export default function ReservationStatistics({
     },
     {
       title: 'Unseen',
+      link: stats.links?.unseen,
       value: stats.unseen_count || 0,
       icon: PiEyeSlashBold,
       bgColor: 'bg-gray-50',
@@ -824,7 +851,7 @@ export default function ReservationStatistics({
   // Initialize checked state for all campaigns on first render
   useEffect(() => {
     if (checkedSourceCampaigns.size === 0 && allSourceCampaigns.length > 0) {
-      const initialChecked = new Set(allSourceCampaigns.map(c => c.source_campaign || ''));
+      const initialChecked = new Set(allSourceCampaigns.map((c) => formatSourceCampaign(c.source_campaign)));
       setCheckedSourceCampaigns(initialChecked);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -858,10 +885,19 @@ export default function ReservationStatistics({
     .filter(card => card.checked)
     .reduce((sum, card) => sum + (typeof card.value === 'number' ? card.value : 0), 0);
 
+  const checkedCampaignValues = allSourceCampaigns
+    .filter((c) => checkedSourceCampaigns.has(formatSourceCampaign(c.source_campaign)))
+    .map((c) => c.source_campaign);
+  const checkedCampaignsLink =
+    checkedCampaignValues.length === allSourceCampaigns.length
+      ? stats.links?.total
+      : withSourceCampaigns(stats.links?.total, checkedCampaignValues);
+
   // Total Source Campaigns card
   const totalSourceCampaignCard = {
     title: 'Total Source Campaigns',
     value: totalSourceCampaigns,
+    link: checkedCampaignsLink,
     icon: PiTagBold,
     bgColor: 'bg-purple-100',
     textColor: 'text-purple-700',
@@ -981,8 +1017,9 @@ export default function ReservationStatistics({
       ? [
           {
             title: 'Gross Revenue',
+            link: stats.links?.billable,
             value: Number(stats.gross_revenue ?? 0).toLocaleString(),
-            subtitle: 'SAR · issued totals',
+            subtitle: 'SAR · collected + pending',
             icon: PiMoneyBold,
             bgColor: 'bg-slate-50',
             textColor: 'text-slate-600',
@@ -998,6 +1035,7 @@ export default function ReservationStatistics({
       ? [
           {
             title: 'Collected Revenue',
+            link: stats.paid_statistics?.link,
             value: Number(stats.collected_revenue ?? 0).toLocaleString(),
             subtitle: 'SAR · paid only',
             icon: PiCheckCircleBold,
@@ -1015,8 +1053,9 @@ export default function ReservationStatistics({
       ? [
           {
             title: 'Pending Revenue',
+            link: stats.unpaid_statistics?.link,
             value: Number(stats.pending_revenue ?? 0).toLocaleString(),
-            subtitle: 'SAR',
+            subtitle: 'SAR · not paid yet',
             icon: PiCreditCardBold,
             bgColor: 'bg-amber-50',
             textColor: 'text-amber-600',
@@ -1141,6 +1180,7 @@ export default function ReservationStatistics({
             cards: [
               {
                 title: '% Unknown Location',
+                link: stats.links?.unknown_location,
                 value: formatPercent(Number(stats.unknown_location_rate ?? 0)),
                 icon: PiMapPinBold,
                 bgColor: 'bg-amber-50',
@@ -1159,6 +1199,7 @@ export default function ReservationStatistics({
 
   const router = useRouter();
   const pathname = usePathname();
+  const isAbandonedPage = pathname.includes('abandoned-reservations');
 
   const handleViewAll = () => {
     // Navigate to reservations page without filters
@@ -1262,12 +1303,17 @@ export default function ReservationStatistics({
             </div>
             <div className={KPI_STAT_GRID_CLASS}>
               {row.title === 'Source Campaigns' && (
-                <StatCard key="total-source-campaigns" {...totalSourceCampaignCard} />
+                <StatCard
+                  key="total-source-campaigns"
+                  {...totalSourceCampaignCard}
+                  formula={reservationCardFormula(totalSourceCampaignCard.title, undefined, isAbandonedPage)}
+                />
               )}
               {row.cards.map((card: any, cardIndex: number) => (
                 <StatCard 
                   key={cardIndex} 
                   {...card}
+                  formula={reservationCardFormula(card.title, row.title, isAbandonedPage)}
                   onCheckboxChange={card.campaignKey ? (checked: boolean) => handleSourceCampaignCheckboxChange(card.campaignKey, checked) : undefined}
                 />
               ))}

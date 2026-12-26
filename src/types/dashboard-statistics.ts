@@ -25,6 +25,8 @@ export interface FollowUpAgingStat {
   never_followed_up_count: number;
   sla_breach_count: number;
   sla_breach_link: string;
+  open_link?: string;
+  never_followed_up_link?: string;
   buckets: FollowUpAgingBucket[];
 }
 
@@ -69,6 +71,8 @@ export interface UpcomingSessionsStat {
   count: number;
   reservations_count: number;
   link: string;
+  /** Same sessions on the reservations list. */
+  reservations_link?: string;
 }
 
 export interface ProfileCompletenessField {
