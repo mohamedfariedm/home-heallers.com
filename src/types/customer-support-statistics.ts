@@ -58,7 +58,24 @@ export interface CustomerSupportStatistics {
     count: number;
     link: string;
   }>;
-  leads?: LeadsSummary;
+  leads?: LeadsSummary & { total_link?: string; qualified_link?: string };
+  /** Lists behind the cards that have no bucket link of their own */
+  links?: Partial<
+    Record<
+      | 'total'
+      | 'new'
+      | 'success'
+      | 'failed'
+      | 'followed_up'
+      | 'first_response'
+      | 'unknown_source'
+      | 'unknown_channel'
+      | 'phone_bookings'
+      | 'phone_multiple_bookings',
+      string
+    >
+  >;
+  followed_up_count?: number;
   /** New Backend dashboard metrics (additive) */
   by_failure_reason?: import('./dashboard-statistics').FailureReasonStat[];
   follow_up_aging?: import('./dashboard-statistics').FollowUpAgingStat;

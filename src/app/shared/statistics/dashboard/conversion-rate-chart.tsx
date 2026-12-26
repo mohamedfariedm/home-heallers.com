@@ -27,6 +27,8 @@ export interface ConversionRateItem {
   source_campaign: string | null;
   customer_support_count: number;
   reservations_count: number;
+  /** Leads with a booking, each counted once. */
+  converted_leads_count?: number;
   conversion_rate: number;
 }
 

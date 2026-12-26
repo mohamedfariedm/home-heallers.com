@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 export const RATE_METRIC_OPTIONS: { key: RateMetricKey; label: string }[] = [
   { key: 'reservation_rate', label: 'Reservation Rate' },
   { key: 'conversion_rate', label: 'Conversion Rate' },
-  { key: 'package_conversion', label: 'Package Conversion' },
+  { key: 'package_conversion', label: 'Repeat Clients' },
   { key: 'lead_quality', label: 'Lead Quality Rate' },
 ];
 

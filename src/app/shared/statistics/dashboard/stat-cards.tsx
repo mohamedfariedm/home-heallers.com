@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import {
   PiCalendarCheckBold,
@@ -13,6 +14,7 @@ import {
   PiRepeatBold,
   PiListChecksBold,
   PiChartLineUpBold,
+  PiPaletteBold,
 } from 'react-icons/pi';
 import cn from '@/utils/class-names';
 import type { RateColorRange, RateColorsByMetric } from '@/types/settings';
@@ -25,6 +27,10 @@ import {
   type RateMetricKey,
 } from './metric-thresholds';
 import type { ConversionRateItem } from './conversion-rate-chart';
+import type { StatisticsFilters } from './filters';
+import { CardFormulaPopup, type CardFormula } from '@/app/shared/kpis/card-formula';
+import { STAT_CARD_FORMULAS } from './stat-card-formulas';
+import { buildStatCardTargets, type StatCardTarget } from './stat-card-links';
 
 interface AggregateData {
   customer_support?: {
@@ -41,9 +47,13 @@ interface AggregateData {
   };
   doctors?: {
     total: number;
+    /** Active now, each doctor once. */
+    active_total?: number;
   };
   clients?: {
+    /** Registered in the selected range. */
     total: number;
+    all_total?: number;
   };
   total_revenue?: number;
   sessions_statistics?: {
@@ -82,6 +92,8 @@ export type StatisticsSection = 'market' | 'finance' | 'operations';
 
 interface StatCardsProps {
   data: AggregateData | null;
+  /** Home filters, carried to the list each card opens. */
+  filters?: StatisticsFilters;
   className?: string;
   section?: StatisticsSection;
   hasPermission?: (permission: string) => boolean;
@@ -98,7 +110,7 @@ const SECTION_RATE_TITLES: Record<StatisticsSection, string[]> = {
     'Outbound Quality Rate',
   ],
   finance: [],
-  operations: ['Reservation Rate', 'Package Conversion'],
+  operations: ['Reservation Rate', 'Repeat Clients'],
 };
 
 const SECTION_STATIC_TITLES: Record<StatisticsSection, string[]> = {
@@ -116,7 +128,7 @@ const SECTION_STATIC_TITLES: Record<StatisticsSection, string[]> = {
     'Total Reservations',
     'Support Tickets',
     'Active Doctors',
-    'Total Clients',
+    'New Clients',
     'Total Sessions',
   ],
 };
@@ -128,11 +140,11 @@ function computeOverallConversionRate(
 ): number {
   if (items && items.length > 0) {
     const support = items.reduce((sum, i) => sum + i.customer_support_count, 0);
-    const reservations = items.reduce(
-      (sum, i) => sum + i.reservations_count,
+    const converted = items.reduce(
+      (sum, i) => sum + (i.converted_leads_count ?? i.reservations_count),
       0
     );
-    if (support > 0) return reservations / support;
+    if (support > 0) return converted / support;
   }
   if (fallbackSupport > 0) return fallbackReservations / fallbackSupport;
   return 0;
@@ -156,8 +168,77 @@ function getMatchedRateRange(rate: number, ranges?: RateColorRange[]) {
   return sorted.find((range) => percent >= range.from && percent <= range.to) ?? null;
 }
 
+/**
+ * Card frame: the card opens its list (or the popup when the number spans several
+ * lists), with the formula button kept outside the clickable area.
+ */
+function StatCardShell({
+  title,
+  value,
+  formula,
+  target,
+  action,
+  children,
+}: {
+  title: string;
+  value: string;
+  formula?: CardFormula;
+  target?: StatCardTarget;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const router = useRouter();
+  const [isFormulaOpen, setIsFormulaOpen] = useState(false);
+  const href = target?.href;
+  const open = href
+    ? () => router.push(href)
+    : target?.links?.length
+      ? () => setIsFormulaOpen(true)
+      : undefined;
+
+  return (
+    <div className="relative h-full">
+      <div
+        role={open ? 'button' : undefined}
+        tabIndex={open ? 0 : undefined}
+        onClick={open}
+        onKeyDown={
+          open
+            ? (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  open();
+                }
+              }
+            : undefined
+        }
+        className={cn(
+          'group relative flex h-full min-h-[158px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 pb-12 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#143087]/40 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-blue-700/50',
+          open && 'cursor-pointer'
+        )}
+      >
+        {children}
+      </div>
+      <div className="absolute bottom-3 end-4 z-20 flex items-center gap-1.5">
+        {action}
+        {formula ? (
+          <CardFormulaPopup
+            title={title}
+            value={value}
+            formula={formula}
+            links={target?.links}
+            isOpen={isFormulaOpen}
+            onOpenChange={setIsFormulaOpen}
+          />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export default function StatCards({
   data,
+  filters,
   className,
   section,
   hasPermission,
@@ -235,7 +316,7 @@ export default function StatCards({
     },
     {
       permission: 'dashboard.package_conversion_rate',
-      title: 'Package Conversion',
+      title: 'Repeat Clients',
       titleKey: 'stats_package_conversion',
       value: data.package_conversion_rate
         ? formatRatePercent(data.package_conversion_rate.rate)
@@ -450,7 +531,7 @@ export default function StatCards({
       permission: 'dashboard.active_doctors',
       title: 'Active Doctors',
       titleKey: 'stats_active_doctors',
-      value: String(data.doctors?.total || 0),
+      value: String(data.doctors?.active_total ?? data.doctors?.total ?? 0),
       icon: PiUserCircleBold,
       bgColor: 'bg-blue-50',
       textColor: 'text-[#39519B]',
@@ -462,9 +543,16 @@ export default function StatCards({
     },
     {
       permission: 'dashboard.total_clients',
-      title: 'Total Clients',
+      title: 'New Clients',
       titleKey: 'stats_total_clients',
       value: String(data.clients?.total || 0),
+      subtitle:
+        data.clients?.all_total !== undefined
+          ? t('stats_subtitle_all_clients', {
+              total: data.clients.all_total.toLocaleString(),
+              defaultValue: '{{total}} registered in total',
+            })
+          : undefined,
       icon: PiUsersBold,
       bgColor: 'bg-blue-50',
       textColor: 'text-[#143087]',
@@ -489,6 +577,8 @@ export default function StatCards({
       show: true,
     },
   ];
+
+  const targets = buildStatCardTargets(filters ?? {});
 
   const visibleRateCards = rateCards.filter(
     (card) =>
@@ -524,29 +614,25 @@ export default function StatCards({
         const customLabel = matchedRange?.label?.trim();
 
         return (
-          <div
+          <StatCardShell
             key={card.title}
-            role={canEditRateColors ? 'button' : undefined}
-            tabIndex={canEditRateColors ? 0 : undefined}
-            onClick={
-              canEditRateColors
-                ? () => setEditingMetric(card.metric)
-                : undefined
+            title={t(card.titleKey, card.title)}
+            value={card.value}
+            formula={STAT_CARD_FORMULAS[card.title]}
+            target={targets[card.title]}
+            action={
+              canEditRateColors ? (
+                <button
+                  type="button"
+                  title={t('stats_edit_rate_colors', 'Edit rate colors')}
+                  aria-label={t('stats_edit_rate_colors', 'Edit rate colors')}
+                  onClick={() => setEditingMetric(card.metric)}
+                  className="rounded-md border border-gray-200 bg-white p-1 text-gray-500 transition-colors hover:border-[#143087]/40 hover:text-[#143087] dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                >
+                  <PiPaletteBold className="h-3.5 w-3.5" />
+                </button>
+              ) : undefined
             }
-            onKeyDown={
-              canEditRateColors
-                ? (event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      setEditingMetric(card.metric);
-                    }
-                  }
-                : undefined
-            }
-            className={cn(
-              'group relative flex h-full min-h-[158px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#143087]/40 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-blue-700/50',
-              canEditRateColors && 'cursor-pointer'
-            )}
           >
             <div className="relative z-10 flex items-start justify-between gap-3">
               <div
@@ -619,14 +705,17 @@ export default function StatCards({
                   : undefined
               }
             />
-          </div>
+          </StatCardShell>
         );
       })}
 
       {visibleStaticCards.map((card) => (
-        <div
+        <StatCardShell
           key={card.title}
-          className="group relative flex h-full min-h-[158px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#143087]/40 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-blue-700/50"
+          title={t(card.titleKey, card.title)}
+          value={card.value}
+          formula={STAT_CARD_FORMULAS[card.title]}
+          target={targets[card.title]}
         >
           <div className="relative z-10 flex items-start justify-between gap-3">
             <div
@@ -650,7 +739,7 @@ export default function StatCards({
               {card.value}
             </p>
             <p className="mt-auto min-h-[2rem] pt-2 text-xs leading-4 text-gray-500 dark:text-gray-400">
-              &nbsp;
+              {('subtitle' in card && card.subtitle) || '\u00A0'}
             </p>
           </div>
 
@@ -661,7 +750,7 @@ export default function StatCards({
               card.darkBlurColor
             )}
           />
-        </div>
+        </StatCardShell>
       ))}
     </div>
 

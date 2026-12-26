@@ -43,6 +43,10 @@ import {
 } from '@/utils/dashboard-metric-helpers';
 import { formatStatusReasonLabel } from '@/config/dashboard-enums';
 import { formatSourceCampaign } from '@/app/shared/source-campaign-options';
+import type { CardFormula } from '@/app/shared/kpis/card-formula';
+import { ALL_DATES_PARAM } from '@/utils/default-date-range';
+import { withSourceCampaigns } from '@/utils/stat-link';
+import { kanbanCardFormula } from './kanban-card-formulas';
 
 interface KanbanStatistics extends Omit<CustomerSupportStatistics, 'by_status'> {
   by_status: CustomerSupportStatistics['by_status'] | {
@@ -84,7 +88,7 @@ interface KanbanStatisticsCardsProps {
   statistics: KanbanStatistics | null | undefined;
   className?: string;
   /** Ensures filter links stay scoped to inbound (operation) or outbound (marketing). */
-  supportType?: 'marketing' | 'operation';
+  supportType?: 'marketing' | 'operation' | 'seo';
 }
 
 // Color schemes for different statuses
@@ -229,6 +233,7 @@ const StatCard = ({
   blurColor,
   darkBlurColor,
   link,
+  formula,
   showCheckbox = false,
   checked = false,
   onCheckboxChange,
@@ -247,11 +252,12 @@ const StatCard = ({
   blurColor: string;
   darkBlurColor: string;
   link?: string;
+  formula?: CardFormula;
   compact?: boolean;
   showCheckbox?: boolean;
   checked?: boolean;
   onCheckboxChange?: (checked: boolean) => void;
-  supportType?: 'marketing' | 'operation';
+  supportType?: 'marketing' | 'operation' | 'seo';
 }) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -259,6 +265,7 @@ const StatCard = ({
 
   return (
     <KpiStatCard
+      formula={formula}
       title={title}
       value={value}
       subtitle={
@@ -315,6 +322,10 @@ const StatCard = ({
                 frontendParams.set('type', supportType);
               }
               frontendParams.set('page', '1');
+              // No dates = all time: keep the page from adding its default range.
+              if (!frontendParams.get('date_from') && !frontendParams.get('date_to')) {
+                frontendParams.set(ALL_DATES_PARAM, '1');
+              }
               router.push(`${pathname}?${frontendParams.toString()}`);
             }
           : undefined
@@ -349,7 +360,7 @@ export default function KanbanStatisticsCards({
   // Initialize checked state for all campaigns on first render
   useEffect(() => {
     if (checkedSourceCampaigns.size === 0 && allSourceCampaigns.length > 0) {
-      const initialChecked = new Set(allSourceCampaigns.map(c => c.source_campaign || ''));
+      const initialChecked = new Set(allSourceCampaigns.map((c) => formatSourceCampaign(c.source_campaign)));
       setCheckedSourceCampaigns(initialChecked);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -416,10 +427,10 @@ export default function KanbanStatisticsCards({
   const newCount = getStatusCountFromStats(statistics.by_status as any, 'new');
   const successRate = toPercent(successCount, totalSupports);
   const failedRate = toPercent(failedCount, totalSupports);
-  const supportToReservationRate = toPercent(
-    statistics.clients_with_mobile_and_reservation || 0,
-    totalSupports
-  );
+  const links = statistics.links;
+  // Leads with a linked booking. A shared mobile number alone is not a conversion.
+  const convertedLeads = statistics.converted_via_lead?.leads_count ?? 0;
+  const supportToReservationRate = toPercent(convertedLeads, totalSupports);
   const leadQualityRate = Number(statistics.leads?.lead_quality_rate || 0);
   const { unknownCount, totalCount: sourceTotal } = sumUnknownSourceCount(
     statistics.by_source_campaign || []
@@ -452,6 +463,7 @@ export default function KanbanStatisticsCards({
       ? [
           {
             title: 'Total Inbound',
+            link: links?.total,
             value: totalSupports,
             icon: PiFileTextBold,
             bgColor: 'bg-blue-50',
@@ -464,6 +476,7 @@ export default function KanbanStatisticsCards({
           },
           {
             title: 'New',
+            link: links?.new,
             value: newCount,
             icon: PiCheckCircleBold,
             bgColor: 'bg-blue-50',
@@ -476,6 +489,7 @@ export default function KanbanStatisticsCards({
           },
           {
             title: 'Qualified Leads',
+            link: statistics.leads?.qualified_link,
             value: statistics.leads?.qualified_leads || 0,
             icon: PiCheckCircleBold,
             bgColor: 'bg-blue-50',
@@ -488,8 +502,9 @@ export default function KanbanStatisticsCards({
           },
           {
             title: 'Support → Reservation',
+            link: statistics.converted_via_lead?.link,
             value: formatPercent(supportToReservationRate),
-            subtitle: `${statistics.clients_with_mobile_and_reservation || 0} / ${totalSupports}`,
+            subtitle: `${convertedLeads} / ${totalSupports}`,
             toneLabel: metricToneLabel(conversionToneKey),
             icon: PiChartLineUpBold,
             ...conversionTone,
@@ -497,6 +512,7 @@ export default function KanbanStatisticsCards({
           },
           {
             title: '% Unknown Source',
+            link: links?.unknown_source,
             value: formatPercent(unknownSourceRate),
             subtitle: `${unknownCount} ${ui('of')} ${sourceTotal || totalSupports}`,
             toneLabel: metricToneLabel(unknownToneKey),
@@ -508,6 +524,7 @@ export default function KanbanStatisticsCards({
       : [
           {
             title: 'Total Supports',
+            link: links?.total,
             value: totalSupports,
             icon: PiFileTextBold,
             bgColor: 'bg-blue-50',
@@ -520,6 +537,7 @@ export default function KanbanStatisticsCards({
           },
           {
             title: 'Success Rate',
+            link: links?.success,
             value: formatPercent(successRate),
             subtitle: `${successCount} ${ui('success')}`,
             toneLabel: metricToneLabel(successToneKey),
@@ -529,6 +547,7 @@ export default function KanbanStatisticsCards({
           },
           {
             title: 'Failed Rate',
+            link: links?.failed,
             value: formatPercent(failedRate),
             subtitle: `${failedCount} ${ui('failed')}`,
             toneLabel: metricToneLabel(failedToneKey),
@@ -538,6 +557,7 @@ export default function KanbanStatisticsCards({
           },
           {
             title: 'Lead Quality Rate',
+            link: statistics.leads?.qualified_link,
             value: formatPercent(leadQualityRate, 2),
             subtitle: `${statistics.leads?.qualified_leads || 0} ${ui('qualified')}`,
             toneLabel: metricToneLabel(leadToneKey),
@@ -547,8 +567,9 @@ export default function KanbanStatisticsCards({
           },
           {
             title: 'Support → Reservation',
+            link: statistics.converted_via_lead?.link,
             value: formatPercent(supportToReservationRate),
-            subtitle: `${statistics.clients_with_mobile_and_reservation || 0} / ${totalSupports}`,
+            subtitle: `${convertedLeads} / ${totalSupports}`,
             toneLabel: metricToneLabel(conversionToneKey),
             icon: PiUsersBold,
             ...conversionTone,
@@ -561,6 +582,7 @@ export default function KanbanStatisticsCards({
     ? [
         {
           title: 'Total Leads',
+          link: links?.total,
           value: statistics.leads.total_leads || 0,
           icon: PiUsersBold,
           bgColor: 'bg-blue-50',
@@ -573,6 +595,7 @@ export default function KanbanStatisticsCards({
         },
         {
           title: 'Qualified Leads',
+          link: statistics.leads?.qualified_link,
           value: statistics.leads.qualified_leads || 0,
           icon: PiCheckCircleBold,
           bgColor: 'bg-blue-50',
@@ -585,6 +608,7 @@ export default function KanbanStatisticsCards({
         },
         {
           title: 'Lead Quality Rate',
+          link: statistics.leads?.qualified_link,
           value: `${Number(statistics.leads.lead_quality_rate || 0).toFixed(2)}%`,
           icon: PiChartLineUpBold,
           ...leadTone,
@@ -597,6 +621,7 @@ export default function KanbanStatisticsCards({
   const clientCards = [
     {
       title: 'Total Customer Supports',
+      link: links?.total,
       value: totalSupports,
       icon: PiFileTextBold,
       bgColor: 'bg-blue-50',
@@ -609,6 +634,7 @@ export default function KanbanStatisticsCards({
     },
     {
       title: 'Clients with Mobile & Reservation',
+      link: links?.phone_bookings,
       value: statistics.clients_with_mobile_and_reservation || 0,
       icon: PiUsersBold,
       bgColor: 'bg-emerald-50',
@@ -621,6 +647,7 @@ export default function KanbanStatisticsCards({
     },
     {
       title: 'Clients with Mobile & Multiple Reservations',
+      link: links?.phone_multiple_bookings,
       value: statistics.clients_with_mobile_and_multiple_reservations || 0,
       icon: PiUsersBold,
       bgColor: 'bg-blue-50',
@@ -638,7 +665,12 @@ export default function KanbanStatisticsCards({
       ? [
           {
             title: 'Follow-up Rate',
+            link: links?.followed_up,
             value: formatPercent(Number(statistics.follow_up_rate ?? 0)),
+            subtitle:
+              statistics.followed_up_count !== undefined
+                ? `${statistics.followed_up_count} ${ui('followed up')}`
+                : undefined,
             icon: PiClockBold,
             bgColor: 'bg-blue-50',
             textColor: 'text-[#143087]',
@@ -654,6 +686,7 @@ export default function KanbanStatisticsCards({
       ? [
           {
             title: 'New Aging Avg (hours)',
+            link: links?.new,
             value: Number(statistics.new_aging_avg_hours ?? 0).toFixed(1),
             icon: PiClockBold,
             bgColor: 'bg-amber-50',
@@ -670,6 +703,7 @@ export default function KanbanStatisticsCards({
       ? [
           {
             title: 'First Response Avg (min)',
+            link: links?.first_response,
             value: Number(statistics.first_response_time_avg_minutes ?? 0).toFixed(1),
             subtitle: 'From first_call_time',
             icon: PiClockBold,
@@ -723,10 +757,19 @@ export default function KanbanStatisticsCards({
     .filter(card => card.checked)
     .reduce((sum, card) => sum + (typeof card.value === 'number' ? card.value : 0), 0);
 
+  const checkedCampaignValues = allSourceCampaigns
+    .filter((c) => checkedSourceCampaigns.has(formatSourceCampaign(c.source_campaign)))
+    .map((c) => c.source_campaign);
+  const checkedCampaignsLink =
+    checkedCampaignValues.length === allSourceCampaigns.length
+      ? links?.total
+      : withSourceCampaigns(links?.total, checkedCampaignValues);
+
   // Total Source Campaigns card
   const totalSourceCampaignCard = {
     title: 'Total Source Campaigns',
     value: totalSourceCampaigns,
+    link: checkedCampaignsLink,
     icon: PiTagBold,
     bgColor: 'bg-blue-50',
     textColor: 'text-[#143087]',
@@ -1016,6 +1059,7 @@ export default function KanbanStatisticsCards({
             cards: [
               {
                 title: 'Open Leads',
+                link: aging.open_link,
                 value: aging.open_count ?? 0,
                 icon: PiUsersBold,
                 bgColor: 'bg-slate-50',
@@ -1028,6 +1072,7 @@ export default function KanbanStatisticsCards({
               },
               {
                 title: 'Avg Age (hours)',
+                link: aging.open_link,
                 value: aging.avg_age_hours ?? 0,
                 icon: PiClockBold,
                 bgColor: 'bg-amber-50',
@@ -1040,6 +1085,7 @@ export default function KanbanStatisticsCards({
               },
               {
                 title: 'Never Followed Up',
+                link: aging.never_followed_up_link,
                 value: aging.never_followed_up_count ?? 0,
                 icon: PiWarningBold,
                 bgColor: 'bg-orange-50',
@@ -1307,12 +1353,13 @@ export default function KanbanStatisticsCards({
             </div>
             <div className={KPI_STAT_GRID_CLASS}>
               {row.title === 'Source Campaigns' && (
-                <StatCard key="total-source-campaigns" {...totalSourceCampaignCard} supportType={supportType} />
+                <StatCard key="total-source-campaigns" {...totalSourceCampaignCard} formula={kanbanCardFormula(totalSourceCampaignCard.title)} supportType={supportType} />
               )}
               {row.cards.map((card: any, cardIndex: number) => (
                 <StatCard 
                   key={cardIndex} 
                   {...card}
+                  formula={kanbanCardFormula(card.title, row.title)}
                   supportType={supportType}
                   onCheckboxChange={card.campaignKey ? (checked: boolean) => handleSourceCampaignCheckboxChange(card.campaignKey, checked) : undefined}
                 />
