@@ -15,6 +15,7 @@ import {
 } from 'react-icons/pi';
 import { useTranslation } from 'react-i18next';
 import { UiString } from '@/components/ui/ui-string';
+import LookupDetails from '@/app/shared/customer-lookup/lookup-details';
 import { useUiString } from '@/hooks/use-ui-string';
 import { Title, Text } from '@/components/ui/text';
 import { useModal } from '@/app/shared/modal-views/use-modal';
@@ -482,6 +483,12 @@ export function ReservationViewContent({
               className="sm:col-span-2"
             />
             <DetailItem label={t('reservation_view_mobile')} value={clientMobile} />
+            {reservation?.alternative_phones?.length ? (
+              <DetailItem
+                label={t('alternative_phones_title')}
+                value={<LookupDetails parts={reservation.alternative_phones} />}
+              />
+            ) : null}
             <DetailItem
               label={t('reservation_view_email')}
               value={

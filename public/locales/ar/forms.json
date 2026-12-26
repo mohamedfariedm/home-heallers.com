@@ -1868,5 +1868,7 @@
   "zatca": "زاتكا",
   "zatca_detail": "تفاصيل زاتكا",
   "zip_code": "الرمز البريدي",
-  "zip_code_is_required": "الرمز البريدي مطلوب"
+  "zip_code_is_required": "الرمز البريدي مطلوب",
+  "primary_mobile": "الجوال الأساسي",
+  "alternative_numbers": "أرقام بديلة"
 }

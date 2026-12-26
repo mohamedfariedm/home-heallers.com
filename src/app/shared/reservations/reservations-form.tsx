@@ -41,6 +41,11 @@ import { useServices } from '@/framework/services';
 import { useDoctors } from '@/framework/doctors';
 import PatientSelect from '@/app/shared/patients/patient-select';
 import ExistingPhoneAlert from '@/app/shared/customer-lookup/existing-phone-alert';
+import AlternativePhonesField from '@/app/shared/customer-lookup/alternative-phones-field';
+import {
+  alternativePhonesPayload,
+  initialAlternativePhones,
+} from '@/utils/validators/alternative-phones.schema';
 import {
   type ReservationFormInput,
   reservationFormSchema,
@@ -182,6 +187,7 @@ const PATIENT_ERROR_KEYS = [
   'patient_gender',
   'patient_country',
   'patient_mobile',
+  'alternative_phones',
   'patient_city',
   'patient_state',
   'patient_date_of_birth',
@@ -496,6 +502,10 @@ export default function CreateOrUpdateReservation({
         resolveLocalizedName(initValues?.address?.country) ||
         '',
       patient_mobile: guest?.mobile || initValues?.patient?.mobile || (shouldUseLeadData ? leadData?.mobile_phone || leadData?.booking_phone_number : ''),
+      // A booking made from a lead starts with the lead's numbers.
+      alternative_phones: initValues
+        ? initialAlternativePhones(initValues)
+        : leadData?.alternative_phones ?? [],
       patient_city:
         guest?.city ||
         resolveLocalizedName(initValues?.patient?.city?.name) ||
@@ -524,6 +534,10 @@ export default function CreateOrUpdateReservation({
   const watchDates = watch('dates');
   const watchPatientMobile = useWatch({ control, name: 'patient_mobile' });
   const watchPatientId = useWatch({ control, name: 'patient_id' });
+  const watchAlternativePhones = useWatch({
+    control,
+    name: 'alternative_phones',
+  });
   const watchSessionsCount = useWatch({ control, name: 'sessions_count' });
   const watchDoctorId = useWatch({ control, name: 'doctor_id' });
   const watchSessionPrice = useWatch({ control, name: 'session_price' });
@@ -954,6 +968,7 @@ export default function CreateOrUpdateReservation({
       // Include lead_id and name if available
       ...(data.lead_id ? { lead_id: Number(data.lead_id) } : {}),
       ...(data.name ? { name: data.name } : {}),
+      ...alternativePhonesPayload(data.alternative_phones),
 
       ...(data.reservation_type === 'guest'
         ? {
@@ -1198,6 +1213,7 @@ export default function CreateOrUpdateReservation({
                 {!initValues ? (
                   <ExistingPhoneAlert
                     mobile={watchPatientMobile || ''}
+                    alternativePhones={watchAlternativePhones}
                     exceptLeadId={leadData?.id}
                   />
                 ) : null}
@@ -1295,14 +1311,30 @@ export default function CreateOrUpdateReservation({
                     )}
                   />
                 </div>
-                {!initValues && watchPatientId ? (
+                {!initValues ? (
                   <ExistingPhoneAlert
-                    clientId={String(watchPatientId)}
+                    clientId={watchPatientId ? String(watchPatientId) : undefined}
+                    alternativePhones={watchAlternativePhones}
                     exceptLeadId={leadData?.id}
                   />
                 ) : null}
               </ModalFormTabPanelCard>
             )}
+
+            <div className="rounded-xl border border-gray-200 bg-white p-5">
+              <Controller
+                name="alternative_phones"
+                control={control}
+                render={({ field }) => (
+                  <AlternativePhonesField
+                    value={field.value}
+                    onChange={field.onChange}
+                    error={errors.alternative_phones}
+                    disabled={!canEdit}
+                  />
+                )}
+              />
+            </div>
           </div>
         </ModalFormTabPanel>
 

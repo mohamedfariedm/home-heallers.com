@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { alternativePhonesSchema } from './alternative-phones.schema';
 import { LEAD_STATUS_REASONS, LEAD_STATUSES } from '@/config/dashboard-enums';
 
 const leadStatusReasonValues = LEAD_STATUS_REASONS.map((r) => r.value) as [
@@ -23,6 +24,7 @@ export const leadFormSchema = z
     mobile_phone: z.string().optional(),
     booking_phone_number: z.string().optional(),
     home_phone: z.string().optional(),
+    alternative_phones: alternativePhonesSchema,
     address_1: z.string().optional(),
     city: z.string().max(255, 'City must not exceed 255 characters').optional(),
     state: z.string().max(255, 'State must not exceed 255 characters').optional(),

@@ -234,7 +234,7 @@ class Client {
     }
     customerLookup = {
         search: (q: string) => HttpClient.get(routes.customerLookup.index, { q }),
-        phone: (params: Record<string, string>) =>
+        phone: (params: Record<string, string | string[]>) =>
             HttpClient.get(`${routes.customerLookup.index}/phone`, params),
     }
     leadsQualifications = {

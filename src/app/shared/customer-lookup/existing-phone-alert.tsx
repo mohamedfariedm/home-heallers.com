@@ -2,35 +2,69 @@
 
 import { PiWarningCircle } from 'react-icons/pi';
 import { useTranslation } from 'react-i18next';
-import { useExistingPhone } from '@/framework/customer-lookup';
+import {
+  useExistingPhone,
+  type LookupLead,
+  type LookupReservation,
+} from '@/framework/customer-lookup';
+import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import LookupDetails from './lookup-details';
+
+const leadParts = (lead: LookupLead | null) =>
+  lead && [
+    lead.name,
+    `#${lead.id}`,
+    lead.status,
+    lead.assigned_to,
+    lead.created_at,
+  ];
+
+const reservationParts = (reservation?: LookupReservation | null) =>
+  reservation && [
+    resolveLocalizedName(reservation.name),
+    `#${reservation.id}`,
+    reservation.status_label,
+    reservation.created_at,
+  ];
 
 type Props = {
   /** Number being typed. */
   mobile?: string;
+  /** Extra numbers being typed next to it. */
+  alternativePhones?: string[] | null;
   /** Existing patient picked instead of typing a number. */
   clientId?: string;
   /** Lead this booking is made from; it is not a duplicate of itself. */
   exceptLeadId?: number | string;
 };
 
-/** Tells the booking staff that the number is already in Inbound or Outbound. */
+/**
+ * Tells the staff that a number is already in Inbound, Outbound or a booking, so they
+ * do not register the customer twice. It never blocks saving.
+ */
 export default function ExistingPhoneAlert({
   mobile = '',
+  alternativePhones,
   clientId,
   exceptLeadId,
 }: Props) {
   const { t } = useTranslation('reservations');
-  const debouncedMobile = useDebouncedValue(mobile, 300);
+  // One string, so a new array with the same numbers does not restart the wait.
+  const typed = JSON.stringify([mobile, ...(alternativePhones ?? [])]);
+  const debouncedTyped = useDebouncedValue(typed, 300);
+  const [debouncedMobile, ...debouncedOthers] = JSON.parse(
+    debouncedTyped
+  ) as string[];
   const { data, isError } = useExistingPhone({
     mobile: debouncedMobile,
+    alternativePhones: debouncedOthers,
     clientId,
     exceptLeadId,
   });
 
-  // The number changed and the answer on hand belongs to the previous one.
-  if (!clientId && debouncedMobile !== mobile) return null;
+  // A number changed and the answer on hand belongs to the previous ones.
+  if (debouncedTyped !== typed) return null;
 
   if (isError) {
     return (
@@ -43,8 +77,24 @@ export default function ExistingPhoneAlert({
   if (!data?.registered) return null;
 
   const sections = [
-    { key: 'inbound', label: t('existing_phone_inbound'), ...data.inbound },
-    { key: 'outbound', label: t('existing_phone_outbound'), ...data.outbound },
+    {
+      key: 'inbound',
+      label: t('existing_phone_inbound'),
+      count: data.inbound.count,
+      parts: leadParts(data.inbound.latest),
+    },
+    {
+      key: 'outbound',
+      label: t('existing_phone_outbound'),
+      count: data.outbound.count,
+      parts: leadParts(data.outbound.latest),
+    },
+    {
+      key: 'reservations',
+      label: t('existing_phone_reservations'),
+      count: data.reservations?.count ?? 0,
+      parts: reservationParts(data.reservations?.latest),
+    },
   ].filter((section) => section.count > 0);
 
   return (
@@ -56,23 +106,15 @@ export default function ExistingPhoneAlert({
       <div className="min-w-0 space-y-1">
         <p className="font-semibold">{t('existing_phone_title')}</p>
         <ul className="space-y-0.5">
-          {sections.map(({ key, label, count, latest }) => (
+          {sections.map(({ key, label, count, parts }) => (
             <li key={key}>
               <span className="font-medium">
                 {label} ({count})
               </span>
-              {latest ? (
+              {parts ? (
                 <span className="text-amber-800">
                   {': '}
-                  <LookupDetails
-                    parts={[
-                      latest.name,
-                      `#${latest.id}`,
-                      latest.status,
-                      latest.assigned_to,
-                      latest.created_at,
-                    ]}
-                  />
+                  <LookupDetails parts={parts} />
                 </span>
               ) : null}
             </li>

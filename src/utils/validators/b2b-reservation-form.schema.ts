@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { alternativePhonesSchema } from './alternative-phones.schema';
 
 export const b2bReservationFormSchema = z.object({
   center_id: z.string().min(1, 'Center is required'),
@@ -10,6 +11,7 @@ export const b2bReservationFormSchema = z.object({
     .min(1, 'National ID is required')
     .regex(/^\d{10}$/, 'National ID must be 10 digits'),
   patient_mobile: z.string().min(1, 'Mobile is required'),
+  alternative_phones: alternativePhonesSchema,
   notes: z.string().optional().or(z.literal('')),
   address_city_id: z.string().optional().or(z.literal('')),
   address_state_id: z.string().optional().or(z.literal('')),

@@ -1868,5 +1868,7 @@
   "zatca": "ZATCA",
   "zatca_detail": "ZATCA detail",
   "zip_code": "ZIP Code",
-  "zip_code_is_required": "ZIP code is required"
+  "zip_code_is_required": "ZIP code is required",
+  "primary_mobile": "Primary mobile",
+  "alternative_numbers": "Alternative numbers"
 }

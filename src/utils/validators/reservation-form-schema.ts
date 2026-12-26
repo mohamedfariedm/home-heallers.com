@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { alternativePhonesSchema } from "./alternative-phones.schema"
 import { isReservationLockedSource } from "@/app/shared/reservations/reservation-source"
 
 export const reservationFormSchema = z
@@ -17,6 +18,7 @@ export const reservationFormSchema = z
     patient_gender: z.enum(["male", "female"]).optional(),
     patient_country: z.string().optional(),
     patient_mobile: z.string().optional(),
+    alternative_phones: alternativePhonesSchema,
     patient_city: z.string().optional(),
     patient_state: z.string().optional(),
     patient_date_of_birth: z.string().optional(),

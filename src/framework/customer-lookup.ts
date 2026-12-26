@@ -40,12 +40,13 @@ export type CustomerLookupResult = {
   clients: LookupClient[];
 };
 
-export type PhoneSection = { count: number; latest: LookupLead | null };
+export type PhoneSection<T> = { count: number; latest: T | null };
 
 export type ExistingPhoneResult = {
   registered: boolean;
-  inbound: PhoneSection;
-  outbound: PhoneSection;
+  inbound: PhoneSection<LookupLead>;
+  outbound: PhoneSection<LookupLead>;
+  reservations: PhoneSection<LookupReservation>;
 };
 
 export function useCustomerLookup(term: string) {
@@ -68,18 +69,24 @@ export const countPhoneDigits = (value: string) =>
 
 export function useExistingPhone({
   mobile,
+  alternativePhones = [],
   clientId,
   exceptLeadId,
 }: {
   mobile?: string;
+  alternativePhones?: string[];
   clientId?: string;
   exceptLeadId?: number | string;
 }) {
-  const params: Record<string, string> = {};
+  const params: Record<string, string | string[]> = {};
   if (clientId) params.client_id = clientId;
   else if (mobile && countPhoneDigits(mobile) >= MIN_PHONE_DIGITS) {
     params.mobile = mobile.trim();
   }
+  const others = alternativePhones.filter(
+    (phone) => countPhoneDigits(phone) >= MIN_PHONE_DIGITS
+  );
+  if (others.length > 0) params.alternative_phones = others;
   const enabled = Object.keys(params).length > 0;
   if (exceptLeadId) params.except_lead_id = String(exceptLeadId);
 
