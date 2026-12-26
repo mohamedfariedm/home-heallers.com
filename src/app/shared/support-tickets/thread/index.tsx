@@ -175,6 +175,8 @@ export default function SupportTicketThread({ ticketId, access }: Props) {
     queryClient.invalidateQueries({ queryKey: supportTicketsKeys.detail(ticketId) });
     queryClient.invalidateQueries({ queryKey: supportTicketsKeys.lists() });
     queryClient.invalidateQueries({ queryKey: supportTicketsKeys.stats() });
+    // A reply claims an unassigned ticket, which changes the agents' open counts.
+    queryClient.invalidateQueries({ queryKey: supportTicketsKeys.agents() });
   };
 
   const isOwnMessage = (message: SupportMessage) => {
@@ -255,6 +257,15 @@ export default function SupportTicketThread({ ticketId, access }: Props) {
                 {ticket.close_requested && isOpen && (
                   <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
                     {t('st_close_requested')}
+                  </span>
+                )}
+                {/* Agents who can assign already see the owner in the assign dropdown (open tickets only). */}
+                {(!access.assign || !isOpen) && (
+                  <span
+                    className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700"
+                    data-testid="ticket-assignee"
+                  >
+                    {t('st_assignee')}: {ticket.assignee?.name ?? t('st_unassigned')}
                   </span>
                 )}
                 <TicketChannelBadges ticket={ticket} />
