@@ -208,5 +208,9 @@
   "form_apply_status_all": "تطبيق حالة أول موعد على الكل",
   "form_apply_doctor_all": "تطبيق طبيب أول موعد على الكل",
   "form_not_saved": "لم يُحفظ الحجز — راجع حقول النموذج.",
-  "form_not_saved_field": "لم يُحفظ الحجز — {{path}}: {{message}}"
+  "form_not_saved_field": "لم يُحفظ الحجز — {{path}}: {{message}}",
+  "existing_phone_title": "رقم الجوال هذا مسجّل بالفعل",
+  "existing_phone_inbound": "الوارد",
+  "existing_phone_outbound": "الصادر",
+  "existing_phone_check_failed": "تعذّر التحقق مما إذا كان هذا الرقم مسجّلاً."
 }

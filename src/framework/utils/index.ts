@@ -232,6 +232,11 @@ class Client {
             note?: string;
         }) => HttpClient.post(`${routes.customerSupport.index}/bulk-assign`, input),
     }
+    customerLookup = {
+        search: (q: string) => HttpClient.get(routes.customerLookup.index, { q }),
+        phone: (params: Record<string, string>) =>
+            HttpClient.get(`${routes.customerLookup.index}/phone`, params),
+    }
     leadsQualifications = {
         all: (param?: string) =>
             HttpClient.get(`${routes.leadsQualifications.index}${param ? `?${param}` : ''}`),

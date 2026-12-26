@@ -230,5 +230,11 @@
   "doctor_profile": "ملف الطبيب",
   "doctor_target_details": "تفاصيل هدف الطبيب",
   "media_all_folders": "كل المجلدات",
-  "media_root": "الجذر"
+  "media_root": "الجذر",
+  "customer_lookup_placeholder": "ابحث عن عميل بالاسم أو رقم الجوال",
+  "customer_lookup_accounts": "حسابات المرضى",
+  "customer_lookup_searching": "جارٍ البحث…",
+  "customer_lookup_empty": "لا يوجد عميل بهذا الاسم أو الرقم.",
+  "customer_lookup_failed": "تعذّر البحث. حاول مرة أخرى.",
+  "customer_lookup_clear": "مسح البحث"
 }

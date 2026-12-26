@@ -5,6 +5,7 @@ import Spinner from '@/components/ui/spinner';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import ReservationsTable from '@/app/shared/reservations/table';
+import CustomerLookupSearch from '@/app/shared/customer-lookup/customer-lookup-search';
 import { useReservations } from '@/framework/reservations';
 import CreateReservationEntry from '@/app/shared/reservations/create-reservation-entry';
 import ReservationStatistics from '@/app/shared/reservations/reservation-statistics';
@@ -90,6 +91,7 @@ export default function ReservationsTablePage() {
       >
 
 
+        <CustomerLookupSearch className="mb-6" />
         {isLoading ? (
           <div className="m-auto">
             <Spinner size="lg" />

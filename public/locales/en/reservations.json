@@ -208,5 +208,9 @@
   "form_apply_status_all": "Apply First Date Status to All",
   "form_apply_doctor_all": "Apply First Date Doctor to All",
   "form_not_saved": "Reservation not saved — please check the form fields.",
-  "form_not_saved_field": "Reservation not saved — {{path}}: {{message}}"
+  "form_not_saved_field": "Reservation not saved — {{path}}: {{message}}",
+  "existing_phone_title": "This mobile number is already registered",
+  "existing_phone_inbound": "Inbound",
+  "existing_phone_outbound": "Outbound",
+  "existing_phone_check_failed": "Could not check whether this number is already registered."
 }

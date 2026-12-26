@@ -7,6 +7,7 @@ import TableLayout from '@/app/[locale]/(hydrogen)/tables/table-layout';
 import Spinner from '@/components/ui/spinner';
 import CustomerSuportTable from '@/app/shared/customer-suport/table';
 import CustomerSupportHeaderActions from '@/app/shared/customer-suport/header-actions';
+import CustomerLookupSearch from '@/app/shared/customer-lookup/customer-lookup-search';
 import { useCustomerSupport } from '@/framework/customer-suport';
 import { ensureDefaultDateParams } from '@/utils/default-date-range';
 import { resolveCustomerSupportKanbanPermissions } from '@/app/shared/customer-suport/permissions';
@@ -65,6 +66,7 @@ export default function CustomerSupportTableView({
       header="User,Created At"
       headerActions={<CustomerSupportHeaderActions type={type} />}
     >
+      {canView ? <CustomerLookupSearch className="mb-5" /> : null}
       {!canView ? (
         <div className="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-gray-600 shadow-sm">
           You do not have permission to view this page.

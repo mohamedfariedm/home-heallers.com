@@ -244,6 +244,9 @@ export const routes = {
   customerSupport: {
     index: '/customer-supports'
   },
+  customerLookup: {
+    index: '/customer-lookup',
+  },
   leadsQualifications: {
     index: '/leads-qualifications',
   },

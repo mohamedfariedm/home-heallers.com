@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import Spinner from '@/components/ui/spinner';
 import { useModal } from '@/app/shared/modal-views/use-modal';
+import ExistingPhoneAlert from '@/app/shared/customer-lookup/existing-phone-alert';
 import { useCenters } from '@/framework/centers';
 import { useServices } from '@/framework/services';
 import { useDoctors } from '@/framework/doctors';
@@ -153,6 +154,7 @@ export default function B2bReservationForm({
 
   const centerId = watch('center_id');
   const serviceId = watch('service_id');
+  const patientMobile = watch('patient_mobile');
   const dates = watch('dates');
 
   const { data: contextResponse, isFetching: contextLoading } =
@@ -557,6 +559,7 @@ export default function B2bReservationForm({
                 {...register('patient_mobile')}
                 error={errors.patient_mobile?.message}
               />
+              <ExistingPhoneAlert mobile={patientMobile} />
             </ModalFormTabPanelCard>
           </div>
         </ModalFormTabPanel>

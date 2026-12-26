@@ -40,6 +40,7 @@ import {
 import { useServices } from '@/framework/services';
 import { useDoctors } from '@/framework/doctors';
 import PatientSelect from '@/app/shared/patients/patient-select';
+import ExistingPhoneAlert from '@/app/shared/customer-lookup/existing-phone-alert';
 import {
   type ReservationFormInput,
   reservationFormSchema,
@@ -521,6 +522,8 @@ export default function CreateOrUpdateReservation({
   const reservationType = useWatch({ control, name: 'reservation_type' });
   const isGuestCreate = reservationType === 'guest' && !initValues;
   const watchDates = watch('dates');
+  const watchPatientMobile = useWatch({ control, name: 'patient_mobile' });
+  const watchPatientId = useWatch({ control, name: 'patient_id' });
   const watchSessionsCount = useWatch({ control, name: 'sessions_count' });
   const watchDoctorId = useWatch({ control, name: 'doctor_id' });
   const watchSessionPrice = useWatch({ control, name: 'session_price' });
@@ -1192,6 +1195,12 @@ export default function CreateOrUpdateReservation({
                   })}
                   error={errors.patient_mobile?.message}
                 />
+                {!initValues ? (
+                  <ExistingPhoneAlert
+                    mobile={watchPatientMobile || ''}
+                    exceptLeadId={leadData?.id}
+                  />
+                ) : null}
                 <Input
                   {...inputProps}
                   label={`${t('form_date_of_birth')}${isGuestCreate ? ' *' : ''}`}
@@ -1286,6 +1295,12 @@ export default function CreateOrUpdateReservation({
                     )}
                   />
                 </div>
+                {!initValues && watchPatientId ? (
+                  <ExistingPhoneAlert
+                    clientId={String(watchPatientId)}
+                    exceptLeadId={leadData?.id}
+                  />
+                ) : null}
               </ModalFormTabPanelCard>
             )}
           </div>

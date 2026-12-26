@@ -230,5 +230,11 @@
   "doctor_profile": "Doctor profile",
   "doctor_target_details": "Doctor target details",
   "media_all_folders": "All Folders",
-  "media_root": "Root"
+  "media_root": "Root",
+  "customer_lookup_placeholder": "Find a customer by name or mobile number",
+  "customer_lookup_accounts": "Patient accounts",
+  "customer_lookup_searching": "Searching…",
+  "customer_lookup_empty": "No customer matches this name or number.",
+  "customer_lookup_failed": "Search failed. Try again.",
+  "customer_lookup_clear": "Clear search"
 }
