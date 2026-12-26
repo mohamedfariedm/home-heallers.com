@@ -16,19 +16,21 @@ export function useCenters(param: string) {
     });
 }
 
-export const useCreateCenter = () => {
+export const useCreateCenter = ({ closeOnSuccess = true } = {}) => {
     const queryClient = useQueryClient();
     const { closeModal } = useModal();
 
     const { mutate, mutateAsync, isPending } = useMutation({
         mutationFn: async (input: any) => {
             const response: any = await client.centers.create(input);
-            return response?.data?.data || response?.data;
+            const created = response?.data?.data || response?.data;
+            // The API wraps the new center in a one-item list.
+            return Array.isArray(created) ? created[0] : created;
         },
         onSuccess() {
             queryClient.invalidateQueries({ queryKey: [routes.centers.index] });
             toast.success('Center created successfully');
-            closeModal();
+            if (closeOnSuccess) closeModal();
         },
         onError: (error: any) => {
             const errorMessage = error?.response?.data?.message || error?.message || 'Failed to create center';
@@ -85,6 +87,8 @@ export function useCenterServicePrices(centerId: number | null | undefined) {
         queryKey: [routes.centers.index, centerId, 'category-prices'],
         queryFn: () => client.centers.servicePrices(Number(centerId)),
         enabled: !!centerId,
+        // Show a failure right away instead of ~7s of silent retries.
+        retry: false,
     });
 }
 

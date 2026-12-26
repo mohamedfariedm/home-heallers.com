@@ -28,7 +28,8 @@ const emptyForm = {
 };
 
 export default function CenterPriceList({ centerId }: Props) {
-  const { data, isLoading } = useCenterServicePrices(centerId);
+  const { data, isLoading, isError, error, refetch, isFetching } =
+    useCenterServicePrices(centerId);
   const { data: categoriesData, isLoading: categoriesLoading } = useCategories(
     'limit=1000'
   );
@@ -86,14 +87,6 @@ export default function CenterPriceList({ centerId }: Props) {
       { onSuccess: () => resetForm() }
     );
   };
-
-  if (isLoading) {
-    return (
-      <div className="flex justify-center py-8">
-        <Spinner size="lg" />
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-4 px-6 pb-4">
@@ -196,7 +189,33 @@ export default function CenterPriceList({ centerId }: Props) {
             </tr>
           </thead>
           <tbody>
-            {prices.length === 0 ? (
+            {isLoading ? (
+              <tr>
+                <td colSpan={6} className="px-3 py-6">
+                  <div className="flex justify-center">
+                    <Spinner size="lg" />
+                  </div>
+                </td>
+              </tr>
+            ) : isError ? (
+              <tr>
+                <td colSpan={6} className="px-3 py-6 text-center text-red-600">
+                  <p className="mb-2">
+                    Could not load prices
+                    {error?.message ? `: ${error.message}` : ''}
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={isFetching}
+                    onClick={() => refetch()}
+                  >
+                    Try again
+                  </Button>
+                </td>
+              </tr>
+            ) : prices.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-3 py-6 text-center text-gray-500">
                   No prices yet

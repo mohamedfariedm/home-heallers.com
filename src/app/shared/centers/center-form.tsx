@@ -30,12 +30,22 @@ const ENTITY_TYPES = [
   { value: 'partner', label: 'Partner' },
 ] as const;
 
-export default function CenterForm({ initValues }: { initValues?: any }) {
+const PRICE_LIST_TAB = 1;
+
+export default function CenterForm({
+  initValues: initialCenter,
+}: {
+  initValues?: any;
+}) {
+  // After a create, the form stays open on the new center so prices can be added.
+  const [createdCenter, setCreatedCenter] = useState<any>(null);
+  const initValues = initialCenter ?? createdCenter;
   const { t } = useTranslation('common');
   const { closeModal } = useModal();
   const { permissions } = usePermissions();
-  const { mutateAsync: createCenter, isPending: isCreating } =
-    useCreateCenter();
+  const { mutateAsync: createCenter, isPending: isCreating } = useCreateCenter({
+    closeOnSuccess: false,
+  });
   const { mutateAsync: updateCenter, isPending: isUpdating } =
     useUpdateCenter();
   const [loading, setLoading] = useState(false);
@@ -107,7 +117,13 @@ export default function CenterForm({ initValues }: { initValues?: any }) {
       if (initValues) {
         await updateCenter({ id: initValues.id, ...requestBody });
       } else {
-        await createCenter(requestBody);
+        const created = await createCenter(requestBody);
+        if (created?.id) {
+          setCreatedCenter(created);
+          setActiveTab(PRICE_LIST_TAB);
+        } else {
+          closeModal();
+        }
       }
     } catch (err: any) {
       const serverErrors = err?.response?.data?.errors;
@@ -334,6 +350,20 @@ export default function CenterForm({ initValues }: { initValues?: any }) {
     </form>
   );
 
+  const saveFirstNotice = (
+    <div className="space-y-3 px-6 py-10 text-center">
+      <Text className="text-gray-600">
+        {t(
+          'center_save_details_first',
+          'Save the center details first, then you can use this tab.'
+        )}
+      </Text>
+      <Button type="button" variant="outline" onClick={() => setActiveTab(0)}>
+        {t('center_back_to_details', 'Back to details')}
+      </Button>
+    </div>
+  );
+
   const centerDisplayName =
     initValues?.name?.en ||
     initValues?.name?.ar ||
@@ -342,11 +372,7 @@ export default function CenterForm({ initValues }: { initValues?: any }) {
     undefined;
 
   return (
-    <div
-      className={`max-h-[90vh] w-full overflow-y-auto ${
-        isEdit ? 'max-w-5xl' : 'max-w-3xl'
-      }`}
-    >
+    <div className="max-h-[90vh] w-full max-w-5xl overflow-y-auto">
       <div className="flex items-center justify-between px-6 py-4">
         <div className="flex items-center gap-3">
           <Title as="h4" className="text-xl">
@@ -382,39 +408,43 @@ export default function CenterForm({ initValues }: { initValues?: any }) {
         </div>
       ) : null}
 
-      {isEdit ? (
-        <Tabs selectedIndex={activeTab} onChange={setActiveTab}>
-          <TabList className="mx-6 mb-2 flex gap-4 border-b border-gray-200">
+      <Tabs selectedIndex={activeTab} onChange={setActiveTab}>
+        <TabList className="mx-6 mb-2 flex gap-4 border-b border-gray-200">
+          <Tab className="px-1 py-2 text-sm font-medium outline-none data-[selected]:border-b-2 data-[selected]:border-gray-900">
+            {t('center_details', 'Details')}
+          </Tab>
+          <Tab className="px-1 py-2 text-sm font-medium outline-none data-[selected]:border-b-2 data-[selected]:border-gray-900">
+            {t('center_price_list', 'Price list')}
+          </Tab>
+          {canViewAccount ? (
             <Tab className="px-1 py-2 text-sm font-medium outline-none data-[selected]:border-b-2 data-[selected]:border-gray-900">
-              {t('center_details', 'Details')}
+              {t('center_account', 'Account')}
             </Tab>
-            <Tab className="px-1 py-2 text-sm font-medium outline-none data-[selected]:border-b-2 data-[selected]:border-gray-900">
-              {t('center_price_list', 'Price list')}
-            </Tab>
-            {canViewAccount ? (
-              <Tab className="px-1 py-2 text-sm font-medium outline-none data-[selected]:border-b-2 data-[selected]:border-gray-900">
-                {t('center_account', 'Account')}
-              </Tab>
-            ) : null}
-          </TabList>
-          <TabPanels>
-            <TabPanel>{detailsForm}</TabPanel>
-            <TabPanel>
+          ) : null}
+        </TabList>
+        <TabPanels>
+          <TabPanel unmount={false}>{detailsForm}</TabPanel>
+          <TabPanel>
+            {isEdit ? (
               <CenterPriceList centerId={Number(initValues.id)} />
-            </TabPanel>
-            {canViewAccount ? (
-              <TabPanel>
+            ) : (
+              saveFirstNotice
+            )}
+          </TabPanel>
+          {canViewAccount ? (
+            <TabPanel>
+              {isEdit ? (
                 <CenterAccount
                   centerId={Number(initValues.id)}
                   centerName={centerDisplayName}
                 />
-              </TabPanel>
-            ) : null}
-          </TabPanels>
-        </Tabs>
-      ) : (
-        detailsForm
-      )}
+              ) : (
+                saveFirstNotice
+              )}
+            </TabPanel>
+          ) : null}
+        </TabPanels>
+      </Tabs>
     </div>
   );
 }

@@ -1,5 +1,7 @@
 {
   "additional_number": "الرقم الإضافي",
+  "center_save_details_first": "احفظ بيانات المركز أولاً لتتمكن من استخدام هذا التبويب.",
+  "center_back_to_details": "العودة إلى البيانات",
   "b2b_missing_fields": "حقول ناقصة لـ B2B",
   "b2b_not_ready": "غير جاهز لـ B2B",
   "b2b_ready": "جاهز لـ B2B",

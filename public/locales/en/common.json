@@ -1,5 +1,7 @@
 {
   "additional_number": "Additional number",
+  "center_save_details_first": "Save the center details first, then you can use this tab.",
+  "center_back_to_details": "Back to details",
   "b2b_missing_fields": "Missing for B2B",
   "b2b_not_ready": "B2B not ready",
   "b2b_ready": "B2B ready",
