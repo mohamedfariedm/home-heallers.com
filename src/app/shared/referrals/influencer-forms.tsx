@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { PiXBold } from 'react-icons/pi';
 import { ActionIcon } from '@/components/ui/action-icon';
@@ -9,10 +10,11 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { Title } from '@/components/ui/text';
+import { routes } from '@/config/routes';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import { serverFieldErrors, useSaveDeal, useSaveInfluencer } from '@/framework/referrals';
 import type { Influencer, InfluencerDeal } from '@/types/referrals';
-import { apiDateToInput } from './format';
+import { apiDateToInput, formatMoney, formatNumber } from './format';
 import { FieldError, ReasonField, selectCls } from './ui';
 
 function ModalHeader({ title }: { title: string }) {
@@ -33,6 +35,7 @@ export function InfluencerFormModal({ influencer }: { influencer?: Influencer })
   const { t } = useTranslation('referrals');
   const { closeModal } = useModal();
   const save = useSaveInfluencer();
+  const router = useRouter();
   const isEdit = Boolean(influencer);
   const [name, setName] = useState(influencer?.name ?? '');
   const [mobile, setMobile] = useState(influencer?.mobile ?? '');
@@ -57,7 +60,12 @@ export function InfluencerFormModal({ influencer }: { influencer?: Influencer })
     save.mutate(
       { id: influencer?.id, data },
       {
-        onSuccess: () => closeModal(),
+        onSuccess: (res: any) => {
+          closeModal();
+          // A new influencer earns nothing until they have a code: go straight to that step.
+          const newId = isEdit ? null : res?.data?.data?.id;
+          if (newId) router.push(routes.referrals.influencer(newId));
+        },
         onError: (err) => setErrors(serverFieldErrors(err)),
       }
     );
@@ -66,6 +74,7 @@ export function InfluencerFormModal({ influencer }: { influencer?: Influencer })
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4 p-6">
       <ModalHeader title={isEdit ? t('influencer_edit') : t('influencer_new')} />
+      {!isEdit && <p className="text-sm text-gray-600">{t('influencer_new_hint')}</p>}
       <div>
         <Input label={t('field_name')} value={name} onChange={(e) => setName(e.target.value)} />
         <FieldError message={errors.name} />
@@ -118,7 +127,8 @@ export function DealFormModal({
   influencerId: number;
   deal?: InfluencerDeal;
 }) {
-  const { t } = useTranslation('referrals');
+  const { t, i18n } = useTranslation('referrals');
+  const locale = i18n.language;
   const { closeModal } = useModal();
   const save = useSaveDeal();
   const isEdit = Boolean(deal);
@@ -130,6 +140,9 @@ export function DealFormModal({
   const [isActive, setIsActive] = useState(deal?.is_active ?? true);
   const [reason, setReason] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const amountNumber = Number(fixedAmount);
+  const capNumber = Number(budgetCap);
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -186,10 +199,6 @@ export function DealFormModal({
           <FieldError message={errors.code} />
         </div>
         <div>
-          <Input label={t('field_program')} value={t('program_influencer_client')} disabled />
-          <FieldError message={errors.program_key} />
-        </div>
-        <div>
           <Input
             type="number"
             step="0.01"
@@ -201,7 +210,7 @@ export function DealFormModal({
           />
           <FieldError message={errors.fixed_amount} />
         </div>
-        <div>
+        <div className="sm:col-span-2">
           <Input
             type="number"
             step="0.01"
@@ -222,6 +231,18 @@ export function DealFormModal({
           <FieldError message={errors.ends_at} />
         </div>
       </div>
+      {amountNumber > 0 && (
+        <p className="rounded-md bg-[#143087]/5 p-3 text-sm leading-6 text-gray-800">
+          {t('deal_sentence', { amount: formatMoney(amountNumber, locale) })}{' '}
+          {capNumber > 0
+            ? t('deal_sentence_limit', {
+                limit: formatMoney(capNumber, locale),
+                friends: formatNumber(Math.floor(capNumber / amountNumber), locale),
+              })
+            : t('deal_sentence_no_limit')}
+        </p>
+      )}
+      <FieldError message={errors.program_key} />
       <Switch label={t('field_deal_active')} checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
       <FieldError message={errors.is_active} />
       <p className="text-xs text-gray-500">{t('deal_creator_hint')}</p>

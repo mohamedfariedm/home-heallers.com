@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { routes } from '@/config/routes';
 import { serverFieldErrors, useUpdateReferralProgram } from '@/framework/referrals';
 import type { ReferralProgram } from '@/types/referrals';
 import { formatDate, localized } from './format';
@@ -184,7 +186,12 @@ export default function ProgramForm({
       <div>
         <h4 className="mb-3 text-sm font-semibold text-gray-800">{t('program_inviter_reward')}</h4>
         {isInfluencer ? (
-          <p className="text-sm text-gray-500">{t('program_influencer_reward_hint')}</p>
+          <p className="text-sm text-gray-500">
+            {t('program_influencer_reward_hint')}{' '}
+            <Link href={routes.referrals.influencers} className="text-[#143087] underline">
+              {t('flow_open_influencers')}
+            </Link>
+          </p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-3">
             {typeSelect('referrer_reward_type', program.allowed_reward_types)}

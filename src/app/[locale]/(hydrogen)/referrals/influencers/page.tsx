@@ -105,14 +105,8 @@ export default function InfluencersPage() {
           <Empty message={search || status ? t('no_match') : t('influencers_empty')} />
         ) : (
           <Table
-            head={[
-              t('col_name'),
-              t('col_mobile'),
-              t('col_status'),
-              t('col_app_account'),
-              t('col_deals'),
-              t('col_created'),
-            ]}
+            minWidth={720}
+            head={[t('col_name'), t('col_mobile'), t('col_deals'), t('col_status'), t('col_app_account'), t('col_created')]}
           >
             {rows.map((row) => (
               <tr key={row.id}>
@@ -125,6 +119,15 @@ export default function InfluencersPage() {
                   <span dir="ltr">{row.mobile}</span>
                 </Td>
                 <Td>
+                  {row.deals_count === 0 ? (
+                    <Link href={routes.referrals.influencer(row.id)} className="text-amber-700 underline">
+                      {t('no_code_yet')}
+                    </Link>
+                  ) : (
+                    row.deals_count ?? '—'
+                  )}
+                </Td>
+                <Td>
                   <StatusBadge kind="influencer" value={row.status} />
                 </Td>
                 <Td>
@@ -134,7 +137,6 @@ export default function InfluencersPage() {
                     <span className="text-amber-700">{t('not_linked')}</span>
                   )}
                 </Td>
-                <Td>{row.deals_count ?? '—'}</Td>
                 <Td>{formatDate(row.created_at, i18n.language, false)}</Td>
               </tr>
             ))}

@@ -9,6 +9,7 @@ import { PiDownloadSimpleBold, PiReceiptDuotone, PiWarningBold, PiXBold } from '
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import AuditLogTable from '@/app/shared/referrals/audit-log-table';
 import { formatDate, formatMoney } from '@/app/shared/referrals/format';
+import { DownloadStatementButton, PayoutSteps } from '@/app/shared/referrals/payout-steps';
 import { resolveReferralPermissions } from '@/app/shared/referrals/permissions';
 import {
   FieldError,
@@ -23,7 +24,7 @@ import {
   Td,
   httpStatus,
 } from '@/app/shared/referrals/ui';
-import AdminPageShell from '@/components/ui/admin-page-shell';
+import AdminPageShell, { adminPrimaryButtonClass } from '@/components/ui/admin-page-shell';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -32,14 +33,13 @@ import { Text, Title } from '@/components/ui/text';
 import { routes } from '@/config/routes';
 import { usePermissions } from '@/context/PermissionsContext';
 import {
-  downloadPayoutCsv,
   serverFieldErrors,
   serverMessage,
   usePayout,
   usePayoutAction,
   useReferralAuditLogs,
 } from '@/framework/referrals';
-import type { ReferralPayout } from '@/types/referrals';
+import type { ReferralPayout, UserRef } from '@/types/referrals';
 
 function DialogHeader({ title }: { title: string }) {
   const { closeModal } = useModal();
@@ -166,7 +166,6 @@ export default function PayoutDetailsPage() {
   const { permissions } = usePermissions();
   const access = resolveReferralPermissions(permissions);
   const { openModal } = useModal();
-  const [downloading, setDownloading] = useState(false);
   const { data: payout, isLoading, error, refetch } = usePayout(access.payouts ? id : undefined);
 
   // A draft that lost a line after approval must not be transferred from an old copy.
@@ -182,16 +181,8 @@ export default function PayoutDetailsPage() {
   const lines = payout.lines ?? [];
   const wasReopened = payout.status === 'draft' && (reopened.data?.total ?? 0) > 0;
 
-  const download = async () => {
-    setDownloading(true);
-    try {
-      await downloadPayoutCsv(payout);
-    } catch (err) {
-      toast.error(serverMessage(err, t('load_error')));
-    } finally {
-      setDownloading(false);
-    }
-  };
+  const isEmpty = Number(payout.total) <= 0;
+  const by = (user: UserRef) => user?.name || (user ? `#${user.id}` : '');
 
   return (
     <AdminPageShell
@@ -205,22 +196,7 @@ export default function PayoutDetailsPage() {
         { name: `#${payout.id}` },
       ]}
       actions={
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" className="flex items-center gap-2" isLoading={downloading} onClick={download}>
-            <PiDownloadSimpleBold className="h-4 w-4" />
-            {t('export_csv')}
-          </Button>
-          {payout.status === 'draft' && (
-            <Button onClick={() => openModal({ view: <ApproveDialog payout={payout} />, customSize: '480px' })}>
-              {t('approve')}
-            </Button>
-          )}
-          {payout.status === 'approved' && (
-            <Button onClick={() => openModal({ view: <MarkPaidDialog payout={payout} />, customSize: '520px' })}>
-              {t('mark_paid')}
-            </Button>
-          )}
-        </div>
+        <DownloadStatementButton payout={payout} />
       }
     >
       <div className="space-y-5">
@@ -230,7 +206,40 @@ export default function PayoutDetailsPage() {
             <span>{t('reopened_warning')}</span>
           </div>
         )}
-        {payout.status === 'draft' && <p className="text-xs text-gray-500">{t('four_eyes_hint')}</p>}
+        <PayoutSteps
+          status={payout.status}
+          details={{
+            draft: `${formatDate(payout.created_at, locale)} · ${payout.created_by?.name || t('actor_monthly_job')}`,
+            approved: `${formatDate(payout.approved_at, locale)} · ${by(payout.approved_by)}`,
+            paid: `${formatDate(payout.paid_at, locale)} · ${by(payout.paid_by)}`,
+          }}
+        />
+
+        {payout.status !== 'paid' && (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#143087]/30 bg-[#143087]/5 p-4">
+            <div className="max-w-2xl">
+              <div className="text-sm font-semibold text-gray-900">{t(`payout_now_${payout.status}`)}</div>
+              <p className="mt-1 text-sm leading-6 text-gray-600">
+                {payout.status === 'draft' && isEmpty
+                  ? t('payout_now_empty')
+                  : t(`payout_now_${payout.status}_body`, {
+                      name: payout.influencer.name || `#${payout.influencer.id}`,
+                      total: formatMoney(payout.total, locale, payout.currency),
+                    })}
+              </p>
+            </div>
+            {payout.status === 'draft' && !isEmpty && (
+              <Button className={adminPrimaryButtonClass} onClick={() => openModal({ view: <ApproveDialog payout={payout} />, customSize: '480px' })}>
+                {t('approve_payout_title')}
+              </Button>
+            )}
+            {payout.status === 'approved' && (
+              <Button className={adminPrimaryButtonClass} onClick={() => openModal({ view: <MarkPaidDialog payout={payout} />, customSize: '520px' })}>
+                {t('mark_paid')}
+              </Button>
+            )}
+          </div>
+        )}
 
         <Section title={t('statement_info')}>
           <InfoRow label={t('col_influencer')}>
@@ -243,19 +252,6 @@ export default function PayoutDetailsPage() {
           </InfoRow>
           <InfoRow label={t('col_total')}>
             <span className="font-semibold">{formatMoney(payout.total, locale, payout.currency)}</span>
-          </InfoRow>
-          <InfoRow label={t('col_created')}>
-            {formatDate(payout.created_at, locale)} · {payout.created_by?.name || t('actor_monthly_job')}
-          </InfoRow>
-          <InfoRow label={t('approved_at')}>
-            {payout.approved_at
-              ? `${formatDate(payout.approved_at, locale)} · ${payout.approved_by?.name || `#${payout.approved_by?.id}`}`
-              : '—'}
-          </InfoRow>
-          <InfoRow label={t('paid_at')}>
-            {payout.paid_at
-              ? `${formatDate(payout.paid_at, locale)} · ${payout.paid_by?.name || `#${payout.paid_by?.id}`}`
-              : '—'}
           </InfoRow>
           <InfoRow label={t('field_transfer_reference')}>
             <span className="font-mono">{payout.transfer_reference || '—'}</span>

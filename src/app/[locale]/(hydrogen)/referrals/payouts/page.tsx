@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { PiPlusBold, PiReceiptDuotone, PiXBold } from 'react-icons/pi';
 import { useModal } from '@/app/shared/modal-views/use-modal';
-import { buildQuery, formatDate, formatMoney, previousPeriod } from '@/app/shared/referrals/format';
+import { buildQuery, previousPeriod } from '@/app/shared/referrals/format';
+import { PayoutSteps } from '@/app/shared/referrals/payout-steps';
+import PayoutsTable from '@/app/shared/referrals/payouts-table';
 import { resolveReferralPermissions } from '@/app/shared/referrals/permissions';
 import {
   Empty,
@@ -14,9 +16,6 @@ import {
   Loading,
   NoAccess,
   Pager,
-  StatusBadge,
-  Table,
-  Td,
   httpStatus,
   selectCls,
 } from '@/app/shared/referrals/ui';
@@ -25,7 +24,6 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text, Title } from '@/components/ui/text';
-import { routes } from '@/config/routes';
 import { usePermissions } from '@/context/PermissionsContext';
 import { serverFieldErrors, useGeneratePayouts, usePayouts } from '@/framework/referrals';
 import cn from '@/utils/class-names';
@@ -76,13 +74,13 @@ function GenerateDialog() {
 }
 
 export default function PayoutsPage() {
-  const { t, i18n } = useTranslation('referrals');
-  const locale = i18n.language;
+  const { t } = useTranslation('referrals');
+  const searchParams = useSearchParams();
   const { permissions } = usePermissions();
   const access = resolveReferralPermissions(permissions);
   const { openModal } = useModal();
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(searchParams.get('status') || '');
   const [period, setPeriod] = useState('');
 
   const query = buildQuery({ status, period, page, per_page: PAGE_SIZE });
@@ -109,6 +107,8 @@ export default function PayoutsPage() {
       }
     >
       <div className="space-y-4">
+        <PayoutSteps />
+        <p className="text-xs text-gray-500">{t('payouts_hint')}</p>
         <div className="flex flex-wrap items-end gap-3">
           <select
             className={selectCls}
@@ -149,7 +149,6 @@ export default function PayoutsPage() {
             </Button>
           )}
         </div>
-        <p className="text-xs text-gray-500">{t('payouts_hint')}</p>
 
         {error ? (
           <LoadError onRetry={() => refetch()} />
@@ -158,53 +157,7 @@ export default function PayoutsPage() {
         ) : rows.length === 0 ? (
           <Empty message={status || period ? t('no_match') : t('payouts_empty')} />
         ) : (
-          <Table
-            head={[
-              t('col_id'),
-              t('col_influencer'),
-              t('field_period'),
-              t('col_lines'),
-              t('col_total'),
-              t('col_status'),
-              t('col_created'),
-              t('col_paid'),
-            ]}
-          >
-            {rows.map((row) => (
-              <tr key={row.id}>
-                <Td>
-                  <Link href={routes.referrals.payout(row.id)} className="font-semibold text-[#143087] hover:underline">
-                    #{row.id}
-                  </Link>
-                </Td>
-                <Td>
-                  <Link href={routes.referrals.influencer(row.influencer.id)} className="hover:underline">
-                    {row.influencer.name || `#${row.influencer.id}`}
-                  </Link>
-                </Td>
-                <Td className="font-mono">{row.period}</Td>
-                <Td>{row.lines_count}</Td>
-                <Td className="font-semibold">{formatMoney(row.total, locale, row.currency)}</Td>
-                <Td>
-                  <StatusBadge kind="payout" value={row.status} />
-                </Td>
-                <Td className="whitespace-nowrap text-xs">
-                  {formatDate(row.created_at, locale)}
-                  <div className="text-gray-500">{row.created_by?.name || t('actor_monthly_job')}</div>
-                </Td>
-                <Td className="text-xs">
-                  {row.paid_at ? (
-                    <>
-                      <div>{formatDate(row.paid_at, locale)}</div>
-                      <div className="font-mono text-gray-500">{row.transfer_reference}</div>
-                    </>
-                  ) : (
-                    '—'
-                  )}
-                </Td>
-              </tr>
-            ))}
-          </Table>
+          <PayoutsTable rows={rows} />
         )}
         <Pager total={data?.total ?? 0} pageSize={PAGE_SIZE} page={page} onChange={setPage} />
       </div>

@@ -14,7 +14,7 @@ import cn from '@/utils/class-names';
 import { formatMoney } from './format';
 
 export const selectCls =
-  'h-10 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 outline-none ring-[#143087]/20 focus:ring-2';
+  'h-10 rounded-md border border-gray-300 bg-white ps-3 pe-9 text-sm text-gray-900 outline-none rtl:bg-[position:left_0.5rem_center] ring-[#143087]/20 focus:ring-2';
 
 type BadgeColor = 'primary' | 'secondary' | 'danger' | 'info' | 'success' | 'warning';
 

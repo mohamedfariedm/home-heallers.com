@@ -195,16 +195,14 @@ export default function ReferralsPage() {
           <Empty message={hasFilters ? t('no_match') : t('referrals_empty')} />
         ) : (
           <Table
-            minWidth={1200}
+            minWidth={980}
             head={[
               t('col_id'),
-              t('col_program'),
               t('col_inviter'),
               t('col_code'),
               t('col_invitee'),
               t('col_status'),
               t('col_reward'),
-              t('col_reward_status'),
               t('col_claimed'),
               t('col_qualified'),
             ]}
@@ -219,7 +217,6 @@ export default function ReferralsPage() {
                     )}
                   </div>
                 </Td>
-                <Td className="text-xs">{t(`program_${row.program_key}`, { defaultValue: row.program_key })}</Td>
                 <Td>
                   {row.referrer ? (
                     <>
@@ -235,9 +232,17 @@ export default function ReferralsPage() {
                 <Td>
                   <StatusBadge kind="referral" value={row.status} />
                 </Td>
-                <Td>{row.reward ? formatMoney(row.reward.amount, locale, row.reward.currency) : '—'}</Td>
                 <Td>
-                  <StatusBadge kind="reward" value={row.reward?.status} />
+                  {row.reward ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="whitespace-nowrap font-semibold">
+                        {formatMoney(row.reward.amount, locale, row.reward.currency)}
+                      </span>
+                      <StatusBadge kind="reward" value={row.reward.status} />
+                    </div>
+                  ) : (
+                    '—'
+                  )}
                 </Td>
                 <Td className="whitespace-nowrap text-xs">{formatDate(row.claimed_at, locale)}</Td>
                 <Td className="whitespace-nowrap text-xs">{formatDate(row.qualified_at, locale)}</Td>

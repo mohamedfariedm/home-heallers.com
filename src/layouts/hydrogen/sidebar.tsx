@@ -21,7 +21,8 @@ function isMenuItemActive(
   pathname: string,
   search: string,
   localePath: (path: string) => string,
-  href?: string
+  href: string | undefined,
+  allHrefs: string[]
 ) {
   if (!href) return false;
 
@@ -42,7 +43,15 @@ function isMenuItemActive(
 
   if (pathname === localized) return true;
   if (localized !== localePath('/') && pathname.startsWith(`${localized}/`)) {
-    return true;
+    // `/referrals` must not light up on `/referrals/payouts` when that page has its own item.
+    return !allHrefs.some((other) => {
+      if (other === href || other.includes('?')) return false;
+      const target = localePath(other);
+      return (
+        target.length > localized.length &&
+        (pathname === target || pathname.startsWith(`${target}/`))
+      );
+    });
   }
   return false;
 }
@@ -66,6 +75,10 @@ export default function Sidebar({ className }: { className?: string }) {
   const filteredMenuItems = filterMenuItemsByPermissions(
     menuItemsHaydrogen,
     effectivePermissions
+  );
+
+  const menuHrefs = filteredMenuItems.flatMap((item) =>
+    item?.href ? [item.href] : []
   );
 
   const showSidebar = status === 'authenticated' || hasAuthToken;
@@ -98,7 +111,8 @@ export default function Sidebar({ className }: { className?: string }) {
               pathname,
               search,
               pathName,
-              item?.href
+              item?.href,
+              menuHrefs
             );
 
             return (

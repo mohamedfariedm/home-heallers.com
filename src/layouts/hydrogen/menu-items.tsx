@@ -99,7 +99,6 @@ import {
   PiGearSixDuotone,
   PiShieldWarningDuotone,
   PiReceiptDuotone,
-  PiClockCounterClockwiseDuotone,
 } from 'react-icons/pi';
 
 // Insights screens stay in the codebase, but stay out of the production sidebar
@@ -441,18 +440,6 @@ export const menuItemsHaydrogen = [
     permissions: 'referrals.view',
   },
   {
-    name: 'Referrals List',
-    href: routes.referrals.index,
-    icon: <PiShareNetworkDuotone />,
-    permissions: 'referrals.view',
-  },
-  {
-    name: 'Referral Risk Review',
-    href: routes.referrals.flags,
-    icon: <PiShieldWarningDuotone />,
-    permissions: 'referrals.view,referrals.review',
-  },
-  {
     name: 'Influencers',
     href: routes.referrals.influencers,
     icon: <PiUserCircleDuotone />,
@@ -465,16 +452,22 @@ export const menuItemsHaydrogen = [
     permissions: 'referrals.payouts',
   },
   {
+    name: 'Referrals List',
+    href: routes.referrals.index,
+    icon: <PiShareNetworkDuotone />,
+    permissions: 'referrals.view',
+  },
+  {
+    name: 'Referral Risk Review',
+    href: routes.referrals.flags,
+    icon: <PiShieldWarningDuotone />,
+    permissions: 'referrals.view,referrals.review',
+  },
+  {
     name: 'Referral Settings',
     href: routes.referrals.settings,
     icon: <PiGearSixDuotone />,
     permissions: 'referrals.view,referrals.settings',
-  },
-  {
-    name: 'Referral Audit Log',
-    href: routes.referrals.auditLogs,
-    icon: <PiClockCounterClockwiseDuotone />,
-    permissions: 'referrals.view',
   },
 
   { name: 'Finance & Collections' },

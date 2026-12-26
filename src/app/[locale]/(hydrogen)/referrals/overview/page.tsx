@@ -16,32 +16,23 @@ import {
 } from 'recharts';
 import { buildQuery, formatMoney, formatNumber, toDateInput } from '@/app/shared/referrals/format';
 import { resolveReferralPermissions } from '@/app/shared/referrals/permissions';
+import { ProgramFlow, WaitingForYou } from '@/app/shared/referrals/program-flow';
 import { LoadError, Loading, NoAccess, Section, Table, Td, httpStatus } from '@/app/shared/referrals/ui';
-import AdminPageShell from '@/components/ui/admin-page-shell';
+import AdminPageShell, { adminSecondaryButtonClass } from '@/components/ui/admin-page-shell';
 import { Input } from '@/components/ui/input';
 import { routes } from '@/config/routes';
 import { usePermissions } from '@/context/PermissionsContext';
 import { useReferralOverview } from '@/framework/referrals';
+import cn from '@/utils/class-names';
 
-function StatCard({
-  label,
-  value,
-  href,
-  hint,
-}: {
-  label: string;
-  value: React.ReactNode;
-  href?: string;
-  hint?: string;
-}) {
-  const body = (
-    <div className="h-full rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition hover:border-[#143087]/40">
+function StatCard({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
+  return (
+    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
       <div className="text-xs font-medium text-gray-500">{label}</div>
       <div className="mt-1 text-2xl font-semibold text-gray-900">{value}</div>
       {hint && <div className="mt-1 text-xs text-gray-500">{hint}</div>}
     </div>
   );
-  return href ? <Link href={href}>{body}</Link> : body;
 }
 
 export default function ReferralOverviewPage() {
@@ -73,6 +64,12 @@ export default function ReferralOverviewPage() {
           <div className="w-44">
             <Input type="date" label={t('to')} value={to} min={from} onChange={(e) => setTo(e.target.value)} />
           </div>
+          <Link
+            href={routes.referrals.auditLogs}
+            className={cn(adminSecondaryButtonClass, 'ms-auto rounded-md px-4 py-2 text-sm font-medium')}
+          >
+            {t('audit_title')}
+          </Link>
         </div>
 
         {error ? (
@@ -81,10 +78,16 @@ export default function ReferralOverviewPage() {
           <Loading />
         ) : (
           <>
+            <WaitingForYou data={data} access={access} />
+            <ProgramFlow data={data} access={access} />
+
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <StatCard label={t('stat_claims')} value={formatNumber(data.claims, locale)} />
-              <StatCard label={t('stat_qualified')} value={formatNumber(data.qualified, locale)} />
-              <StatCard label={t('stat_conversion')} value={conversion} />
+              <StatCard label={t('stat_claims')} value={formatNumber(data.claims, locale)} hint={t('stat_claims_hint')} />
+              <StatCard
+                label={t('stat_qualified')}
+                value={formatNumber(data.qualified, locale)}
+                hint={t('stat_conversion_hint', { percent: conversion })}
+              />
               <StatCard
                 label={t('stat_reward_cost')}
                 value={formatMoney(data.reward_cost, locale, data.currency)}
@@ -93,16 +96,10 @@ export default function ReferralOverviewPage() {
               <StatCard
                 label={t('stat_cost_per_qualified')}
                 value={formatMoney(data.cost_per_qualified, locale, data.currency)}
-              />
-              <StatCard
-                label={t('stat_expired_cancelled')}
-                value={`${formatNumber(data.expired, locale)} / ${formatNumber(data.cancelled, locale)}`}
-              />
-              <StatCard label={t('stat_open_flags')} value={formatNumber(data.open_flags, locale)} href={routes.referrals.flags} />
-              <StatCard
-                label={t('stat_draft_payouts')}
-                value={formatNumber(data.draft_payouts, locale)}
-                href={access.payouts ? routes.referrals.payouts : undefined}
+                hint={t('stat_not_completed_hint', {
+                  expired: formatNumber(data.expired, locale),
+                  cancelled: formatNumber(data.cancelled, locale),
+                })}
               />
             </div>
 
@@ -122,30 +119,19 @@ export default function ReferralOverviewPage() {
               </div>
             </Section>
 
-            <div className="grid gap-5 lg:grid-cols-2">
-              <Section title={t('by_program')}>
-                <Table minWidth={420} head={[t('col_program'), t('stat_claims'), t('stat_qualified'), t('col_reward')]}>
-                  {data.by_program.map((row) => (
-                    <tr key={row.program_key}>
-                      <Td>{t(`program_${row.program_key}`, { defaultValue: row.program_key })}</Td>
-                      <Td>{formatNumber(row.claims, locale)}</Td>
-                      <Td>{formatNumber(row.qualified, locale)}</Td>
-                      <Td>{formatMoney(row.reward_amount, locale, data.currency)}</Td>
-                    </tr>
-                  ))}
-                </Table>
-              </Section>
-              <Section title={t('rewards_by_status')}>
-                <Table minWidth={320} head={[t('col_reward_status'), t('col_amount')]}>
-                  {(['pending', 'approved', 'paid', 'cancelled', 'reversed'] as const).map((key) => (
-                    <tr key={key}>
-                      <Td>{t(`reward_status_${key}`)}</Td>
-                      <Td>{formatMoney(data.rewards[key], locale, data.currency)}</Td>
-                    </tr>
-                  ))}
-                </Table>
-              </Section>
-            </div>
+            <Section title={t('rewards_by_status')}>
+              <Table minWidth={560} head={[t('col_reward_status'), t('col_meaning'), t('col_amount')]}>
+                {(['pending', 'approved', 'paid', 'cancelled', 'reversed'] as const).map((key) => (
+                  <tr key={key}>
+                    <Td className="font-medium text-gray-900">{t(`reward_status_${key}`)}</Td>
+                    <Td className="text-gray-500">{t(`reward_meaning_${key}`)}</Td>
+                    <Td className="whitespace-nowrap font-semibold">
+                      {formatMoney(data.rewards[key], locale, data.currency)}
+                    </Td>
+                  </tr>
+                ))}
+              </Table>
+            </Section>
           </>
         )}
       </div>

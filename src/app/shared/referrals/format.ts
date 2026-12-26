@@ -37,7 +37,8 @@ export function formatDate(
   locale?: string,
   withTime = true
 ): string {
-  const date = parseDate(value);
+  // A date alone is the server's date. Converting it to the browser's time zone can show the day before.
+  const date = parseDate(withTime ? value : value?.slice(0, 10));
   if (!date) return '—';
   return date.toLocaleString(isArabic(locale) ? 'ar-SA' : 'en-GB', {
     dateStyle: 'medium',
