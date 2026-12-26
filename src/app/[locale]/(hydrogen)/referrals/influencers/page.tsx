@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { PiPlusBold, PiUserCircleDuotone } from 'react-icons/pi';
 import { useModal } from '@/app/shared/modal-views/use-modal';
-import { buildQuery, formatDate } from '@/app/shared/referrals/format';
+import { commissionShort } from '@/app/shared/referrals/commission';
+import { buildQuery, formatDate, formatNumber } from '@/app/shared/referrals/format';
 import { InfluencerFormModal } from '@/app/shared/referrals/influencer-forms';
 import { resolveReferralPermissions } from '@/app/shared/referrals/permissions';
 import {
@@ -65,7 +66,7 @@ export default function InfluencersPage() {
         access.influencers ? (
           <Button
             className={cn(adminPrimaryButtonClass, 'flex items-center gap-2')}
-            onClick={() => openModal({ view: <InfluencerFormModal />, customSize: '560px' })}
+            onClick={() => openModal({ view: <InfluencerFormModal />, customSize: '640px' })}
           >
             <PiPlusBold className="h-4 w-4" />
             <span>{t('influencer_new')}</span>
@@ -105,8 +106,8 @@ export default function InfluencersPage() {
           <Empty message={search || status ? t('no_match') : t('influencers_empty')} />
         ) : (
           <Table
-            minWidth={720}
-            head={[t('col_name'), t('col_mobile'), t('col_deals'), t('col_status'), t('col_app_account'), t('col_created')]}
+            minWidth={820}
+            head={[t('col_name'), t('col_mobile'), t('col_code'), t('col_earns'), t('col_status'), t('col_app_account'), t('col_created')]}
           >
             {rows.map((row) => (
               <tr key={row.id}>
@@ -124,9 +125,15 @@ export default function InfluencersPage() {
                       {t('no_code_yet')}
                     </Link>
                   ) : (
-                    row.deals_count ?? '—'
+                    <>
+                      <span className="font-mono">{row.deals?.[0]?.code ?? row.deals_count ?? '—'}</span>
+                      {(row.deals?.length ?? 0) > 1 && (
+                        <span className="ms-1 text-xs text-gray-500">+{formatNumber(row.deals!.length - 1, i18n.language)}</span>
+                      )}
+                    </>
                   )}
                 </Td>
+                <Td>{row.deals?.[0] ? commissionShort(row.deals[0], i18n.language) : '—'}</Td>
                 <Td>
                   <StatusBadge kind="influencer" value={row.status} />
                 </Td>

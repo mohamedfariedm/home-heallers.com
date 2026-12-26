@@ -16,6 +16,7 @@ export interface ReferralGlobalSettings {
   budget_alert_percent: number;
   risk_claims_per_day: number;
   updated_by: number | null;
+  updated_by_user?: UserRef;
   updated_at: string | null;
 }
 
@@ -43,6 +44,7 @@ export interface ReferralProgram {
   monthly_cap: number | null;
   terms_text: Localized;
   updated_by: number | null;
+  updated_by_user?: UserRef;
   updated_at: string | null;
 }
 
@@ -51,13 +53,29 @@ export interface ReferralSettingsResponse {
   programs: ReferralProgram[];
 }
 
+/** A dashboard user, shown with <StaffLink>. */
+export type UserRef = { id: number; name: string | null; email?: string | null } | null;
+
+export type CommissionType = 'fixed' | 'percent';
+
+/** How a reward was worked out. `limited`: the influencer reached their maximum. */
+export interface RewardCalculation {
+  type: CommissionType;
+  percent: number | null;
+  base_amount: number | null;
+  limited: boolean;
+}
+
 export interface InfluencerDeal {
   id: number;
   influencer_id: number;
   code: string | null;
   share_url: string | null;
   program_key: ReferralProgramKey;
-  fixed_amount: number;
+  commission_type?: CommissionType;
+  commission_percent?: number | null;
+  /** Null when the code earns a percentage. */
+  fixed_amount: number | null;
   budget_cap: number | null;
   budget_reserved: number;
   budget_spent: number;
@@ -67,6 +85,7 @@ export interface InfluencerDeal {
   is_active: boolean;
   is_running: boolean;
   created_by: number | null;
+  created_by_user?: UserRef;
   created_at: string | null;
 }
 
@@ -80,6 +99,7 @@ export interface Influencer {
   deals_count?: number;
   deals?: InfluencerDeal[];
   created_by: number | null;
+  created_by_user?: UserRef;
   created_at: string | null;
   updated_at: string | null;
 }
@@ -101,6 +121,7 @@ export interface RewardSummary {
   currency: string;
   method: 'wallet' | 'transfer' | 'settlement';
   status: RewardStatus;
+  calculation?: RewardCalculation;
   release_at?: string | null;
   approved_at?: string | null;
   paid_at?: string | null;
@@ -145,7 +166,7 @@ export interface TimelineEntry {
   old_value: string | null;
   new_value: string | null;
   reason: string | null;
-  actor: { id: number; name: string | null } | null;
+  actor: UserRef;
   at: string | null;
 }
 
@@ -195,7 +216,6 @@ export interface ReferralOverview {
 }
 
 export type PayoutStatus = 'draft' | 'approved' | 'paid';
-export type UserRef = { id: number; name: string | null } | null;
 
 export interface PayoutLine {
   id: number;
@@ -205,6 +225,7 @@ export interface PayoutLine {
   claimed_at: string | null;
   qualified_at: string | null;
   amount: string;
+  calculation?: RewardCalculation | null;
   note: string | null;
 }
 
@@ -229,7 +250,7 @@ export interface ReferralPayout {
 export interface ReferralAuditLog {
   id: number;
   actor_type: string;
-  actor: { id: number; name: string | null } | null;
+  actor: UserRef;
   action: string;
   entity_type: string;
   entity_id: string | null;

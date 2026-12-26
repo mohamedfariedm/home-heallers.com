@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import StaffLink from '@/app/shared/staff-link';
 import { useReferralAuditLogs } from '@/framework/referrals';
 import { buildQuery, formatDate } from './format';
 import { Empty, LoadError, Loading, Pager, Table, Td, httpStatus, NoAccess } from './ui';
@@ -11,6 +12,29 @@ const PAGE_SIZE = 20;
 export function auditValue(value: string | null | undefined): string {
   if (value === null || value === undefined || value === '') return '—';
   return value.length > 120 ? `${value.slice(0, 120)}…` : value;
+}
+
+type Translate = (key: string, opts?: any) => string;
+
+export function actionLabel(action: string, t: Translate): string {
+  if (action.startsWith('alert.')) return t('action_alert');
+  return t(`action_${action.replace(/\./g, '_')}`, { defaultValue: action });
+}
+
+export function auditFieldLabel(field: string, t: Translate): string {
+  return t(`audit_field_${field}`, { defaultValue: field });
+}
+
+/** The system writes some reasons as codes; people write them in their own words. */
+export function auditReason(reason: string, t: Translate): string {
+  return /^[a-z_]+$/.test(reason) ? t(`audit_reason_${reason}`, { defaultValue: reason }) : reason;
+}
+
+function fieldValue(field: string | null, value: string | null, t: Translate): string {
+  if (field === 'commission_type' && value) return t(`commission_${value}`, { defaultValue: value });
+  if (value === 'true') return t('yes');
+  if (value === 'false') return t('no');
+  return auditValue(value);
 }
 
 /** Audit rows for the given filters. Used by the audit page and the history tabs. */
@@ -54,23 +78,25 @@ export default function AuditLogTable({
         {rows.map((row) => (
           <tr key={row.id}>
             <Td className="whitespace-nowrap">{formatDate(row.created_at, i18n.language)}</Td>
-            <Td>{row.actor ? row.actor.name || `#${row.actor.id}` : t('actor_system')}</Td>
-            <Td className="font-mono text-xs">{row.action}</Td>
+            <Td>
+              <StaffLink user={row.actor} fallback={t('actor_system')} />
+            </Td>
+            <Td className="text-xs">{actionLabel(row.action, t)}</Td>
             {showEntity && (
               <Td className="text-xs">
                 {t(`entity_${row.entity_type}`, { defaultValue: row.entity_type })}
                 {row.entity_id ? ` #${row.entity_id}` : ''}
               </Td>
             )}
-            <Td className="font-mono text-xs">{row.field || '—'}</Td>
+            <Td className="text-xs">{row.field ? auditFieldLabel(row.field, t) : '—'}</Td>
             <Td className="text-xs" >
-              <span dir="auto">{auditValue(row.old_value)}</span>
+              <span dir="auto">{fieldValue(row.field, row.old_value, t)}</span>
             </Td>
             <Td className="text-xs">
-              <span dir="auto">{auditValue(row.new_value)}</span>
+              <span dir="auto">{fieldValue(row.field, row.new_value, t)}</span>
             </Td>
             <Td className="text-xs">
-              <span dir="auto">{row.reason || '—'}</span>
+              <span dir="auto">{row.reason ? auditReason(row.reason, t) : '—'}</span>
             </Td>
           </tr>
         ))}

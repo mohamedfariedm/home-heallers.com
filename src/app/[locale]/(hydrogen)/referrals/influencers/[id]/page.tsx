@@ -8,8 +8,10 @@ import toast from 'react-hot-toast';
 import { PiCopyBold, PiPencilBold, PiPlusBold, PiUserCircleDuotone } from 'react-icons/pi';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import AuditLogTable from '@/app/shared/referrals/audit-log-table';
-import { formatDate, formatMoney, formatNumber } from '@/app/shared/referrals/format';
+import { CommissionSentence, commissionValues } from '@/app/shared/referrals/commission';
+import { formatDate, formatMoney } from '@/app/shared/referrals/format';
 import { DealFormModal, InfluencerFormModal } from '@/app/shared/referrals/influencer-forms';
+import StaffLink from '@/app/shared/staff-link';
 import PayoutsTable from '@/app/shared/referrals/payouts-table';
 import { resolveReferralPermissions } from '@/app/shared/referrals/permissions';
 import {
@@ -49,7 +51,7 @@ export default function InfluencerDetailsPage() {
   const { permissions } = usePermissions();
   const access = resolveReferralPermissions(permissions);
   const { openModal } = useModal();
-  const [historyFor, setHistoryFor] = useState('influencer');
+  const [historyChoice, setHistoryFor] = useState<string | null>(null);
   const { data: influencer, isLoading, error, refetch } = useInfluencer(
     access.viewInfluencers ? id : undefined
   );
@@ -63,6 +65,8 @@ export default function InfluencerDetailsPage() {
 
   const deals = influencer.deals ?? [];
   const locale = i18n.language;
+  // Commission changes are recorded on the code, so an influencer with one code opens on it.
+  const historyFor = historyChoice ?? (deals.length === 1 ? `deal:${deals[0].id}` : 'influencer');
   const paid = deals.reduce((sum, deal) => sum + deal.budget_spent, 0);
   const reserved = deals.reduce((sum, deal) => sum + deal.budget_reserved, 0);
   // One code without a limit means the influencer has no limit overall.
@@ -90,7 +94,7 @@ export default function InfluencerDetailsPage() {
             variant="outline"
             className="flex items-center gap-2"
             onClick={() =>
-              openModal({ view: <InfluencerFormModal influencer={influencer} />, customSize: '560px' })
+              openModal({ view: <InfluencerFormModal influencer={influencer} />, customSize: '640px' })
             }
           >
             <PiPencilBold className="h-4 w-4" />
@@ -170,13 +174,7 @@ export default function InfluencerDetailsPage() {
                     )}
                   </div>
                   <p className="mt-3 text-sm leading-6 text-gray-800">
-                    {t('deal_sentence', { amount: formatMoney(deal.fixed_amount, locale) })}{' '}
-                    {deal.budget_cap === null
-                      ? t('deal_sentence_no_limit')
-                      : t('deal_sentence_limit', {
-                          limit: formatMoney(deal.budget_cap, locale),
-                          friends: formatNumber(Math.floor(deal.budget_cap / deal.fixed_amount), locale),
-                        })}
+                    <CommissionSentence values={commissionValues(deal)} />
                   </p>
                   <div className="mt-3 grid gap-2 text-sm text-gray-700 sm:grid-cols-3">
                     <div>
@@ -189,7 +187,7 @@ export default function InfluencerDetailsPage() {
                     </div>
                     <div>
                       <span className="text-gray-500">{t('deal_created_by')}: </span>
-                      {deal.created_by ? t('by_user', { id: deal.created_by }) : '—'}
+                      <StaffLink user={deal.created_by_user} inline />
                     </div>
                   </div>
                   <div className="mt-3">
@@ -250,7 +248,12 @@ export default function InfluencerDetailsPage() {
           </InfoRow>
           <InfoRow label={t('col_created')}>
             {formatDate(influencer.created_at, locale)}
-            {influencer.created_by ? ` · ${t('by_user', { id: influencer.created_by })}` : ''}
+            {influencer.created_by_user && (
+              <>
+                {' '}
+                · <StaffLink user={influencer.created_by_user} inline />
+              </>
+            )}
           </InfoRow>
         </Section>
 

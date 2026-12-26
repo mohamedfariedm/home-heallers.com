@@ -9,6 +9,8 @@ import { PiDownloadSimpleBold, PiReceiptDuotone, PiWarningBold, PiXBold } from '
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import AuditLogTable from '@/app/shared/referrals/audit-log-table';
 import { formatDate, formatMoney } from '@/app/shared/referrals/format';
+import { CalculationNote } from '@/app/shared/referrals/commission';
+import StaffLink from '@/app/shared/staff-link';
 import { DownloadStatementButton, PayoutSteps } from '@/app/shared/referrals/payout-steps';
 import { resolveReferralPermissions } from '@/app/shared/referrals/permissions';
 import {
@@ -39,7 +41,7 @@ import {
   usePayoutAction,
   useReferralAuditLogs,
 } from '@/framework/referrals';
-import type { ReferralPayout, UserRef } from '@/types/referrals';
+import type { ReferralPayout } from '@/types/referrals';
 
 function DialogHeader({ title }: { title: string }) {
   const { closeModal } = useModal();
@@ -182,7 +184,6 @@ export default function PayoutDetailsPage() {
   const wasReopened = payout.status === 'draft' && (reopened.data?.total ?? 0) > 0;
 
   const isEmpty = Number(payout.total) <= 0;
-  const by = (user: UserRef) => user?.name || (user ? `#${user.id}` : '');
 
   return (
     <AdminPageShell
@@ -209,9 +210,21 @@ export default function PayoutDetailsPage() {
         <PayoutSteps
           status={payout.status}
           details={{
-            draft: `${formatDate(payout.created_at, locale)} · ${payout.created_by?.name || t('actor_monthly_job')}`,
-            approved: `${formatDate(payout.approved_at, locale)} · ${by(payout.approved_by)}`,
-            paid: `${formatDate(payout.paid_at, locale)} · ${by(payout.paid_by)}`,
+            draft: (
+              <>
+                {formatDate(payout.created_at, locale)} · <StaffLink user={payout.created_by} fallback={t('actor_monthly_job')} inline />
+              </>
+            ),
+            approved: (
+              <>
+                {formatDate(payout.approved_at, locale)} · <StaffLink user={payout.approved_by} inline />
+              </>
+            ),
+            paid: (
+              <>
+                {formatDate(payout.paid_at, locale)} · <StaffLink user={payout.paid_by} inline />
+              </>
+            ),
           }}
         />
 
@@ -275,6 +288,9 @@ export default function PayoutDetailsPage() {
                     <Td className="whitespace-nowrap text-xs">{formatDate(line.qualified_at, locale)}</Td>
                     <Td className={negative ? 'font-semibold text-red-700' : 'font-semibold'}>
                       {formatMoney(line.amount, locale, payout.currency)}
+                      <div className="font-normal">
+                        <CalculationNote calculation={line.calculation} />
+                      </div>
                     </Td>
                     <Td className="text-xs">{negative ? t('line_reversal') : line.note || '—'}</Td>
                   </tr>

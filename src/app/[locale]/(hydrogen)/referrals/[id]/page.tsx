@@ -6,8 +6,10 @@ import { useParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { PiShareNetworkDuotone } from 'react-icons/pi';
 import { useModal } from '@/app/shared/modal-views/use-modal';
-import { auditValue } from '@/app/shared/referrals/audit-log-table';
-import { formatDate, formatMoney, localized, personName } from '@/app/shared/referrals/format';
+import { actionLabel, auditFieldLabel, auditReason, auditValue } from '@/app/shared/referrals/audit-log-table';
+import { CalculationNote } from '@/app/shared/referrals/commission';
+import StaffLink from '@/app/shared/staff-link';
+import { formatDate, formatMoney, formatNumber, localized, personName } from '@/app/shared/referrals/format';
 import { resolveReferralPermissions } from '@/app/shared/referrals/permissions';
 import ReviewFlagDialog, { flagDetails } from '@/app/shared/referrals/review-dialog';
 import {
@@ -40,11 +42,6 @@ function groupTimeline(rows: TimelineEntry[]): TimelineGroup[] {
     }
   });
   return groups;
-}
-
-function actionLabel(action: string, t: (key: string, opts?: any) => string): string {
-  if (action.startsWith('alert.')) return t('action_alert');
-  return t(`action_${action.replace(/\./g, '_')}`, { defaultValue: action });
 }
 
 export default function ReferralDetailsPage() {
@@ -178,7 +175,12 @@ export default function ReferralDetailsPage() {
           <Section title={t('reward')}>
             {reward ? (
               <>
-                <InfoRow label={t('col_reward')}>{formatMoney(reward.amount, locale, currency)}</InfoRow>
+                <InfoRow label={t('col_reward')}>
+                  {formatMoney(reward.amount, locale, currency)}
+                  <div>
+                    <CalculationNote calculation={reward.calculation} />
+                  </div>
+                </InfoRow>
                 <InfoRow label={t('col_reward_status')}>
                   <StatusBadge kind="reward" value={reward.status} />
                   {reward.status_reason && (
@@ -209,7 +211,13 @@ export default function ReferralDetailsPage() {
                 )}
               </>
             ) : (
-              <p className="text-sm text-gray-500">{t('no_reward_yet')}</p>
+              <p className="text-sm text-gray-500">
+                {t('no_reward_yet')}
+                {referral.terms?.referrer_reward_type === 'percent' &&
+                  ` ${t('no_reward_yet_percent', {
+                    percent: formatNumber(Number(referral.terms.referrer_reward_value), locale),
+                  })}`}
+              </p>
             )}
           </Section>
 
@@ -280,18 +288,18 @@ export default function ReferralDetailsPage() {
                     <span className="font-medium text-gray-900">{actionLabel(group.action, t)}</span>
                     <span className="text-xs text-gray-500">
                       {formatDate(group.at, locale)} ·{' '}
-                      {group.actor ? group.actor.name || `#${group.actor.id}` : t('actor_system')}
+                      <StaffLink user={group.actor} fallback={t('actor_system')} inline />
                     </span>
                   </div>
                   <ul className="mt-1 space-y-0.5 text-xs text-gray-600">
                     {group.rows.map((row, i) => (
                       <li key={i}>
-                        {row.field && <span className="font-mono">{row.field}: </span>}
+                        {row.field && <span>{auditFieldLabel(row.field, t)}: </span>}
                         <span dir="auto">{auditValue(row.old_value)}</span> →{' '}
                         <span dir="auto">{auditValue(row.new_value)}</span>
                         {row.reason && (
                           <span className="ms-2 text-gray-500" dir="auto">
-                            ({row.reason})
+                            ({auditReason(row.reason, t)})
                           </span>
                         )}
                       </li>

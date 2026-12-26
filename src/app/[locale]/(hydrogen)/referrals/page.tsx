@@ -1,5 +1,6 @@
 'use client';
 
+import { CalculationNote } from '@/app/shared/referrals/commission';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
@@ -234,12 +235,15 @@ export default function ReferralsPage() {
                 </Td>
                 <Td>
                   {row.reward ? (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="whitespace-nowrap font-semibold">
-                        {formatMoney(row.reward.amount, locale, row.reward.currency)}
-                      </span>
-                      <StatusBadge kind="reward" value={row.reward.status} />
-                    </div>
+                    <>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="whitespace-nowrap font-semibold">
+                          {formatMoney(row.reward.amount, locale, row.reward.currency)}
+                        </span>
+                        <StatusBadge kind="reward" value={row.reward.status} />
+                      </div>
+                      <CalculationNote calculation={row.reward.calculation} />
+                    </>
                   ) : (
                     '—'
                   )}

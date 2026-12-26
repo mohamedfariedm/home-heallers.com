@@ -4,23 +4,22 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PiGearSixDuotone } from 'react-icons/pi';
 import AuditLogTable from '@/app/shared/referrals/audit-log-table';
-import { formatDate, localized } from '@/app/shared/referrals/format';
+import { formatMoney, localized } from '@/app/shared/referrals/format';
 import { resolveReferralPermissions } from '@/app/shared/referrals/permissions';
+import { couponValue } from '@/app/shared/referrals/program-flow';
 import ProgramForm from '@/app/shared/referrals/program-form';
+import { NumberSetting, SaveBar, SettingGroup } from '@/app/shared/referrals/settings-layout';
 import {
   FieldError,
   LoadError,
   Loading,
   NoAccess,
-  ReasonField,
-  Section,
   httpStatus,
   selectCls,
 } from '@/app/shared/referrals/ui';
 import AdminPageShell from '@/components/ui/admin-page-shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { usePermissions } from '@/context/PermissionsContext';
 import {
@@ -31,29 +30,101 @@ import {
 import type { ReferralGlobalSettings, ReferralProgram } from '@/types/referrals';
 import cn from '@/utils/class-names';
 
-const NUMBER_KEYS = [
-  'link_window_days',
-  'claim_attempts_per_hour',
-  'budget_alert_percent',
-  'risk_claims_per_day',
-] as const;
+const CODE_KEYS = ['link_window_days', 'claim_attempts_per_hour'] as const;
+const PROTECTION_KEYS = ['risk_claims_per_day', 'budget_alert_percent'] as const;
+const NUMBER_KEYS = [...CODE_KEYS, ...PROTECTION_KEYS];
+type NumberKey = (typeof NUMBER_KEYS)[number];
 
-function GlobalSettingsForm({
-  settings,
-  canSave,
-}: {
-  settings: ReferralGlobalSettings;
-  canSave: boolean;
-}) {
-  const { t, i18n } = useTranslation('referrals');
-  const initial = useMemo(
-    () => ({
-      referral_enabled: settings.referral_enabled,
-      ...Object.fromEntries(NUMBER_KEYS.map((k) => [k, String(settings[k])])),
-    }) as Record<string, any>,
-    [settings]
+const UNITS: Record<NumberKey, string> = {
+  link_window_days: 'unit_days',
+  claim_attempts_per_hour: 'unit_attempts',
+  risk_claims_per_day: 'unit_invitations',
+  budget_alert_percent: 'unit_percent',
+};
+
+/** The main switch. On its own so it is never lost among the numbers. */
+function MainSwitch({ settings, canSave }: { settings: ReferralGlobalSettings; canSave: boolean }) {
+  const { t } = useTranslation('referrals');
+  const saved = settings.referral_enabled;
+  const [enabled, setEnabled] = useState(saved);
+  const [reason, setReason] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const save = useUpdateReferralSettings();
+
+  React.useEffect(() => setEnabled(saved), [saved]);
+
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (enabled === saved) return;
+        save.mutate(
+          { referral_enabled: enabled, reason: reason.trim() || null },
+          {
+            onSuccess: () => {
+              setReason('');
+              setErrors({});
+            },
+            onError: (err) => setErrors(serverFieldErrors(err)),
+          }
+        );
+      }}
+    >
+      <div
+        className={cn(
+          'flex flex-wrap items-center justify-between gap-4 rounded-lg border p-5 shadow-sm',
+          saved ? 'border-green-200 bg-green-50' : 'border-amber-200 bg-amber-50'
+        )}
+      >
+        <div>
+          <div className="text-base font-semibold text-gray-900">
+            {saved ? t('referral_is_on') : t('referral_is_off')}
+          </div>
+          <p className="mt-0.5 text-sm text-gray-600">{t('referral_enabled_hint')}</p>
+          <FieldError message={errors.referral_enabled} />
+        </div>
+        <Switch
+          label={t('field_referral_enabled')}
+          checked={enabled}
+          disabled={!canSave || save.isPending}
+          onChange={(e) => setEnabled(e.target.checked)}
+        />
+      </div>
+      {canSave && enabled !== saved && (
+        <SaveBar
+          dirty
+          pending={save.isPending}
+          reason={reason}
+          onReason={setReason}
+          reasonError={errors.reason}
+          onReset={() => {
+            setEnabled(saved);
+            setReason('');
+            setErrors({});
+          }}
+          updatedAt={null}
+          updatedBy={null}
+        />
+      )}
+    </form>
   );
-  const [values, setValues] = useState<Record<string, any>>(initial);
+}
+
+function LimitsForm({ settings, canSave }: { settings: ReferralGlobalSettings; canSave: boolean }) {
+  const { t } = useTranslation('referrals');
+  const { link_window_days, claim_attempts_per_hour, risk_claims_per_day, budget_alert_percent } = settings;
+  // Depends on the numbers only, so saving the main switch does not wipe what is typed here.
+  const initial = useMemo<Record<NumberKey, string>>(
+    () => ({
+      link_window_days: String(link_window_days),
+      claim_attempts_per_hour: String(claim_attempts_per_hour),
+      risk_claims_per_day: String(risk_claims_per_day),
+      budget_alert_percent: String(budget_alert_percent),
+    }),
+    [link_window_days, claim_attempts_per_hour, risk_claims_per_day, budget_alert_percent]
+  );
+  const [values, setValues] = useState(initial);
   const [reason, setReason] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const save = useUpdateReferralSettings();
@@ -61,21 +132,10 @@ function GlobalSettingsForm({
   React.useEffect(() => setValues(initial), [initial]);
 
   const payload: Record<string, unknown> = {};
-  if (values.referral_enabled !== initial.referral_enabled) payload.referral_enabled = values.referral_enabled;
   NUMBER_KEYS.forEach((k) => {
     if (values[k] !== initial[k]) payload[k] = values[k] === '' ? null : Number(values[k]);
   });
   const dirty = Object.keys(payload).length > 0;
-  const disabled = !canSave || save.isPending;
-
-  const set = (key: string, value: unknown) => {
-    setValues((prev) => ({ ...prev, [key]: value }));
-    setErrors((prev) => {
-      const next = { ...prev };
-      delete next[key];
-      return next;
-    });
-  };
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -92,46 +152,44 @@ function GlobalSettingsForm({
     );
   };
 
+  const row = (key: NumberKey) => (
+    <NumberSetting
+      key={key}
+      label={t(`field_${key}`)}
+      hint={t(`field_${key}_hint`)}
+      unit={t(UNITS[key])}
+      error={errors[key]}
+      min={1}
+      value={values[key]}
+      disabled={!canSave || save.isPending}
+      onChange={(value) => {
+        setValues((prev) => ({ ...prev, [key]: value }));
+        setErrors((prev) => ({ ...prev, [key]: '' }));
+      }}
+    />
+  );
+
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
-      <div>
-        <Switch
-          label={t('field_referral_enabled')}
-          checked={Boolean(values.referral_enabled)}
-          disabled={disabled}
-          onChange={(e) => set('referral_enabled', e.target.checked)}
-        />
-        <p className="mt-1 text-xs text-gray-500">{t('referral_enabled_hint')}</p>
-        <FieldError message={errors.referral_enabled} />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {NUMBER_KEYS.map((key) => (
-          <div key={key}>
-            <Input
-              type="number"
-              min={1}
-              label={t(`field_${key}`)}
-              value={values[key]}
-              disabled={disabled}
-              onChange={(e) => set(key, e.target.value)}
-            />
-            <FieldError message={errors[key]} />
-          </div>
-        ))}
+    <form onSubmit={onSubmit} className="space-y-4">
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        <SettingGroup title={t('limits_code')}>{CODE_KEYS.map(row)}</SettingGroup>
+        <SettingGroup title={t('limits_protection')}>{PROTECTION_KEYS.map(row)}</SettingGroup>
       </div>
       {canSave && (
-        <>
-          <ReasonField value={reason} onChange={setReason} error={errors.reason} />
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-xs text-gray-500">
-              {t('last_updated')}: {formatDate(settings.updated_at, i18n.language)}
-              {settings.updated_by ? ` · ${t('by_user', { id: settings.updated_by })}` : ''}
-            </span>
-            <Button type="submit" disabled={!dirty} isLoading={save.isPending}>
-              {t('save')}
-            </Button>
-          </div>
-        </>
+        <SaveBar
+          dirty={dirty}
+          pending={save.isPending}
+          reason={reason}
+          onReason={setReason}
+          reasonError={errors.reason}
+          onReset={() => {
+            setValues(initial);
+            setReason('');
+            setErrors({});
+          }}
+          updatedAt={settings.updated_at}
+          updatedBy={settings.updated_by_user}
+        />
       )}
     </form>
   );
@@ -139,39 +197,41 @@ function GlobalSettingsForm({
 
 function ProgramCard({ program, canSave }: { program: ReferralProgram; canSave: boolean }) {
   const { t, i18n } = useTranslation('referrals');
+  const locale = i18n.language;
   const [open, setOpen] = useState(false);
+  const coupon = couponValue(program, locale);
+  const facts = [
+    coupon && t('program_fact_friend', { value: coupon }),
+    program.referrer_type === 'influencer'
+      ? t('program_fact_influencer')
+      : program.referrer_reward_value != null &&
+        t('program_fact_inviter', { value: formatMoney(program.referrer_reward_value, locale) }),
+    program.min_booking_amount != null &&
+      t('program_fact_booking', { value: formatMoney(program.min_booking_amount, locale) }),
+  ].filter(Boolean) as string[];
 
   return (
-    <div
-      className={cn(
-        'rounded-lg border bg-white p-4 shadow-sm',
-        program.available ? 'border-gray-200' : 'border-dashed border-gray-200 opacity-70'
-      )}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-5">
         <div>
           <div className="flex items-center gap-2">
-            <h4 className="font-semibold text-gray-900">{localized(program.label, i18n.language)}</h4>
-            {program.available ? (
-              <Badge variant="flat" color={program.is_active ? 'success' : 'secondary'}>
-                {program.is_active ? t('program_on') : t('program_off')}
-              </Badge>
-            ) : (
-              <Badge variant="flat" color="secondary">
-                {t('coming_later')}
-              </Badge>
-            )}
+            <h3 className="font-semibold text-gray-900">{localized(program.label, locale)}</h3>
+            <Badge variant="flat" color={program.is_active ? 'success' : 'secondary'}>
+              {program.is_active ? t('program_on') : t('program_off')}
+            </Badge>
           </div>
-          <p className="mt-0.5 font-mono text-xs text-gray-500">{program.key}</p>
+          <ul className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-600">
+            {facts.map((fact) => (
+              <li key={fact}>{fact}</li>
+            ))}
+          </ul>
         </div>
-        {program.available && (
-          <Button size="sm" variant="outline" onClick={() => setOpen((v) => !v)}>
-            {open ? t('hide') : canSave ? t('edit') : t('view')}
-          </Button>
-        )}
+        <Button size="sm" variant="outline" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          {open ? t('hide') : canSave ? t('edit') : t('view')}
+        </Button>
       </div>
-      {program.available && open && (
-        <div className="mt-5 border-t border-gray-100 pt-5">
+      {open && (
+        <div className="rounded-b-lg border-t border-gray-100 bg-gray-50/60 p-5">
           <ProgramForm program={program} canSave={canSave} />
         </div>
       )}
@@ -179,8 +239,17 @@ function ProgramCard({ program, canSave }: { program: ReferralProgram; canSave: 
   );
 }
 
+function Heading({ title, description }: { title: string; description?: string }) {
+  return (
+    <div>
+      <h2 className="text-base font-semibold text-gray-900">{title}</h2>
+      {description && <p className="mt-0.5 text-sm text-gray-500">{description}</p>}
+    </div>
+  );
+}
+
 export default function ReferralSettingsPage() {
-  const { t } = useTranslation('referrals');
+  const { t, i18n } = useTranslation('referrals');
   const { permissions } = usePermissions();
   const access = resolveReferralPermissions(permissions);
   const [tab, setTab] = useState<'settings' | 'history'>('settings');
@@ -190,6 +259,8 @@ export default function ReferralSettingsPage() {
   if (!access.viewSettings || httpStatus(error) === 403) return <NoAccess />;
 
   const programs = data?.programs ?? [];
+  const available = programs.filter((p) => p.available);
+  const upcoming = programs.filter((p) => !p.available);
 
   return (
     <AdminPageShell
@@ -224,11 +295,9 @@ export default function ReferralSettingsPage() {
                 onChange={(e) => setHistoryEntity(e.target.value)}
               >
                 <option value="referral_settings">{t('entity_referral_settings')}</option>
-                {programs
-                  .filter((p) => p.available)
-                  .map((p) => (
+                {available.map((p) => (
                     <option key={p.key} value={`referral_program:${p.key}`}>
-                      {t('entity_referral_program')}: {p.key}
+                      {localized(p.label, i18n.language)}
                     </option>
                   ))}
               </select>
@@ -250,16 +319,24 @@ export default function ReferralSettingsPage() {
           <Loading />
         ) : (
           <>
-            <Section title={t('global_settings')}>
-              <GlobalSettingsForm settings={data.settings} canSave={access.settings} />
-            </Section>
-            <Section title={t('programs')}>
-              <div className="space-y-3">
-                {programs.map((program) => (
-                  <ProgramCard key={program.key} program={program} canSave={access.settings} />
-                ))}
-              </div>
-            </Section>
+            <MainSwitch settings={data.settings} canSave={access.settings} />
+
+            <div className="space-y-3 pt-3">
+              <Heading title={t('programs')} description={t('program_new_invitations_only')} />
+              {available.map((program) => (
+                <ProgramCard key={program.key} program={program} canSave={access.settings} />
+              ))}
+              {upcoming.length > 0 && (
+                <p className="text-xs text-gray-500">
+                  {t('coming_later')}: {upcoming.map((p) => localized(p.label, i18n.language)).join(' · ')}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-3 pt-3">
+              <Heading title={t('limits_title')} description={t('limits_description')} />
+              <LimitsForm settings={data.settings} canSave={access.settings} />
+            </div>
           </>
         )}
       </div>

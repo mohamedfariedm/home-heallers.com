@@ -249,12 +249,17 @@ export function ProgramFlow({ data, access }: { data: ReferralOverview; access: 
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
+/** "50 SAR" or "10%": what the friend gets. */
+export function couponValue(program: ReferralProgram, locale: string): string | null {
+  if (program.invitee_benefit_value == null) return null;
+  return program.invitee_benefit_type === 'percent'
+    ? `${formatNumber(program.invitee_benefit_value, locale)}%`
+    : formatMoney(program.invitee_benefit_value, locale);
+}
+
 function couponText(program: ReferralProgram, locale: string, t: Translate): string | null {
-  if (program.invitee_benefit_value == null || program.invitee_benefit_days == null) return null;
-  const value =
-    program.invitee_benefit_type === 'percent'
-      ? `${formatNumber(program.invitee_benefit_value, locale)}%`
-      : formatMoney(program.invitee_benefit_value, locale);
+  const value = couponValue(program, locale);
+  if (value === null || program.invitee_benefit_days == null) return null;
   return t('fact_coupon', { value, days: formatNumber(program.invitee_benefit_days, locale) });
 }
 
