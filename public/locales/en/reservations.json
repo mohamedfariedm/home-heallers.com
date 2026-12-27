@@ -1,4 +1,5 @@
 {
+  "reservation_view_booking_national_id": "ID entered with the booking (differs from file)",
   "reservation_view_title": "Reservation Details",
   "reservation_view_subtitle_edit": "Review details, send WhatsApp messages, or confirm cash collection",
   "reservation_view_subtitle_readonly": "Read-only view",

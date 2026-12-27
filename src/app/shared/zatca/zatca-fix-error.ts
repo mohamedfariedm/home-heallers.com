@@ -1,3 +1,8 @@
+import {
+  isValidIdentityNumber,
+  normalizeIdentityNumber,
+  type StatedIdentityType,
+} from '@/utils/identity';
 import type { ZatcaFixErrorItem, ZatcaFixErrorPayload } from '@/types/zatca';
 
 const ARABIC_DIGIT_MAP: Record<string, string> = {
@@ -47,8 +52,14 @@ export function normalizeNationalId(value: string): string {
 
 export function validateNationalId(
   raw: string,
-  isSaudi: boolean | null
+  isSaudi: boolean | null,
+  type: StatedIdentityType = ''
 ): string | null {
+  if (type && isSaudi !== true) {
+    return normalizeIdentityNumber(raw) && isValidIdentityNumber(raw, type)
+      ? null
+      : 'الرقم غير صحيح أو لا يطابق نوع الهوية المختار';
+  }
   const id = normalizeNationalId(raw);
   if (!/^\d{10}$/.test(id)) {
     return 'رقم الهوية / الإقامة يجب أن يتكون من 10 أرقام';

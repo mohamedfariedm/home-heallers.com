@@ -1,4 +1,10 @@
 {
+  "id_type": "نوع الهوية",
+  "saudi_id_iqama": "هوية وطنية / إقامة",
+  "passport": "جواز سفر",
+  "gcc_id": "هوية خليجية",
+  "iqama": "إقامة",
+  "the_id_number_does_not_match_the_id_type_or_looks_like_a_placeholder": "رقم الهوية لا يطابق نوع الهوية أو يبدو تجريبيًا",
   "0_24h": "0-24 ساعة",
   "1_3d": "1-3 أيام",
   "1_contact": "+1 تواصل",

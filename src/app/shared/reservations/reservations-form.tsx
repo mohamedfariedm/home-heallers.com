@@ -1,5 +1,11 @@
 'use client';
 
+import { UiString } from '@/components/ui/ui-string';
+import {
+  IDENTITY_TYPE_OPTIONS,
+  normalizeIdentityNumber,
+  statedIdentityType,
+} from '@/utils/identity';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useForm,
@@ -184,6 +190,7 @@ const PATIENT_ERROR_KEYS = [
   'patient_name',
   'patient_email',
   'patient_national_id',
+  'patient_identity_type',
   'patient_gender',
   'patient_country',
   'patient_mobile',
@@ -494,6 +501,9 @@ export default function CreateOrUpdateReservation({
       patient_email: guest?.email || initValues?.patient?.email || '',
       patient_national_id:
         guest?.national_id || initValues?.patient?.national_id || '',
+      patient_identity_type: statedIdentityType(
+        guest?.national_id ? guest?.identity_type : initValues?.patient?.identity_type
+      ),
       patient_gender: guest?.gender || initValues?.patient?.gender || (shouldUseLeadData ? leadData?.gender || 'male' : 'male'),
       patient_country:
         guest?.country ||
@@ -642,6 +652,7 @@ export default function CreateOrUpdateReservation({
       resetField('patient_name', { defaultValue: '' });
       resetField('patient_email', { defaultValue: '' });
       resetField('patient_national_id', { defaultValue: '' });
+      resetField('patient_identity_type', { defaultValue: '' });
       resetField('patient_gender', { defaultValue: 'male' });
       resetField('patient_country', { defaultValue: '' });
       resetField('patient_mobile', { defaultValue: '' });
@@ -974,7 +985,8 @@ export default function CreateOrUpdateReservation({
         ? {
             patient_name: data.patient_name,
             patient_email: data.patient_email,
-            patient_national_id: data.patient_national_id,
+            patient_national_id: normalizeIdentityNumber(data.patient_national_id),
+            patient_identity_type: data.patient_identity_type || null,
             patient_gender: data.patient_gender,
             patient_country: data.patient_country || data.address_country,
             patient_mobile: data.patient_mobile,
@@ -1176,6 +1188,20 @@ export default function CreateOrUpdateReservation({
                   })}
                   error={errors.patient_email?.message}
                 />
+                <div>
+                  <label className="text-sm text-gray-700"><UiString value="ID type" /></label>
+                  <select
+                    {...inputProps}
+                    {...register('patient_identity_type')}
+                    className="w-full rounded-lg border border-gray-300 p-2"
+                  >
+                    {IDENTITY_TYPE_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        <UiString value={option.label} />
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <Input
                   label={`${t('form_national_id')}${isGuestCreate ? ' *' : ''}`}
                   {...inputProps}

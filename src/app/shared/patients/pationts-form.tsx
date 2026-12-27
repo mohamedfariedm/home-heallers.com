@@ -12,6 +12,11 @@ import { ActionIcon } from 'rizzui';
 import { Password } from '@/components/ui/password';
 import { UiString } from '@/components/ui/ui-string';
 import {
+  IDENTITY_TYPE_OPTIONS,
+  normalizeIdentityNumber,
+  statedIdentityType,
+} from '@/utils/identity';
+import {
   ModalFormTabs,
   ModalFormTabPanel,
   ModalFormTabPanelCard,
@@ -75,6 +80,7 @@ const PERSONAL_ERROR_KEYS = [
   'blood_group',
   'languages_spoken',
   'national_id',
+  'identity_type',
   'nickname',
 ];
 const INSURANCE_ERROR_KEYS = [
@@ -157,7 +163,8 @@ export default function CreateOrUpdatePationts({
       date_of_birth: data.date_of_birth,
       blood_group: data.blood_group || undefined,
       languages_spoken: data.languages_spoken,
-      national_id: data.national_id?.trim() || null,
+      national_id: normalizeIdentityNumber(data.national_id) || null,
+      identity_type: data.identity_type || null,
       nickname: data.nickname || undefined,
       gender: data.gender,
       insurance_id: data.insurance_id || undefined,
@@ -217,6 +224,7 @@ export default function CreateOrUpdatePationts({
           blood_group: initValues?.blood_group || '',
           languages_spoken: initValues?.languages_spoken || '',
           national_id: initValues?.national_id || '',
+          identity_type: statedIdentityType(initValues?.identity_type),
           nickname: initValues?.nickname || '',
           gender: initValues?.gender || '',
           insurance_id: initValues?.insurance_id || '',
@@ -405,6 +413,19 @@ export default function CreateOrUpdatePationts({
                           {errors.languages_spoken.message}
                         </p>
                       )}
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-700"><UiString value="ID type" /></label>
+                      <select
+                        {...register('identity_type')}
+                        className="w-full rounded-lg border border-gray-300 p-2"
+                      >
+                        {IDENTITY_TYPE_OPTIONS.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            <UiString value={option.label} />
+                          </option>
+                        ))}
+                      </select>
                     </div>
                     <Input
                       label="National ID (optional)"

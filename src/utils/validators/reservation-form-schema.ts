@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { isValidIdentityNumber } from "@/utils/identity"
 import { alternativePhonesSchema } from "./alternative-phones.schema"
 import { isReservationLockedSource } from "@/app/shared/reservations/reservation-source"
 
@@ -15,6 +16,7 @@ export const reservationFormSchema = z
     // Email will be validated conditionally in superRefine (guest only)
     patient_email: z.string().optional(),
     patient_national_id: z.string().optional(),
+    patient_identity_type: z.enum(["", "gcc_id", "passport"]).optional(),
     patient_gender: z.enum(["male", "female"]).optional(),
     patient_country: z.string().optional(),
     patient_mobile: z.string().optional(),
@@ -136,23 +138,13 @@ export const reservationFormSchema = z
         }
       }
       // National ID is optional; validate format/placeholders only when provided
-      if (data.patient_national_id && String(data.patient_national_id).trim()) {
-        const digits = String(data.patient_national_id).replace(/\D/g, "");
-        if (!/^[12]\d{9}$/.test(digits)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message:
-              "National ID must be a valid 10-digit Saudi ID/Iqama (starts with 1 or 2)",
-            path: ["patient_national_id"],
-          });
-        } else if (/^(\d)\1{9}$/.test(digits) || digits === "1234567890") {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message:
-              "National ID looks like a placeholder. Leave it empty when unknown.",
-            path: ["patient_national_id"],
-          });
-        }
+      if (!isValidIdentityNumber(data.patient_national_id, data.patient_identity_type)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message:
+            "The ID number does not match the ID type, or looks like a placeholder",
+          path: ["patient_national_id"],
+        });
       }
       if (!data.patient_date_of_birth || data.patient_date_of_birth.trim() === "") {
         ctx.addIssue({

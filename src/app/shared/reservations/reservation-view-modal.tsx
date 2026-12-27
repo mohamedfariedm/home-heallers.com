@@ -1,5 +1,6 @@
 'use client';
 
+import { identityTypeLabel, normalizeIdentityNumber } from '@/utils/identity';
 import { useEffect, useMemo, useState } from 'react';
 import {
   PiXBold,
@@ -193,6 +194,18 @@ function Section({
       </div>
       {children}
     </section>
+  );
+}
+
+function IdentityValue({ number, type }: { number?: string | null; type?: string | null }) {
+  if (!number) return <>—</>;
+  const label = identityTypeLabel(type);
+
+  return (
+    <>
+      <bdi>{number}</bdi>
+      {label ? <> · <UiString value={label} /></> : null}
+    </>
   );
 }
 
@@ -497,8 +510,26 @@ export function ReservationViewContent({
             />
             <DetailItem
               label={t('reservation_view_national_id')}
-              value={reservation?.patient?.national_id}
+              value={
+                <IdentityValue
+                  number={reservation?.patient?.national_id}
+                  type={reservation?.patient?.identity_type}
+                />
+              }
             />
+            {reservation?.booking_national_id &&
+            reservation.booking_national_id !==
+              normalizeIdentityNumber(reservation?.patient?.national_id) ? (
+              <DetailItem
+                label={t('reservation_view_booking_national_id')}
+                value={
+                  <IdentityValue
+                    number={reservation.booking_national_id}
+                    type={reservation.booking_identity_type}
+                  />
+                }
+              />
+            ) : null}
             <DetailItem
               label={t('reservation_view_gender')}
               value={reservation?.patient?.gender}

@@ -1,4 +1,5 @@
 {
+  "reservation_view_booking_national_id": "الهوية المكتوبة في الحجز (مختلفة عن الملف)",
   "reservation_view_title": "تفاصيل الحجز",
   "reservation_view_subtitle_edit": "راجع التفاصيل، أرسل رسائل واتساب، أو أكّد تحصيل النقدية",
   "reservation_view_subtitle_readonly": "عرض للقراءة فقط",

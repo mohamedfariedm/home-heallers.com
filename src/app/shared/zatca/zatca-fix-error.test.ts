@@ -39,6 +39,13 @@ describe('validateNationalId', () => {
     expect(validateNationalId('1234567890', false)).toMatch(/يبدأ بـ 2/);
   });
 
+  it('accepts a passport or a GCC id for a non-Saudi when its type is chosen', () => {
+    expect(validateNationalId('A1234567', false, 'passport')).toBeNull();
+    expect(validateNationalId('784199012345671', false, 'gcc_id')).toBeNull();
+    expect(validateNationalId('', false, 'passport')).not.toBeNull();
+    expect(validateNationalId('A1234567', true, 'passport')).not.toBeNull();
+  });
+
   it('rejects ids that are not 10 digits', () => {
     expect(validateNationalId('123', true)).toMatch(/10 أرقام/);
   });

@@ -1,4 +1,10 @@
 {
+  "id_type": "ID type",
+  "saudi_id_iqama": "Saudi ID / Iqama",
+  "passport": "Passport",
+  "gcc_id": "GCC ID",
+  "iqama": "Iqama",
+  "the_id_number_does_not_match_the_id_type_or_looks_like_a_placeholder": "The ID number does not match the ID type, or looks like a placeholder",
   "0_24h": "0-24h",
   "1_3d": "1-3d",
   "1_contact": "+1 Contact",
