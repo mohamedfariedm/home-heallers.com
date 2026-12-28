@@ -1,5 +1,6 @@
 'use client';
 
+import StaffLink from '@/app/shared/staff-link';
 import { PiXBold } from 'react-icons/pi';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
@@ -139,7 +140,11 @@ function ActivityLogDetailsContent({ log }: { log: ActivityLog }) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <Text className="text-xs text-gray-500">Name</Text>
-              <Text className="font-medium">{log.causer.name}</Text>
+              {log.causer.type === 'User' && log.causer.id != null ? (
+                <StaffLink user={{ id: log.causer.id, name: log.causer.name }} />
+              ) : (
+                <Text className="font-medium">{log.causer.name}</Text>
+              )}
             </div>
             <div>
               <Text className="text-xs text-gray-500">Type</Text>
@@ -147,7 +152,11 @@ function ActivityLogDetailsContent({ log }: { log: ActivityLog }) {
             </div>
             <div>
               <Text className="text-xs text-gray-500">Email</Text>
-              <Text className="font-medium">{log.causer.email ?? '—'}</Text>
+              {log.causer.type === 'User' && log.causer.id != null ? (
+                <StaffLink user={{ id: log.causer.id, name: null, email: log.causer.email || log.causer.name }} />
+              ) : (
+                <Text className="font-medium">{log.causer.email ?? '—'}</Text>
+              )}
             </div>
           </div>
         </section>

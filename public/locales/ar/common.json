@@ -531,5 +531,12 @@
   "update_center": "تحديث المركز",
   "updating": "جاري التحديث...",
   "vat_number": "الرقم الضريبي",
-  "welcome": "أهلا وسهلا"
+  "welcome": "أهلا وسهلا",
+  "st_more_filters": "فلاتر إضافية",
+  "st_filter_client_messages": "رسائل العميل",
+  "st_sort_by": "ترتيب حسب",
+  "st_date_range": "الفترة",
+  "st_col_conversation": "المحادثة",
+  "st_col_last_activity": "آخر نشاط",
+  "st_unread_badge": "{{count}} غير مقروءة"
 }

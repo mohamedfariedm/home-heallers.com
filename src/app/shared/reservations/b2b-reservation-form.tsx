@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Controller,
   useForm,
   FormProvider,
   useFieldArray,
@@ -26,6 +27,12 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import Spinner from '@/components/ui/spinner';
 import { useModal } from '@/app/shared/modal-views/use-modal';
+import ExistingPhoneAlert from '@/app/shared/customer-lookup/existing-phone-alert';
+import AlternativePhonesField from '@/app/shared/customer-lookup/alternative-phones-field';
+import {
+  alternativePhonesPayload,
+  initialAlternativePhones,
+} from '@/utils/validators/alternative-phones.schema';
 import { useCenters } from '@/framework/centers';
 import { NATIONAL_ID_TYPE_OPTIONS } from '@/utils/national-id';
 import { useServices } from '@/framework/services';
@@ -76,7 +83,10 @@ function tabHasErrors(
       return Boolean(err.center_id || err.service_id || err.doctor_id);
     case 'patient':
       return Boolean(
-        err.patient_name || err.patient_national_id || err.patient_mobile
+        err.patient_name ||
+          err.patient_national_id ||
+          err.patient_mobile ||
+          err.alternative_phones
       );
     case 'sessions':
       return Boolean(
@@ -140,6 +150,7 @@ export default function B2bReservationForm({
       patient_national_id: '',
       patient_national_id_type: '',
       patient_mobile: '',
+      alternative_phones: [],
       notes: '',
       address_city_id: '',
       address_state_id: '',
@@ -155,6 +166,8 @@ export default function B2bReservationForm({
 
   const centerId = watch('center_id');
   const serviceId = watch('service_id');
+  const patientMobile = watch('patient_mobile');
+  const alternativePhones = watch('alternative_phones');
   const dates = watch('dates');
 
   const { data: contextResponse, isFetching: contextLoading } =
@@ -255,6 +268,7 @@ export default function B2bReservationForm({
           national_id: data.patient_national_id,
           national_id_type: data.patient_national_id_type || undefined,
           mobile: data.patient_mobile,
+          ...alternativePhonesPayload(data.alternative_phones),
         },
         dates: data.dates.map((d) => ({ date: d.date, time: d.time })),
         address: {
@@ -572,9 +586,24 @@ export default function B2bReservationForm({
                 error={errors.patient_national_id?.message}
               />
               <Input
-                label={`${t('mobile', 'Mobile')} *`}
+                label={`${t('form_mobile')} *`}
                 {...register('patient_mobile')}
                 error={errors.patient_mobile?.message}
+              />
+              <ExistingPhoneAlert
+                mobile={patientMobile}
+                alternativePhones={alternativePhones}
+              />
+              <Controller
+                name="alternative_phones"
+                control={control}
+                render={({ field }) => (
+                  <AlternativePhonesField
+                    value={field.value}
+                    onChange={field.onChange}
+                    error={errors.alternative_phones}
+                  />
+                )}
               />
             </ModalFormTabPanelCard>
           </div>

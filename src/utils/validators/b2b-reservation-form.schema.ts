@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { validateNationalIdByType, type NationalIdType } from '@/utils/national-id';
+import { alternativePhonesSchema } from './alternative-phones.schema';
 
 export const b2bReservationFormSchema = z.object({
   center_id: z.string().min(1, 'Center is required'),
@@ -9,6 +10,7 @@ export const b2bReservationFormSchema = z.object({
   patient_national_id: z.string().min(1, 'National ID is required'),
   patient_national_id_type: z.enum(['national_id', 'iqama', 'visa']).optional().or(z.literal('')),
   patient_mobile: z.string().min(1, 'Mobile is required'),
+  alternative_phones: alternativePhonesSchema,
   notes: z.string().optional().or(z.literal('')),
   address_city_id: z.string().optional().or(z.literal('')),
   address_state_id: z.string().optional().or(z.literal('')),

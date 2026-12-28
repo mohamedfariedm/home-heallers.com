@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { validateNationalIdByType, type NationalIdType } from '@/utils/national-id';
+import { isValidIdentityNumber, STATED_IDENTITY_TYPES } from '@/utils/identity';
 
 export const pationtFormSchema = z.object({
   name: z.object({
@@ -30,7 +30,7 @@ export const pationtFormSchema = z.object({
   blood_group: z.string().optional(),
   languages_spoken: z.string().min(1, 'Language is required'),
   national_id: z.string().optional().or(z.literal('')),
-  national_id_type: z.enum(['national_id', 'iqama', 'visa']).optional().or(z.literal('')),
+  national_id_type: z.enum(STATED_IDENTITY_TYPES).optional(),
   nickname: z.string().optional(),
   gender: z.string().min(1, 'Gender is required'),
   insurance_id: z.string().optional(),
@@ -38,21 +38,10 @@ export const pationtFormSchema = z.object({
   nationality_id: z.union([z.number(), z.string()]).optional(),
   country_id: z.union([z.number(), z.string()]).optional(),
   city_id: z.union([z.number(), z.string()]).optional(),
-}).superRefine((data, ctx) => {
-  if (!data.national_id || !String(data.national_id).trim()) return;
-  const isSaudi = Number(data.nationality_id) === 1;
-  const error = validateNationalIdByType(
-    String(data.national_id),
-    (data.national_id_type || null) as NationalIdType | null,
-    Number.isFinite(Number(data.nationality_id)) ? isSaudi : null
-  );
-  if (error) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: error,
-      path: ['national_id'],
-    });
-  }
+}).refine((data) => isValidIdentityNumber(data.national_id, data.national_id_type), {
+  path: ['national_id'],
+  message:
+    'The ID number does not match the ID type, or looks like a placeholder',
 });
 
 export type PationtsFormInput = z.infer<typeof pationtFormSchema>;

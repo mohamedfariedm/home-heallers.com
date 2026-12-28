@@ -43,6 +43,7 @@ import { useCustomerSupportView } from '@/app/shared/customer-suport/view-switch
 import CustomerSupportHeaderActions from '@/app/shared/customer-suport/header-actions';
 import CustomerLookup from '@/app/shared/customer-lookup';
 import CustomerSupportTableView from '@/app/shared/customer-suport/table-view';
+import CustomerLookupSearch from '@/app/shared/customer-lookup/customer-lookup-search';
 import { useSession } from 'next-auth/react';
 import {
   isAdminRole,
@@ -203,6 +204,7 @@ function CustomerSupportsKanbanView() {
       maxWidth="full"
       actions={<CustomerSupportHeaderActions type={KANBAN_TYPE} />}
     >
+      <CustomerLookupSearch className="mb-5" />
       {isLoading ? (
         <div className="flex h-96 items-center justify-center">
           <Spinner size="lg" />

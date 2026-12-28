@@ -232,6 +232,11 @@ class Client {
             note?: string;
         }) => HttpClient.post(`${routes.customerSupport.index}/bulk-assign`, input),
     }
+    customerLookup = {
+        search: (q: string) => HttpClient.get(routes.customerLookup.index, { q }),
+        phone: (params: Record<string, string | string[]>) =>
+            HttpClient.get(`${routes.customerLookup.index}/phone`, params),
+    }
     leadsQualifications = {
         all: (param?: string) =>
             HttpClient.get(`${routes.leadsQualifications.index}${param ? `?${param}` : ''}`),
@@ -1325,6 +1330,39 @@ class Client {
         update: (input: { id: string | number; data: any }) =>
             HttpClient.patch(`/campaigns/${input.id}`, input.data),
         delete: (id: string | number) => HttpClient.delete(`/campaigns/${id}`),
+    };
+
+    referrals = {
+        settings: () => HttpClient.get<any>('/referrals/settings'),
+        updateSettings: (data: Record<string, unknown>) => HttpClient.put<any>('/referrals/settings', data),
+        updateProgram: (key: string, data: Record<string, unknown>) =>
+            HttpClient.put<any>(`/referrals/programs/${key}`, data),
+        auditLogs: (param = '') => HttpClient.get<any>(`/referrals/audit-logs${param ? `?${param}` : ''}`),
+        influencers: (param = '') => HttpClient.get<any>(`/referrals/influencers${param ? `?${param}` : ''}`),
+        influencer: (id: string | number) => HttpClient.get<any>(`/referrals/influencers/${id}`),
+        createInfluencer: (data: Record<string, unknown>) => HttpClient.post<any>('/referrals/influencers', data),
+        updateInfluencer: (id: string | number, data: Record<string, unknown>) =>
+            HttpClient.put<any>(`/referrals/influencers/${id}`, data),
+        createDeal: (influencerId: string | number, data: Record<string, unknown>) =>
+            HttpClient.post<any>(`/referrals/influencers/${influencerId}/deals`, data),
+        updateDeal: (influencerId: string | number, dealId: string | number, data: Record<string, unknown>) =>
+            HttpClient.put<any>(`/referrals/influencers/${influencerId}/deals/${dealId}`, data),
+        list: (param = '') => HttpClient.get<any>(`/referrals${param ? `?${param}` : ''}`),
+        show: (id: string | number) => HttpClient.get<any>(`/referrals/${id}`),
+        overview: (param = '') => HttpClient.get<any>(`/referrals/overview${param ? `?${param}` : ''}`),
+        flags: (param = '') => HttpClient.get<any>(`/referrals/flags${param ? `?${param}` : ''}`),
+        approveFlag: (id: string | number, note?: string) =>
+            HttpClient.post<any>(`/referrals/flags/${id}/approve`, { note: note || null }),
+        rejectFlag: (id: string | number, reason: string) =>
+            HttpClient.post<any>(`/referrals/flags/${id}/reject`, { reason }),
+        payouts: (param = '') => HttpClient.get<any>(`/referrals/payouts${param ? `?${param}` : ''}`),
+        payout: (id: string | number) => HttpClient.get<any>(`/referrals/payouts/${id}`),
+        generatePayouts: (period: string) => HttpClient.post<any>('/referrals/payouts/generate', { period }),
+        approvePayout: (id: string | number) => HttpClient.post<any>(`/referrals/payouts/${id}/approve`, {}),
+        markPayoutPaid: (id: string | number, transfer_reference: string) =>
+            HttpClient.post<any>(`/referrals/payouts/${id}/mark-paid`, { transfer_reference }),
+        exportPayout: (id: string | number) =>
+            request.get<Blob>(`/referrals/payouts/${id}/export`, { responseType: 'blob' }),
     };
 }
 

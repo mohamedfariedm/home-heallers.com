@@ -426,6 +426,7 @@ export default function StatisticsDashboard() {
               <div className="space-y-8">
                 <StatCards
                   data={aggregateData}
+                  filters={filters}
                   section="market"
                   hasPermission={hasPermission}
                   rateColors={rateColors}
@@ -494,6 +495,7 @@ export default function StatisticsDashboard() {
               <div className="space-y-6">
                 <StatCards
                   data={aggregateData}
+                  filters={filters}
                   section="finance"
                   hasPermission={hasPermission}
                   rateColors={rateColors}
@@ -536,6 +538,7 @@ export default function StatisticsDashboard() {
               <div className="space-y-6">
                 <StatCards
                   data={aggregateData}
+                  filters={filters}
                   section="operations"
                   hasPermission={hasPermission}
                   rateColors={rateColors}

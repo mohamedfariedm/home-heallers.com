@@ -1,5 +1,6 @@
 'use client';
 
+import { identityTypeLabel, normalizeIdentityNumber } from '@/utils/identity';
 import { useEffect, useMemo, useState } from 'react';
 import {
   PiXBold,
@@ -15,6 +16,7 @@ import {
 } from 'react-icons/pi';
 import { useTranslation } from 'react-i18next';
 import { UiString } from '@/components/ui/ui-string';
+import LookupDetails from '@/app/shared/customer-lookup/lookup-details';
 import { useUiString } from '@/hooks/use-ui-string';
 import { Title, Text } from '@/components/ui/text';
 import { useModal } from '@/app/shared/modal-views/use-modal';
@@ -193,6 +195,18 @@ function Section({
       </div>
       {children}
     </section>
+  );
+}
+
+function IdentityValue({ number, type }: { number?: string | null; type?: string | null }) {
+  if (!number) return <>—</>;
+  const label = identityTypeLabel(type);
+
+  return (
+    <>
+      <bdi>{number}</bdi>
+      {label ? <> · <UiString value={label} /></> : null}
+    </>
   );
 }
 
@@ -483,6 +497,12 @@ export function ReservationViewContent({
               className="sm:col-span-2"
             />
             <DetailItem label={t('reservation_view_mobile')} value={clientMobile} />
+            {reservation?.alternative_phones?.length ? (
+              <DetailItem
+                label={t('alternative_phones_title')}
+                value={<LookupDetails parts={reservation.alternative_phones} />}
+              />
+            ) : null}
             <DetailItem
               label={t('reservation_view_email')}
               value={
@@ -491,8 +511,26 @@ export function ReservationViewContent({
             />
             <DetailItem
               label={t('reservation_view_national_id')}
-              value={reservation?.patient?.national_id}
+              value={
+                <IdentityValue
+                  number={reservation?.patient?.national_id}
+                  type={reservation?.patient?.national_id_type}
+                />
+              }
             />
+            {reservation?.booking_national_id &&
+            reservation.booking_national_id !==
+              normalizeIdentityNumber(reservation?.patient?.national_id) ? (
+              <DetailItem
+                label={t('reservation_view_booking_national_id')}
+                value={
+                  <IdentityValue
+                    number={reservation.booking_national_id}
+                    type={reservation.booking_national_id_type}
+                  />
+                }
+              />
+            ) : null}
             <DetailItem
               label={t('reservation_view_gender')}
               value={reservation?.patient?.gender}

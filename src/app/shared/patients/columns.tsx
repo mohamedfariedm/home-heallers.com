@@ -1,5 +1,6 @@
 'use client';
 
+import { identityTypeLabel } from '@/utils/identity';
 import { HeaderCell } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
@@ -230,7 +231,20 @@ export const getColumns = ({
     ),
     dataIndex: 'national_id',
     key: 'national_id',
-    render: (national_id: string) => national_id ?? '—',
+    render: (national_id: string | null, row: any) => {
+      if (!national_id) return '—';
+      const type = identityTypeLabel(row?.national_id_type);
+      return (
+        <div>
+          <bdi>{national_id}</bdi>
+          {type ? (
+            <div className="text-xs text-gray-500">
+              <UiString value={type} />
+            </div>
+          ) : null}
+        </div>
+      );
+    },
   },
   {
     title: <HeaderCell title="Nickname" />,

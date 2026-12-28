@@ -1,3 +1,9 @@
+import ExistingPhoneAlert from '@/app/shared/customer-lookup/existing-phone-alert';
+import AlternativePhonesField from '@/app/shared/customer-lookup/alternative-phones-field';
+import {
+  alternativePhonesPayload,
+  initialAlternativePhones,
+} from '@/utils/validators/alternative-phones.schema';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   PiXBold,
@@ -6,7 +12,13 @@ import {
   PiPhone,
   PiCalendarBlank,
 } from 'react-icons/pi';
-import { Controller, SubmitHandler, type FieldErrors } from 'react-hook-form';
+import {
+  Controller,
+  SubmitHandler,
+  useWatch,
+  type Control,
+  type FieldErrors,
+} from 'react-hook-form';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { ActionIcon } from 'rizzui';
@@ -203,6 +215,26 @@ function LeadCityStateFields({
   );
 }
 
+/** Checks every phone of the new ticket while it is typed. */
+function NewLeadPhoneAlert({ control }: { control: Control<LeadFormInput> }) {
+  const [mobile, home, booking, alternatives] = useWatch({
+    control,
+    name: [
+      'mobile_phone',
+      'home_phone',
+      'booking_phone_number',
+      'alternative_phones',
+    ],
+  });
+
+  return (
+    <ExistingPhoneAlert
+      mobile={mobile || ''}
+      alternativePhones={[home || '', booking || '', ...(alternatives ?? [])]}
+    />
+  );
+}
+
 type LeadTabId = 'contact' | 'lead' | 'call' | 'booking';
 
 const LEAD_TABS: {
@@ -226,6 +258,7 @@ const CONTACT_ERROR_KEYS = [
   'mobile_phone',
   'home_phone',
   'booking_phone_number',
+  'alternative_phones',
   'address_1',
   'city',
   'state',
@@ -443,6 +476,7 @@ export default function CreateOrUpdateLead({
         mobile_phone: data.mobile_phone || '',
         booking_phone_number: data.booking_phone_number || '',
         home_phone: data.home_phone || '',
+        ...alternativePhonesPayload(data.alternative_phones),
         address_1: data.address_1 || '',
         city: data.city || '',
         state: data.state || '',
@@ -546,6 +580,7 @@ export default function CreateOrUpdateLead({
           mobile_phone: initValues?.mobile_phone || '',
           booking_phone_number: initValues?.booking_phone_number || '',
           home_phone: initValues?.home_phone || '',
+          alternative_phones: initialAlternativePhones(initValues),
           address_1: initValues?.address_1 || '',
           city: initValues?.city || '',
           state: initValues?.state || '',
@@ -659,10 +694,24 @@ export default function CreateOrUpdateLead({
                     </div>
 
                     <div className="grid grid-cols-3 gap-4">
-                      <Input label="Mobile Phone" {...register('mobile_phone')} error={errors.mobile_phone?.message} />
+                      <Input label="Primary mobile" {...register('mobile_phone')} error={errors.mobile_phone?.message} />
                       <Input label="Home Phone" {...register('home_phone')} error={errors.home_phone?.message} />
                       <Input label="Booking Phone" {...register('booking_phone_number')} error={errors.booking_phone_number?.message} />
                     </div>
+
+                    <Controller
+                      name="alternative_phones"
+                      control={control}
+                      render={({ field }) => (
+                        <AlternativePhonesField
+                          value={field.value}
+                          onChange={field.onChange}
+                          error={errors.alternative_phones}
+                        />
+                      )}
+                    />
+
+                    {!initValues ? <NewLeadPhoneAlert control={control} /> : null}
 
                     <Input label="Address" {...register('address_1')} error={errors.address_1?.message} />
 

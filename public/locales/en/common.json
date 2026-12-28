@@ -531,5 +531,12 @@
   "update_center": "Update Center",
   "updating": "Updating...",
   "vat_number": "VAT number",
-  "welcome": "Welcome welcome"
+  "welcome": "Welcome welcome",
+  "st_more_filters": "More filters",
+  "st_filter_client_messages": "Client messages",
+  "st_sort_by": "Sort by",
+  "st_date_range": "Date range",
+  "st_col_conversation": "Conversation",
+  "st_col_last_activity": "Last activity",
+  "st_unread_badge": "{{count}} unread"
 }

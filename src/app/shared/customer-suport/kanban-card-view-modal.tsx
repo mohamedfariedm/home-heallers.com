@@ -11,6 +11,7 @@ import { useIncrementLeadCommunication } from '@/framework/customer-suport';
 import { LEAD_REASON_CALL_OPTIONS } from '@/config/dashboard-enums';
 import { formatCommunicationChannelLabel } from '@/app/shared/customer-suport/kanban-column-select-options';
 import { UiString } from '@/components/ui/ui-string';
+import LookupDetails from '@/app/shared/customer-lookup/lookup-details';
 
 interface KanbanCardViewModalProps {
   item: any;
@@ -159,7 +160,7 @@ export default function KanbanCardViewModal({
 
         {/* Contact and Phone Details */}
         <div>
-          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Mobile Phone" /></Title>
+          <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Primary mobile" /></Title>
           <Text as="p" className="pb-2 leading-relaxed">
             {item?.mobile_phone || '-'}
           </Text>
@@ -178,6 +179,15 @@ export default function KanbanCardViewModal({
             {item?.home_phone || '-'}
           </Text>
         </div>
+
+        {item?.alternative_phones?.length ? (
+          <div>
+            <Title as="h6" className="mt-6 font-inter text-sm font-semibold"><UiString value="Alternative numbers" /></Title>
+            <Text as="p" className="pb-2 leading-relaxed">
+              <LookupDetails parts={item.alternative_phones} />
+            </Text>
+          </div>
+        ) : null}
 
         {/* Address Details */}
         <div>

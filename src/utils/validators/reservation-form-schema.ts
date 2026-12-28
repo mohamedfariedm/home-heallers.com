@@ -1,6 +1,7 @@
 import { z } from "zod"
+import { isValidIdentityNumber, STATED_IDENTITY_TYPES } from "@/utils/identity"
+import { alternativePhonesSchema } from "./alternative-phones.schema"
 import { isReservationLockedSource } from "@/app/shared/reservations/reservation-source"
-import { validateNationalIdByType, type NationalIdType } from "@/utils/national-id"
 
 export const reservationFormSchema = z
   .object({
@@ -15,11 +16,12 @@ export const reservationFormSchema = z
     // Email will be validated conditionally in superRefine (guest only)
     patient_email: z.string().optional(),
     patient_national_id: z.string().optional(),
-    patient_national_id_type: z.enum(["national_id", "iqama", "visa"]).optional().or(z.literal("")),
+    patient_national_id_type: z.enum(STATED_IDENTITY_TYPES).optional(),
     patient_nationality_id: z.string().optional(),
     patient_gender: z.enum(["male", "female"]).optional(),
     patient_country: z.string().optional(),
     patient_mobile: z.string().optional(),
+    alternative_phones: alternativePhonesSchema,
     patient_city: z.string().optional(),
     patient_state: z.string().optional(),
     patient_date_of_birth: z.string().optional(),
@@ -136,27 +138,14 @@ export const reservationFormSchema = z
           });
         }
       }
-      if (data.patient_national_id_type === "visa" && !data.patient_nationality_id) {
+      // National ID is optional; validate format/placeholders only when provided
+      if (!isValidIdentityNumber(data.patient_national_id, data.patient_national_id_type)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Choose the patient's nationality when the ID is a visa",
-          path: ["patient_nationality_id"],
+          message:
+            "The ID number does not match the ID type, or looks like a placeholder",
+          path: ["patient_national_id"],
         });
-      }
-      // National ID is optional; validate format/placeholders only when provided
-      if (data.patient_national_id && String(data.patient_national_id).trim()) {
-        const error = validateNationalIdByType(
-          String(data.patient_national_id),
-          (data.patient_national_id_type || null) as NationalIdType | null,
-          data.patient_nationality_id ? Number(data.patient_nationality_id) === 1 : null
-        );
-        if (error) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: error,
-            path: ["patient_national_id"],
-          });
-        }
       }
       if (!data.patient_date_of_birth || data.patient_date_of_birth.trim() === "") {
         ctx.addIssue({

@@ -1,5 +1,11 @@
 'use client';
 
+import { UiString } from '@/components/ui/ui-string';
+import {
+  IDENTITY_TYPE_OPTIONS,
+  normalizeIdentityNumber,
+  statedIdentityType,
+} from '@/utils/identity';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useForm,
@@ -11,6 +17,7 @@ import {
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
+import { useNationality } from '@/framework/nationality';
 import {
   PiXBold,
   PiUser,
@@ -41,8 +48,12 @@ import { useServices } from '@/framework/services';
 import LeadPhoneWarning from '@/app/shared/reservations/lead-phone-warning';
 import { useDoctors } from '@/framework/doctors';
 import PatientSelect from '@/app/shared/patients/patient-select';
-import { NATIONAL_ID_TYPE_OPTIONS } from '@/utils/national-id';
-import { useNationality } from '@/framework/nationality';
+import ExistingPhoneAlert from '@/app/shared/customer-lookup/existing-phone-alert';
+import AlternativePhonesField from '@/app/shared/customer-lookup/alternative-phones-field';
+import {
+  alternativePhonesPayload,
+  initialAlternativePhones,
+} from '@/utils/validators/alternative-phones.schema';
 import {
   type ReservationFormInput,
   reservationFormSchema,
@@ -186,6 +197,7 @@ const PATIENT_ERROR_KEYS = [
   'patient_gender',
   'patient_country',
   'patient_mobile',
+  'alternative_phones',
   'patient_city',
   'patient_state',
   'patient_date_of_birth',
@@ -312,6 +324,7 @@ export default function CreateOrUpdateReservation({
   const [selectedCityId, setSelectedCityId] = useState<number | null>(null);
   const submitLockRef = useRef(false);
 
+  const { data: nationalities } = useNationality('');
   const { data: countriesData, isLoading: isCountriesLoading } = useCountries('');
   const { data: citiesData,    isLoading: isCitiesLoading }    = useCities('');
   const { data: statesData,    isLoading: isStatesLoading }    = useStates('');
@@ -414,6 +427,7 @@ export default function CreateOrUpdateReservation({
     trigger: gateTrigger,
     clearErrors: gateClearErrors,
     control: gateControl,
+    setError,
   } = useForm<ReservationFormInput>({
     resolver: zodResolver(reservationFormSchema),
 
@@ -492,13 +506,14 @@ export default function CreateOrUpdateReservation({
       patient_email: guest?.email || initValues?.patient?.email || '',
       patient_national_id:
         guest?.national_id || initValues?.patient?.national_id || '',
-      patient_national_id_type:
-        guest?.national_id_type || initValues?.patient?.national_id_type || '',
       patient_nationality_id: String(
         guest?.nationality_id ||
           initValues?.patient?.nationality?.id ||
           initValues?.patient?.nationality_id ||
           ''
+      ),
+      patient_national_id_type: statedIdentityType(
+        guest?.national_id ? guest?.national_id_type : initValues?.patient?.national_id_type
       ),
       patient_gender: guest?.gender || initValues?.patient?.gender || (shouldUseLeadData ? leadData?.gender || 'male' : 'male'),
       patient_country:
@@ -508,6 +523,10 @@ export default function CreateOrUpdateReservation({
         resolveLocalizedName(initValues?.address?.country) ||
         '',
       patient_mobile: guest?.mobile || initValues?.patient?.mobile || (shouldUseLeadData ? leadData?.mobile_phone || leadData?.booking_phone_number : ''),
+      // A booking made from a lead starts with the lead's numbers.
+      alternative_phones: initValues
+        ? initialAlternativePhones(initValues)
+        : leadData?.alternative_phones ?? [],
       patient_city:
         guest?.city ||
         resolveLocalizedName(initValues?.patient?.city?.name) ||
@@ -534,6 +553,12 @@ export default function CreateOrUpdateReservation({
   const reservationType = useWatch({ control, name: 'reservation_type' });
   const isGuestCreate = reservationType === 'guest' && !initValues;
   const watchDates = watch('dates');
+  const watchPatientMobile = useWatch({ control, name: 'patient_mobile' });
+  const watchPatientId = useWatch({ control, name: 'patient_id' });
+  const watchAlternativePhones = useWatch({
+    control,
+    name: 'alternative_phones',
+  });
   const watchSessionsCount = useWatch({ control, name: 'sessions_count' });
   const watchDoctorId = useWatch({ control, name: 'doctor_id' });
   const watchSessionPrice = useWatch({ control, name: 'session_price' });
@@ -543,8 +568,6 @@ export default function CreateOrUpdateReservation({
   const watchSourceCampaign = useWatch({ control, name: 'source_campaign' });
   const watchReservationSource = useWatch({ control, name: 'reservation_source' });
   const watchCustomerTier = useWatch({ control, name: 'customer_tier' as any });
-  const watchPatientMobile = useWatch({ control, name: 'patient_mobile' });
-  const { data: nationalities } = useNationality('');
   const watchStatus = useWatch({ control, name: 'status' });
   const watchStatusReason = useWatch({ control, name: 'status_reason' });
   const watchAddressCountry = useWatch({ control, name: 'address_country' });
@@ -903,6 +926,21 @@ export default function CreateOrUpdateReservation({
 
   const onSubmit: SubmitHandler<ReservationFormInput> = (data) => {
     if (submitLockRef.current || isCreating || isUpdating) return;
+
+    // A new patient saved without a nationality becomes Saudi, so no VAT would be charged.
+    if (
+      isGuestCreate &&
+      data.patient_national_id_type &&
+      !data.patient_nationality_id
+    ) {
+      const error = {
+        type: 'required',
+        message: "Choose the patient's nationality for this ID type",
+      };
+      setError('patient_nationality_id', error);
+      onInvalid({ patient_nationality_id: error });
+      return;
+    }
     submitLockRef.current = true;
 
     const requestBody = {
@@ -981,13 +1019,14 @@ export default function CreateOrUpdateReservation({
       // Include lead_id and name if available
       ...(data.lead_id ? { lead_id: Number(data.lead_id) } : {}),
       ...(data.name ? { name: data.name } : {}),
+      ...alternativePhonesPayload(data.alternative_phones),
 
       ...(data.reservation_type === 'guest'
         ? {
             patient_name: data.patient_name,
             patient_email: data.patient_email,
-            patient_national_id: data.patient_national_id,
-            patient_national_id_type: data.patient_national_id_type || undefined,
+            patient_national_id: normalizeIdentityNumber(data.patient_national_id),
+            patient_national_id_type: data.patient_national_id_type || null,
             nationality_id: Number(data.patient_nationality_id) || undefined,
             patient_gender: data.patient_gender,
             patient_country: data.patient_country || data.address_country,
@@ -1191,22 +1230,21 @@ export default function CreateOrUpdateReservation({
                   error={errors.patient_email?.message}
                 />
                 <div>
-                  <label className="text-sm text-gray-700">ID type</label>
+                  <label className="text-sm text-gray-700"><UiString value="ID type" /></label>
                   <select
                     {...inputProps}
                     {...register('patient_national_id_type')}
                     className="w-full rounded-lg border border-gray-300 p-2"
                   >
-                    <option value="">Infer from number</option>
-                    {NATIONAL_ID_TYPE_OPTIONS.map((option) => (
+                    {IDENTITY_TYPE_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
-                        {option.label}
+                        <UiString value={option.label} />
                       </option>
                     ))}
                   </select>
                 </div>
                 <Input
-                  label={`National ID / Visa${isGuestCreate ? ' *' : ''}`}
+                  label={`${t('form_national_id')}${isGuestCreate ? ' *' : ''}`}
                   {...inputProps}
                   placeholder="e.g., 12134567890"
                   {...register('patient_national_id', {
@@ -1215,16 +1253,14 @@ export default function CreateOrUpdateReservation({
                   error={errors.patient_national_id?.message}
                 />
                 <div>
-                  <label className="text-sm text-gray-700">
-                    Nationality (required for a visa)
-                  </label>
+                  <label className="text-sm text-gray-700"><UiString value="Nationality" /></label>
                   <select
                     {...inputProps}
                     {...register('patient_nationality_id')}
                     className="w-full rounded-lg border border-gray-300 p-2"
                   >
-                    <option value="">Select Nationality</option>
-                    {nationalities?.data?.map((nationality: any) => (
+                    <option value=""><UiString value="Select Nationality" /></option>
+                    {(nationalities as any)?.data?.map((nationality: any) => (
                       <option key={nationality.id} value={nationality.id}>
                         {resolveLocalizedName(nationality.name)}
                       </option>
@@ -1232,7 +1268,7 @@ export default function CreateOrUpdateReservation({
                   </select>
                   {errors.patient_nationality_id && (
                     <p className="text-sm text-red-500">
-                      {errors.patient_nationality_id.message}
+                      <UiString value={errors.patient_nationality_id.message ?? ''} />
                     </p>
                   )}
                 </div>
@@ -1262,6 +1298,13 @@ export default function CreateOrUpdateReservation({
                   error={errors.patient_mobile?.message}
                 />
                 <LeadPhoneWarning phone={watchPatientMobile} />
+                {!initValues ? (
+                  <ExistingPhoneAlert
+                    mobile={watchPatientMobile || ''}
+                    alternativePhones={watchAlternativePhones}
+                    exceptLeadId={leadData?.id}
+                  />
+                ) : null}
                 <Input
                   {...inputProps}
                   label={`${t('form_date_of_birth')}${isGuestCreate ? ' *' : ''}`}
@@ -1356,8 +1399,30 @@ export default function CreateOrUpdateReservation({
                     )}
                   />
                 </div>
+                {!initValues ? (
+                  <ExistingPhoneAlert
+                    clientId={watchPatientId ? String(watchPatientId) : undefined}
+                    alternativePhones={watchAlternativePhones}
+                    exceptLeadId={leadData?.id}
+                  />
+                ) : null}
               </ModalFormTabPanelCard>
             )}
+
+            <div className="rounded-xl border border-gray-200 bg-white p-5">
+              <Controller
+                name="alternative_phones"
+                control={control}
+                render={({ field }) => (
+                  <AlternativePhonesField
+                    value={field.value}
+                    onChange={field.onChange}
+                    error={errors.alternative_phones}
+                    disabled={!canEdit}
+                  />
+                )}
+              />
+            </div>
           </div>
         </ModalFormTabPanel>
 

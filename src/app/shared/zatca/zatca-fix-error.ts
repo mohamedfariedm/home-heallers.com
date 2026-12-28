@@ -1,3 +1,8 @@
+import {
+  isValidIdentityNumber,
+  normalizeIdentityNumber,
+  type StatedIdentityType,
+} from '@/utils/identity';
 import type { ZatcaFixErrorItem, ZatcaFixErrorPayload } from '@/types/zatca';
 import {
   normalizeNationalId as normalizeSharedNationalId,
@@ -33,8 +38,13 @@ export function normalizeNationalId(value: string): string {
 export function validateNationalId(
   raw: string,
   isSaudi: boolean | null,
-  type?: NationalIdType | '' | null
+  type: StatedIdentityType = ''
 ): string | null {
+  if (type && isSaudi !== true) {
+    return normalizeIdentityNumber(raw) && isValidIdentityNumber(raw, type)
+      ? null
+      : 'الرقم غير صحيح أو لا يطابق نوع الهوية المختار';
+  }
   const id = normalizeNationalId(raw);
 
   if (type === 'visa') {
@@ -53,7 +63,7 @@ export function validateNationalId(
   if (isSaudi == null && !/^[12]\d{9}$/.test(id)) {
     return 'رقم الهوية يجب أن يبدأ بـ 1 للسعوديين أو 2 لغير السعوديين';
   }
-  return validateNationalIdByType(raw, type || (isSaudi ? 'national_id' : isSaudi === false ? 'iqama' : null), isSaudi);
+  return validateNationalIdByType(raw, isSaudi ? 'national_id' : isSaudi === false ? 'iqama' : null, isSaudi);
 }
 
 export function getZatcaErrorMessage(err: unknown): string {
