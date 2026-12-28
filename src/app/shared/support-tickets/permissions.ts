@@ -1,8 +1,15 @@
+import type { SupportTicket } from '@/types/support-tickets';
+
 export interface SupportTicketsPermissions {
   view: boolean;
   assign: boolean;
   close: boolean;
   settings: boolean;
+}
+
+/** The assign permission, or being the ticket's current owner (decided by the backend). */
+export function canAssignTicket(ticket: Pick<SupportTicket, 'can_assign'>, access: SupportTicketsPermissions) {
+  return ticket.can_assign ?? access.assign;
 }
 
 export function resolveSupportTicketsPermissions(

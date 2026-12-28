@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import client from '@/framework/utils';
 import { routes } from '@/config/routes';
@@ -14,6 +14,7 @@ import type {
   SupportMessage,
   SupportMessagesPage,
   SupportTicket,
+  SupportTicketActivitiesPage,
   SupportTicketsAgentOption,
   SupportTicketsListResponse,
   SupportTicketsSettings,
@@ -31,6 +32,7 @@ export const supportTicketsKeys = {
   unread: () => [BASE_KEY, 'unread-count'] as const,
   detail: (id: string | number) => [BASE_KEY, 'detail', String(id)] as const,
   messages: (id: string | number) => [BASE_KEY, 'messages', String(id)] as const,
+  activities: (id: string | number) => [BASE_KEY, 'activities', String(id)] as const,
   agents: () => [BASE_KEY, 'agents'] as const,
   settings: () => [BASE_KEY, 'settings'] as const,
   config: () => [BASE_KEY, 'config'] as const,
@@ -111,6 +113,19 @@ export function useSupportTicketMessages(id: string | number, options: { poll?: 
   });
 }
 
+/** Activity log, newest first, loaded page by page. */
+export function useSupportTicketActivities(id: string | number, options: { poll?: boolean } = {}) {
+  return useInfiniteQuery({
+    queryKey: supportTicketsKeys.activities(id),
+    queryFn: async ({ pageParam }) =>
+      unwrap<SupportTicketActivitiesPage>(await client.supportTickets.activities(id, pageParam)),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.next_cursor,
+    refetchInterval: options.poll ? 20_000 : false,
+    retry: 1,
+  });
+}
+
 export function useSupportTicketsAgents(enabled = true) {
   return useQuery<SupportTicketsAgentOption[], Error>({
     queryKey: supportTicketsKeys.agents(),
@@ -152,6 +167,7 @@ function useTicketMutation<TVars>(
       }
       queryClient.invalidateQueries({ queryKey: supportTicketsKeys.detail(getId(vars)) });
       queryClient.invalidateQueries({ queryKey: supportTicketsKeys.messages(getId(vars)) });
+      queryClient.invalidateQueries({ queryKey: supportTicketsKeys.activities(getId(vars)) });
       queryClient.invalidateQueries({ queryKey: supportTicketsKeys.lists() });
       queryClient.invalidateQueries({ queryKey: supportTicketsKeys.stats() });
       queryClient.invalidateQueries({ queryKey: supportTicketsKeys.agents() });
@@ -176,8 +192,8 @@ export const useClaimSupportTicket = (msgs: { success?: string; error: string })
 
 export const useAssignSupportTicket = (msgs: { success?: string; error: string }) =>
   useTicketMutation(
-    ({ id, userId }: { id: string | number; userId: number | null }) =>
-      client.supportTickets.assign(id, userId),
+    ({ id, userId, note }: { id: string | number; userId: number | null; note?: string }) =>
+      client.supportTickets.assign(id, userId, note),
     (v) => v.id,
     msgs
   );

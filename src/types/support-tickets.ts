@@ -62,6 +62,34 @@ export interface SupportTicketParticipant extends SupportAgent {
   messages_count: number;
 }
 
+export interface SupportActivityPerson {
+  id: number | null;
+  name: string | null;
+}
+
+/** One action on a ticket (who, what, when). `event` may be newer than this client. */
+export interface SupportTicketActivity {
+  id: number;
+  event: string;
+  actor: { type: 'staff' | 'client' | 'system'; id: number | null; name: string | null };
+  properties: {
+    /** People for assignment events, stage values for `stage_changed`. */
+    from?: SupportActivityPerson | string;
+    to?: SupportActivityPerson | string;
+    auto?: boolean;
+    note?: string;
+    reason?: string;
+    message_id?: number;
+    message_type?: string;
+  };
+  created_at: string | null;
+}
+
+export interface SupportTicketActivitiesPage {
+  activities: SupportTicketActivity[];
+  next_cursor: string | null;
+}
+
 export interface SupportTicketLastMessage {
   id: number;
   type: SupportMessageType;
@@ -139,6 +167,8 @@ export interface SupportTicket {
   related?: SupportTicketRelated | null;
   assignee: SupportAgent | null;
   assigned_at: string | null;
+  /** Whether the current user may hand this ticket over. REST only: never in realtime payloads. */
+  can_assign?: boolean;
   participants?: SupportTicketParticipant[];
   close_requested: boolean;
   close_requested_at: string | null;
