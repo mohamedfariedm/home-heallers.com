@@ -1297,8 +1297,10 @@ class Client {
         changeStage: (id: string | number, stage: 'in_progress' | 'resolved') =>
             HttpClient.patch<any>(`/support-tickets/${id}/stage`, { stage }),
         claim: (id: string | number) => HttpClient.post<any>(`/support-tickets/${id}/claim`, {}),
-        assign: (id: string | number, userId: number | null) =>
-            HttpClient.post<any>(`/support-tickets/${id}/assign`, { user_id: userId }),
+        assign: (id: string | number, userId: number | null, note?: string) =>
+            HttpClient.post<any>(`/support-tickets/${id}/assign`, { user_id: userId, ...(note ? { note } : {}) }),
+        activities: (id: string | number, cursor?: string | null) =>
+            HttpClient.get<any>(`/support-tickets/${id}/activities`, cursor ? { cursor } : {}),
         close: (id: string | number, note?: string) =>
             HttpClient.post<any>(`/support-tickets/${id}/close`, note ? { note } : {}),
         dismissCloseRequest: (id: string | number) =>
