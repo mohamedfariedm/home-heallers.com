@@ -50,6 +50,7 @@ type ApiInvoice = {
   notes?: string | null;       // <-- renamed in your JSON as "notes"
   zatca_status?: string | null;
   zatca_qr?: string | null;
+  public_url?: string | null;  // signed link to the website invoice page
   creator?: {
     id: number;
     name: { en: string; ar: string };
@@ -698,14 +699,16 @@ export default function InvoiceView({ invoiceData }: InvoiceViewProps) {
               <p className="max-w-[12rem] text-center text-sm text-gray-600">
               </p>
             )}
-            <a
-              href={`https://home-healers.com/invoice/${invoiceData.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-[#143087] underline"
-            >
-              رابط صفحة الفاتورة
-            </a>
+            {invoiceData.public_url && (
+              <a
+                href={invoiceData.public_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-[#143087] underline"
+              >
+                رابط صفحة الفاتورة
+              </a>
+            )}
           </div>
         <div className="space-y-2">
           <div className="flex justify-between">
