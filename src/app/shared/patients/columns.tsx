@@ -233,7 +233,7 @@ export const getColumns = ({
     key: 'national_id',
     render: (national_id: string | null, row: any) => {
       if (!national_id) return '—';
-      const type = identityTypeLabel(row?.identity_type);
+      const type = identityTypeLabel(row?.national_id_type);
       return (
         <div>
           <bdi>{national_id}</bdi>

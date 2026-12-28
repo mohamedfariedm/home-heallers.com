@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { isValidIdentityNumber } from "@/utils/identity"
+import { isValidIdentityNumber, STATED_IDENTITY_TYPES } from "@/utils/identity"
 import { alternativePhonesSchema } from "./alternative-phones.schema"
 import { isReservationLockedSource } from "@/app/shared/reservations/reservation-source"
 
@@ -16,7 +16,8 @@ export const reservationFormSchema = z
     // Email will be validated conditionally in superRefine (guest only)
     patient_email: z.string().optional(),
     patient_national_id: z.string().optional(),
-    patient_identity_type: z.enum(["", "gcc_id", "passport"]).optional(),
+    patient_national_id_type: z.enum(STATED_IDENTITY_TYPES).optional(),
+    patient_nationality_id: z.string().optional(),
     patient_gender: z.enum(["male", "female"]).optional(),
     patient_country: z.string().optional(),
     patient_mobile: z.string().optional(),
@@ -138,7 +139,7 @@ export const reservationFormSchema = z
         }
       }
       // National ID is optional; validate format/placeholders only when provided
-      if (!isValidIdentityNumber(data.patient_national_id, data.patient_identity_type)) {
+      if (!isValidIdentityNumber(data.patient_national_id, data.patient_national_id_type)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message:

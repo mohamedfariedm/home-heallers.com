@@ -325,7 +325,7 @@ class Client {
             id: number | string;
             nationality_id?: number;
             national_id?: string;
-            identity_type?: string | null;
+            national_id_type?: string | null;
         }) => {
             const { id, ...fields } = input;
             return HttpClient.put(`${routes.patients.index}/${id}`, fields);

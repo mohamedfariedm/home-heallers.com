@@ -513,7 +513,7 @@ export function ReservationViewContent({
               value={
                 <IdentityValue
                   number={reservation?.patient?.national_id}
-                  type={reservation?.patient?.identity_type}
+                  type={reservation?.patient?.national_id_type}
                 />
               }
             />
@@ -525,7 +525,7 @@ export function ReservationViewContent({
                 value={
                   <IdentityValue
                     number={reservation.booking_national_id}
-                    type={reservation.booking_identity_type}
+                    type={reservation.booking_national_id_type}
                   />
                 }
               />

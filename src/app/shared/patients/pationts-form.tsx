@@ -80,7 +80,7 @@ const PERSONAL_ERROR_KEYS = [
   'blood_group',
   'languages_spoken',
   'national_id',
-  'identity_type',
+  'national_id_type',
   'nickname',
 ];
 const INSURANCE_ERROR_KEYS = [
@@ -164,7 +164,7 @@ export default function CreateOrUpdatePationts({
       blood_group: data.blood_group || undefined,
       languages_spoken: data.languages_spoken,
       national_id: normalizeIdentityNumber(data.national_id) || null,
-      identity_type: data.identity_type || null,
+      national_id_type: data.national_id_type || null,
       nickname: data.nickname || undefined,
       gender: data.gender,
       insurance_id: data.insurance_id || undefined,
@@ -224,7 +224,7 @@ export default function CreateOrUpdatePationts({
           blood_group: initValues?.blood_group || '',
           languages_spoken: initValues?.languages_spoken || '',
           national_id: initValues?.national_id || '',
-          identity_type: statedIdentityType(initValues?.identity_type),
+          national_id_type: statedIdentityType(initValues?.national_id_type),
           nickname: initValues?.nickname || '',
           gender: initValues?.gender || '',
           insurance_id: initValues?.insurance_id || '',
@@ -417,7 +417,7 @@ export default function CreateOrUpdatePationts({
                     <div>
                       <label className="text-sm text-gray-700"><UiString value="ID type" /></label>
                       <select
-                        {...register('identity_type')}
+                        {...register('national_id_type')}
                         className="w-full rounded-lg border border-gray-300 p-2"
                       >
                         {IDENTITY_TYPE_OPTIONS.map((option) => (

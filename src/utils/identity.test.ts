@@ -14,6 +14,8 @@ describe('identity numbers', () => {
     ['NOTHING', 'passport', false],
     ['784-1990-1234567-1', 'gcc_id', true],
     ['A1234567', 'gcc_id', false],
+    ['4158935975', 'visa', true],
+    ['4158935975', '', false],
     ['2222222222', '', false],
     ['', 'passport', true],
   ])('%s as %s is valid: %s', (number, type, expected) => {

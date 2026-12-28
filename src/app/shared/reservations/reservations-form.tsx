@@ -17,6 +17,7 @@ import {
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
+import { useNationality } from '@/framework/nationality';
 import {
   PiXBold,
   PiUser,
@@ -190,7 +191,8 @@ const PATIENT_ERROR_KEYS = [
   'patient_name',
   'patient_email',
   'patient_national_id',
-  'patient_identity_type',
+  'patient_national_id_type',
+  'patient_nationality_id',
   'patient_gender',
   'patient_country',
   'patient_mobile',
@@ -321,6 +323,7 @@ export default function CreateOrUpdateReservation({
   const [selectedCityId, setSelectedCityId] = useState<number | null>(null);
   const submitLockRef = useRef(false);
 
+  const { data: nationalities } = useNationality('');
   const { data: countriesData, isLoading: isCountriesLoading } = useCountries('');
   const { data: citiesData,    isLoading: isCitiesLoading }    = useCities('');
   const { data: statesData,    isLoading: isStatesLoading }    = useStates('');
@@ -423,6 +426,7 @@ export default function CreateOrUpdateReservation({
     trigger: gateTrigger,
     clearErrors: gateClearErrors,
     control: gateControl,
+    setError,
   } = useForm<ReservationFormInput>({
     resolver: zodResolver(reservationFormSchema),
 
@@ -501,8 +505,14 @@ export default function CreateOrUpdateReservation({
       patient_email: guest?.email || initValues?.patient?.email || '',
       patient_national_id:
         guest?.national_id || initValues?.patient?.national_id || '',
-      patient_identity_type: statedIdentityType(
-        guest?.national_id ? guest?.identity_type : initValues?.patient?.identity_type
+      patient_nationality_id: String(
+        guest?.nationality_id ||
+          initValues?.patient?.nationality?.id ||
+          initValues?.patient?.nationality_id ||
+          ''
+      ),
+      patient_national_id_type: statedIdentityType(
+        guest?.national_id ? guest?.national_id_type : initValues?.patient?.national_id_type
       ),
       patient_gender: guest?.gender || initValues?.patient?.gender || (shouldUseLeadData ? leadData?.gender || 'male' : 'male'),
       patient_country:
@@ -652,7 +662,8 @@ export default function CreateOrUpdateReservation({
       resetField('patient_name', { defaultValue: '' });
       resetField('patient_email', { defaultValue: '' });
       resetField('patient_national_id', { defaultValue: '' });
-      resetField('patient_identity_type', { defaultValue: '' });
+      resetField('patient_national_id_type', { defaultValue: '' });
+      resetField('patient_nationality_id', { defaultValue: '' });
       resetField('patient_gender', { defaultValue: 'male' });
       resetField('patient_country', { defaultValue: '' });
       resetField('patient_mobile', { defaultValue: '' });
@@ -901,6 +912,21 @@ export default function CreateOrUpdateReservation({
 
   const onSubmit: SubmitHandler<ReservationFormInput> = (data) => {
     if (submitLockRef.current || isCreating || isUpdating) return;
+
+    // A new patient saved without a nationality becomes Saudi, so no VAT would be charged.
+    if (
+      isGuestCreate &&
+      data.patient_national_id_type &&
+      !data.patient_nationality_id
+    ) {
+      const error = {
+        type: 'required',
+        message: "Choose the patient's nationality for this ID type",
+      };
+      setError('patient_nationality_id', error);
+      onInvalid({ patient_nationality_id: error });
+      return;
+    }
     submitLockRef.current = true;
 
     const requestBody = {
@@ -986,7 +1012,8 @@ export default function CreateOrUpdateReservation({
             patient_name: data.patient_name,
             patient_email: data.patient_email,
             patient_national_id: normalizeIdentityNumber(data.patient_national_id),
-            patient_identity_type: data.patient_identity_type || null,
+            patient_national_id_type: data.patient_national_id_type || null,
+            nationality_id: Number(data.patient_nationality_id) || undefined,
             patient_gender: data.patient_gender,
             patient_country: data.patient_country || data.address_country,
             patient_mobile: data.patient_mobile,
@@ -1192,7 +1219,7 @@ export default function CreateOrUpdateReservation({
                   <label className="text-sm text-gray-700"><UiString value="ID type" /></label>
                   <select
                     {...inputProps}
-                    {...register('patient_identity_type')}
+                    {...register('patient_national_id_type')}
                     className="w-full rounded-lg border border-gray-300 p-2"
                   >
                     {IDENTITY_TYPE_OPTIONS.map((option) => (
@@ -1211,6 +1238,26 @@ export default function CreateOrUpdateReservation({
                   })}
                   error={errors.patient_national_id?.message}
                 />
+                <div>
+                  <label className="text-sm text-gray-700"><UiString value="Nationality" /></label>
+                  <select
+                    {...inputProps}
+                    {...register('patient_nationality_id')}
+                    className="w-full rounded-lg border border-gray-300 p-2"
+                  >
+                    <option value=""><UiString value="Select Nationality" /></option>
+                    {(nationalities as any)?.data?.map((nationality: any) => (
+                      <option key={nationality.id} value={nationality.id}>
+                        {resolveLocalizedName(nationality.name)}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.patient_nationality_id && (
+                    <p className="text-sm text-red-500">
+                      <UiString value={errors.patient_nationality_id.message ?? ''} />
+                    </p>
+                  )}
+                </div>
                 <div>
                   <label className="text-sm text-gray-700">{t('form_gender')}</label>
                   <select

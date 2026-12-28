@@ -1,4 +1,6 @@
 {
+  "visa": "Visa",
+  "choose_the_patient_s_nationality_for_this_id_type": "Choose the patient's nationality for this ID type",
   "id_type": "ID type",
   "saudi_id_iqama": "Saudi ID / Iqama",
   "passport": "Passport",

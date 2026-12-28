@@ -44,7 +44,7 @@ type ClientRecord = {
   id?: number;
   name?: unknown;
   national_id?: string | null;
-  identity_type?: string | null;
+  national_id_type?: string | null;
   nationality?: { id?: number; name?: unknown } | null;
   nationality_id?: number | string | null;
 };
@@ -214,7 +214,7 @@ export default function ZatcaFixPopup({
     }
     if (needsNationalId) {
       setNationalId(client.national_id ? String(client.national_id) : '');
-      setIdentityType(statedIdentityType(client.identity_type));
+      setIdentityType(statedIdentityType(client.national_id_type));
     }
   }, [client, needsNationality, needsNationalId]);
 
@@ -224,7 +224,7 @@ export default function ZatcaFixPopup({
   const buildChangedFields = (): {
     nationality_id?: number;
     national_id?: string;
-    identity_type?: string | null;
+    national_id_type?: string | null;
   } | null => {
     if (!clientId || !allowClientEdit || !needsClientForm) return {};
     if (needsNationalId) {
@@ -238,7 +238,7 @@ export default function ZatcaFixPopup({
     const changed: {
       nationality_id?: number;
       national_id?: string;
-      identity_type?: string | null;
+      national_id_type?: string | null;
     } = {};
     if (needsNationality && Number(nationalityId) !== Number(originalNationalityId)) {
       changed.nationality_id = Number(nationalityId);
@@ -250,10 +250,10 @@ export default function ZatcaFixPopup({
         : normalizeNationalId(nationalId);
       if (
         normalized !== normalizeNationalId(originalNationalId) ||
-        type !== statedIdentityType(client?.identity_type)
+        type !== statedIdentityType(client?.national_id_type)
       ) {
         changed.national_id = normalized;
-        changed.identity_type = type || null;
+        changed.national_id_type = type || null;
       }
     }
     return changed;
@@ -451,6 +451,7 @@ export default function ZatcaFixPopup({
                     <option value="">إقامة</option>
                     <option value="passport">جواز سفر</option>
                     <option value="gcc_id">هوية خليجية</option>
+                    <option value="visa">تأشيرة</option>
                   </select>
                 </label>
               ) : null}

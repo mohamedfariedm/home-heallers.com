@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isValidIdentityNumber } from '@/utils/identity';
+import { isValidIdentityNumber, STATED_IDENTITY_TYPES } from '@/utils/identity';
 
 export const pationtFormSchema = z.object({
   name: z.object({
@@ -30,7 +30,7 @@ export const pationtFormSchema = z.object({
   blood_group: z.string().optional(),
   languages_spoken: z.string().min(1, 'Language is required'),
   national_id: z.string().optional().or(z.literal('')),
-  identity_type: z.enum(['', 'gcc_id', 'passport']).optional(),
+  national_id_type: z.enum(STATED_IDENTITY_TYPES).optional(),
   nickname: z.string().optional(),
   gender: z.string().min(1, 'Gender is required'),
   insurance_id: z.string().optional(),
@@ -38,7 +38,7 @@ export const pationtFormSchema = z.object({
   nationality_id: z.union([z.number(), z.string()]).optional(),
   country_id: z.union([z.number(), z.string()]).optional(),
   city_id: z.union([z.number(), z.string()]).optional(),
-}).refine((data) => isValidIdentityNumber(data.national_id, data.identity_type), {
+}).refine((data) => isValidIdentityNumber(data.national_id, data.national_id_type), {
   path: ['national_id'],
   message:
     'The ID number does not match the ID type, or looks like a placeholder',

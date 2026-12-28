@@ -1,4 +1,6 @@
 {
+  "visa": "تأشيرة",
+  "choose_the_patient_s_nationality_for_this_id_type": "اختر جنسية المريض مع نوع الهوية هذا",
   "id_type": "نوع الهوية",
   "saudi_id_iqama": "هوية وطنية / إقامة",
   "passport": "جواز سفر",
