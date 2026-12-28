@@ -1,5 +1,6 @@
 'use client';
 
+import { UiString } from '@/components/ui/ui-string';
 import { identityTypeLabel } from '@/utils/identity';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -232,7 +233,7 @@ export default function PatientProfileView({
             <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
               <Text className="mb-4 text-base font-semibold">Basic information</Text>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <InfoIconRow icon={<PiIdentificationBadgeBold className="h-4 w-4" />} label="National ID" value={patient?.national_id ? [patient.national_id, identityTypeLabel(patient.identity_type)].filter(Boolean).join(' · ') : '—'} />
+                <InfoIconRow icon={<PiIdentificationBadgeBold className="h-4 w-4" />} label="National ID" value={patient?.national_id ? (<><bdi>{patient.national_id}</bdi>{identityTypeLabel(patient.identity_type) ? <> · <UiString value={identityTypeLabel(patient.identity_type)} /></> : null}</>) : '—'} />
                 <InfoIconRow icon={<PiCalendarBold className="h-4 w-4" />} label="Date of birth" value={patient?.date_of_birth ? new Date(patient.date_of_birth).toLocaleDateString() : '—'} />
                 <InfoIconRow icon={<PiDropBold className="h-4 w-4" />} label="Blood group" value={patient?.blood_group ?? '—'} />
                 <InfoIconRow icon={<PiGlobeHemisphereEastBold className="h-4 w-4" />} label="Languages" value={patient?.languages_spoken ?? '—'} />
