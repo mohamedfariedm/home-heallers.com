@@ -34,6 +34,8 @@ type TableLayoutProps = {
   canCreate?: boolean;
   exportElement?: React.ReactNode;
   headerActions?: React.ReactNode;
+  /** See AdminPageShell. */
+  wrapActions?: boolean;
   description?: string;
   icon?: React.ReactNode;
 } & PageHeaderTypes;
@@ -57,6 +59,7 @@ export default function TableLayout({
   canCreate = true,
   exportElement,
   headerActions,
+  wrapActions,
   description,
   icon,
   title,
@@ -123,6 +126,7 @@ export default function TableLayout({
       icon={icon}
       breadcrumb={breadcrumb}
       actions={actions}
+      wrapActions={wrapActions}
       className={className}
     >
       {children}

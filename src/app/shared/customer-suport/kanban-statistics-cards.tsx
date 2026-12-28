@@ -47,6 +47,7 @@ import type { CardFormula } from '@/app/shared/kpis/card-formula';
 import { ALL_DATES_PARAM } from '@/utils/default-date-range';
 import { withSourceCampaigns } from '@/utils/stat-link';
 import { kanbanCardFormula } from './kanban-card-formulas';
+import { toNeverFollowedUpTabParams } from './support-view';
 
 interface KanbanStatistics extends Omit<CustomerSupportStatistics, 'by_status'> {
   by_status: CustomerSupportStatistics['by_status'] | {
@@ -69,6 +70,8 @@ type StatisticsCard = {
   blurColor: string;
   darkBlurColor: string;
   link?: string;
+  /** Opens the "Never Followed Up" tab instead of filtering the kanban. */
+  opensNeverFollowedUpTab?: boolean;
   compact?: boolean;
   showCheckbox?: boolean;
   checked?: boolean;
@@ -233,6 +236,7 @@ const StatCard = ({
   blurColor,
   darkBlurColor,
   link,
+  opensNeverFollowedUpTab = false,
   formula,
   showCheckbox = false,
   checked = false,
@@ -252,6 +256,7 @@ const StatCard = ({
   blurColor: string;
   darkBlurColor: string;
   link?: string;
+  opensNeverFollowedUpTab?: boolean;
   formula?: CardFormula;
   compact?: boolean;
   showCheckbox?: boolean;
@@ -326,7 +331,10 @@ const StatCard = ({
               if (!frontendParams.get('date_from') && !frontendParams.get('date_to')) {
                 frontendParams.set(ALL_DATES_PARAM, '1');
               }
-              router.push(`${pathname}?${frontendParams.toString()}`);
+              const target = opensNeverFollowedUpTab
+                ? toNeverFollowedUpTabParams(frontendParams)
+                : frontendParams;
+              router.push(`${pathname}?${target.toString()}`);
             }
           : undefined
       }
@@ -1086,6 +1094,7 @@ export default function KanbanStatisticsCards({
               {
                 title: 'Never Followed Up',
                 link: aging.never_followed_up_link,
+                opensNeverFollowedUpTab: true,
                 value: aging.never_followed_up_count ?? 0,
                 icon: PiWarningBold,
                 bgColor: 'bg-orange-50',

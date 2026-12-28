@@ -1878,5 +1878,11 @@
   "zip_code": "ZIP Code",
   "zip_code_is_required": "ZIP code is required",
   "primary_mobile": "Primary mobile",
-  "alternative_numbers": "Alternative numbers"
+  "alternative_numbers": "Alternative numbers",
+  "waiting_time": "Waiting Time",
+  "follow_up": "Follow Up",
+  "could_not_load_the_leads_please_try_again": "Could not load the leads. Please try again.",
+  "you_do_not_have_permission_to_view_this_page": "You do not have permission to view this page.",
+  "days_short": "d",
+  "hours_short": "h"
 }

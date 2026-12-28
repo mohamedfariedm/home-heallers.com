@@ -21,6 +21,8 @@ type ExportButtonProps = {
   type?: string;
   /** Tooltip, e.g. "Mobile numbers will be masked". */
   hint?: string;
+  /** Filters of the current view that are not in the URL. */
+  extraParams?: Record<string, string>;
 };
 
 const NO_PERMISSION_MESSAGE = 'You do not have permission to export.';
@@ -120,6 +122,7 @@ export default function ExportButton({
   className,
   role,
   hint,
+  extraParams,
 }: ExportButtonProps) {
   const { t } = useTranslation('common');
   const ui = useUiString();
@@ -140,6 +143,9 @@ export default function ExportButton({
       }
     }
 
+    Object.entries(extraParams ?? {}).forEach(([key, value]) =>
+      params.set(key, value)
+    );
     if (role) params.set('role', role);
     params.set('export', '1');
 

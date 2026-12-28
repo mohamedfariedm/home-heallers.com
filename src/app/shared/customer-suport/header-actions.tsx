@@ -21,7 +21,8 @@ import cn from '@/utils/class-names';
 import { UiString } from '@/components/ui/ui-string';
 import CreateOrUpdateCustomerSupport from './suport-form';
 import KanbanFilters from './kanban-filters';
-import CustomerSupportViewTabs from './view-switcher';
+import CustomerSupportViewTabs, { useCustomerSupportView } from './view-switcher';
+import { NEVER_FOLLOWED_UP_PARAM } from './support-view';
 import { resolveCustomerSupportKanbanPermissions } from './permissions';
 import {
   KANBAN_FILTERABLE_COLUMNS,
@@ -29,18 +30,19 @@ import {
 } from './kanban-filter-columns';
 
 type Props = {
-  type: 'marketing' | 'operation';
+  type: 'marketing' | 'operation' | 'seo';
 };
 
 /**
- * Header actions shared by the table and kanban views: view tabs, the kanban
- * filter drawer, export and create. Filters live in the URL, so both views
+ * Header actions shared by all views: view tabs, the kanban
+ * filter drawer, export and create. Filters live in the URL, so all views
  * (and the data they fetch) stay in sync when the user switches tabs.
  */
 export default function CustomerSupportHeaderActions({ type }: Props) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { openModal } = useModal();
+  const view = useCustomerSupportView();
   const { permissions } = usePermissions();
   const exportAccess = resolveExportAccess(permissions, 'customer_supports');
   const perms = resolveCustomerSupportKanbanPermissions(permissions, type);
@@ -129,7 +131,7 @@ export default function CustomerSupportHeaderActions({ type }: Props) {
   const handleClearFilters = () => {
     setFilters({});
     const params = buildClearedFiltersParams({ extra: { type } });
-    // Stay on the current view (table or kanban)
+    // Stay on the current view (tab)
     const view = searchParams.get('view');
     if (view) params.set('view', view);
     router.replace(`?${params.toString()}`);
@@ -145,7 +147,9 @@ export default function CustomerSupportHeaderActions({ type }: Props) {
 
   return (
     <>
-      <CustomerSupportViewTabs />
+      <CustomerSupportViewTabs
+        views={type === 'seo' ? ['kanban', 'never_followed_up'] : undefined}
+      />
       {perms.filter && (
         <KanbanFilters
           onFilterChange={handleFilterChange}
@@ -172,6 +176,11 @@ export default function CustomerSupportHeaderActions({ type }: Props) {
           header="excel"
           hint={exportAccess.hint}
           type={type}
+          extraParams={
+            view === 'never_followed_up'
+              ? { [NEVER_FOLLOWED_UP_PARAM]: '1' }
+              : undefined
+          }
           className={adminSecondaryButtonClass}
         />
       )}

@@ -17,6 +17,8 @@ export type AdminPageShellProps = {
   contentClassName?: string;
   /** When true, only render the header bar (no gradient page / content padding). */
   headerOnly?: boolean;
+  /** Lets the actions wrap below the title on small screens instead of overflowing. */
+  wrapActions?: boolean;
 };
 
 const maxWidthClass = {
@@ -37,6 +39,7 @@ export default function AdminPageShell({
   className,
   contentClassName,
   headerOnly = false,
+  wrapActions = false,
 }: AdminPageShellProps) {
   const subtitle =
     description ||
@@ -49,6 +52,7 @@ export default function AdminPageShell({
       <div
         className={cn(
           'mx-auto flex items-center gap-4 px-6 py-4',
+          wrapActions && 'max-xl:flex-wrap',
           maxWidth !== 'none' && maxWidthClass[maxWidth]
         )}
       >
@@ -86,7 +90,13 @@ export default function AdminPageShell({
 
         {status}
         {actions ? (
-          <div className="flex shrink-0 items-center justify-end gap-2.5">
+          <div
+            className={cn(
+              'flex shrink-0 items-center justify-end gap-2.5',
+              wrapActions &&
+                'max-xl:w-full max-xl:shrink max-xl:flex-wrap max-xl:justify-start'
+            )}
+          >
             {actions}
           </div>
         ) : null}

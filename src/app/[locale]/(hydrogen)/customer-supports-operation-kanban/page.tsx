@@ -42,6 +42,7 @@ import cn from '@/utils/class-names';
 import { useCustomerSupportView } from '@/app/shared/customer-suport/view-switcher';
 import CustomerSupportHeaderActions from '@/app/shared/customer-suport/header-actions';
 import CustomerSupportTableView from '@/app/shared/customer-suport/table-view';
+import NeverFollowedUpView from '@/app/shared/customer-suport/never-followed-up-view';
 import CustomerLookupSearch from '@/app/shared/customer-lookup/customer-lookup-search';
 import { useSession } from 'next-auth/react';
 import {
@@ -201,6 +202,7 @@ function CustomerSupportsKanbanView() {
       icon={<PiHeadsetDuotone />}
       breadcrumb={pageHeader.breadcrumb}
       maxWidth="full"
+      wrapActions
       actions={<CustomerSupportHeaderActions type={KANBAN_TYPE} />}
     >
       <CustomerLookupSearch className="mb-5" />
@@ -264,6 +266,18 @@ export default function CustomerSupportsKanbanPage() {
         type={KANBAN_TYPE}
         title={pageHeader.title}
         description={pageHeader.description}
+        breadcrumb={pageHeader.breadcrumb}
+      />
+    );
+  }
+
+  if (view === 'never_followed_up') {
+    return (
+      <NeverFollowedUpView
+        type={KANBAN_TYPE}
+        title={pageHeader.title}
+        description={pageHeader.description}
+        icon={<PiHeadsetDuotone />}
         breadcrumb={pageHeader.breadcrumb}
       />
     );

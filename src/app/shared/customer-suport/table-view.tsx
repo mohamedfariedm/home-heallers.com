@@ -64,6 +64,7 @@ export default function CustomerSupportTableView({
       canImport={false}
       canCreate={false}
       header="User,Created At"
+      wrapActions
       headerActions={<CustomerSupportHeaderActions type={type} />}
     >
       {canView ? <CustomerLookupSearch className="mb-5" /> : null}

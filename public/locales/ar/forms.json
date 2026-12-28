@@ -1878,5 +1878,11 @@
   "zip_code": "الرمز البريدي",
   "zip_code_is_required": "الرمز البريدي مطلوب",
   "primary_mobile": "الجوال الأساسي",
-  "alternative_numbers": "أرقام بديلة"
+  "alternative_numbers": "أرقام بديلة",
+  "waiting_time": "مدة الانتظار",
+  "follow_up": "متابعة",
+  "could_not_load_the_leads_please_try_again": "تعذر تحميل العملاء المحتملين. حاول مرة أخرى.",
+  "you_do_not_have_permission_to_view_this_page": "ليس لديك صلاحية لعرض هذه الصفحة.",
+  "days_short": "يوم",
+  "hours_short": "ساعة"
 }
