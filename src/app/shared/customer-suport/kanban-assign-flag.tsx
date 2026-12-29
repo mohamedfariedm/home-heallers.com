@@ -25,10 +25,11 @@ interface KanbanAssignFlagProps {
     assigned_by?: AssignmentUser | null;
     assigned_at?: string | null;
   } | null;
-  /** Full assign/reassign (admin dropdown). */
+  /** Has the scope's assign permission: may take the lead or hand it to anyone. */
   canAssign?: boolean;
-  /** Non-admin self-assign on unassigned leads (icon only). */
+  /** Without `canAssign`: self-assign on unassigned leads (icon only). */
   canSelfAssign?: boolean;
+  /** Admins may also leave a lead without an assignee. */
   isAdmin?: boolean;
   currentUserId?: string | number | null;
 }
@@ -49,10 +50,7 @@ export default function KanbanAssignFlag({
   const [search, setSearch] = useState('');
   const ui = useUiString();
   const { mutate: assignLead, isPending } = useAssignCustomerSupport();
-  const { data: users = [], isLoading } = useAssignableUsers(
-    canAssign && isAdmin,
-    search
-  );
+  const { data: users = [], isLoading } = useAssignableUsers(canAssign, search);
 
   const assigneeName =
     assignment?.assigned_to?.name ||
@@ -69,8 +67,14 @@ export default function KanbanAssignFlag({
           : ''
       }`,
     }));
-    return [{ id: null as number | null, label: ui('Unassigned') }, ...list];
-  }, [users, ui]);
+    const selfId = currentUserId != null ? Number(currentUserId) : null;
+    return [
+      ...(isAdmin ? [{ id: null as number | null, label: ui('Unassigned') }] : []),
+      // Taking the lead comes first, without searching for your own name.
+      ...(selfId !== null && !search ? [{ id: selfId, label: ui('Assign to me') }] : []),
+      ...list.filter((user) => search || user.id !== selfId),
+    ];
+  }, [users, ui, isAdmin, currentUserId, search]);
 
   const assignTo = (nextId: number | null) => {
     if (isPending) return;
@@ -96,8 +100,8 @@ export default function KanbanAssignFlag({
 
   const label = isAssigned ? assigneeName : ui('Unassigned');
 
-  // Admin: dropdown to change assignee
-  if (canAssign && isAdmin) {
+  // Dropdown to take the lead or hand it to a colleague
+  if (canAssign) {
     return (
       <div
         onPointerDown={stopDrag}
@@ -165,7 +169,7 @@ export default function KanbanAssignFlag({
     );
   }
 
-  // Non-admin: icon-only self-assign when unassigned
+  // Icon-only self-assign when unassigned
   if (!isAdmin && allowSelfAssign && !isAssigned) {
     return (
       <div
@@ -191,7 +195,7 @@ export default function KanbanAssignFlag({
     );
   }
 
-  // Read-only flag (or assigned for non-admin)
+  // Read-only flag
   return (
     <div
       className="mt-2"
