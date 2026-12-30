@@ -10,6 +10,7 @@ export const SOURCE_CAMPAIGN_OPTIONS = [
   { value: 'telegram', label: 'Telegram' },
   { value: 'twitter', label: 'Twitter' },
   { value: 'youtube', label: 'YouTube' },
+  { value: 'gpt', label: 'GPT' },
   { value: 'whatsapp', label: 'WhatsApp' },
   { value: 'call', label: 'Call' },
   { value: 'website', label: 'Website' },
