@@ -89,6 +89,7 @@ export const KANBAN_CARD_FORMULAS: Record<string, CardFormula> = {
     how: 'عدد العملاء المفتوحين اللي ماتعملش لهم أي متابعة.',
     source: 'جدول العملاء المحتملين، خانة آخر متابعة (last_follow_up_at).',
     dates: BY_CREATED,
+    note: 'الضغط على الكارت بيفتح تاب فيه الأرقام وتفاصيل كل عميل.',
   },
   'SLA Breach': {
     how: 'عدد العملاء المفتوحين اللي عدّى عليهم وقت المتابعة المسموح: 24 ساعة لحالة New، و72 ساعة لباقي الحالات المفتوحة.',
@@ -147,6 +148,13 @@ export const KANBAN_ROW_FORMULAS: Record<string, CardFormula> = {
   'Lead Quality by Campaign': grouped(
     'العملاء المؤهلين من المصدر ده ÷ كل عملاء المصدر × 100.',
     { source: 'جدول العملاء المحتملين وإجابات أسئلة التأهيل (Leads Qualification).' }
+  ),
+  'Cost Ratio per Source Campaign': grouped(
+    'عملاء المصدر اللي حالتهم Success ÷ كل عملاء المصدر × 100.',
+    {
+      source: 'جدول العملاء المحتملين، خانة الحالة وخانة مصدر الحملة (source_campaign).',
+      note: 'الضغط على الكارت بيفتح عملاء المصدر اللي حالتهم Success.',
+    }
   ),
   'Leads Qualification': grouped('عدد العملاء المحتملين اللي إجابتهم على السؤال ده كده.', {
     source: 'إجابات أسئلة التأهيل (Leads Qualification).',

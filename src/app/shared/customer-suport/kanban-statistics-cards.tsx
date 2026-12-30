@@ -47,6 +47,7 @@ import type { CardFormula } from '@/app/shared/kpis/card-formula';
 import { ALL_DATES_PARAM } from '@/utils/default-date-range';
 import { withSourceCampaigns } from '@/utils/stat-link';
 import { kanbanCardFormula } from './kanban-card-formulas';
+import { toNeverFollowedUpTabParams } from './support-view';
 
 interface KanbanStatistics extends Omit<CustomerSupportStatistics, 'by_status'> {
   by_status: CustomerSupportStatistics['by_status'] | {
@@ -69,6 +70,8 @@ type StatisticsCard = {
   blurColor: string;
   darkBlurColor: string;
   link?: string;
+  /** Opens the "Never Followed Up" tab instead of filtering the kanban. */
+  opensNeverFollowedUpTab?: boolean;
   compact?: boolean;
   showCheckbox?: boolean;
   checked?: boolean;
@@ -233,6 +236,7 @@ const StatCard = ({
   blurColor,
   darkBlurColor,
   link,
+  opensNeverFollowedUpTab = false,
   formula,
   showCheckbox = false,
   checked = false,
@@ -252,6 +256,7 @@ const StatCard = ({
   blurColor: string;
   darkBlurColor: string;
   link?: string;
+  opensNeverFollowedUpTab?: boolean;
   formula?: CardFormula;
   compact?: boolean;
   showCheckbox?: boolean;
@@ -326,7 +331,10 @@ const StatCard = ({
               if (!frontendParams.get('date_from') && !frontendParams.get('date_to')) {
                 frontendParams.set(ALL_DATES_PARAM, '1');
               }
-              router.push(`${pathname}?${frontendParams.toString()}`);
+              const target = opensNeverFollowedUpTab
+                ? toNeverFollowedUpTabParams(frontendParams)
+                : frontendParams;
+              router.push(`${pathname}?${target.toString()}`);
             }
           : undefined
       }
@@ -342,6 +350,7 @@ export default function KanbanStatisticsCards({
   const ui = useUiString();
   const [sourceCampaignExpanded, setSourceCampaignExpanded] = useState(false);
   const [leadQualityCampaignExpanded, setLeadQualityCampaignExpanded] = useState(false);
+  const [costRatioExpanded, setCostRatioExpanded] = useState(false);
   const [qualificationExpanded, setQualificationExpanded] = useState(false);
   const [communicationChannelExpanded, setCommunicationChannelExpanded] = useState(false);
   const [offersExpanded, setOffersExpanded] = useState(false);
@@ -823,6 +832,31 @@ export default function KanbanStatisticsCards({
     ? allLeadQualityCampaignCards
     : allLeadQualityCampaignCards.slice(0, LEAD_QUALITY_CAMPAIGNS_PER_ROW);
 
+  // Row 4c: Cost ratio (successful leads ÷ all leads) by source campaign, inbound and outbound only
+  const allCostRatioCards = (
+    supportType === 'seo' ? [] : statistics.cost_ratio_by_source_campaign || []
+  ).map((campaign) => {
+    const ratio = Number(campaign.cost_ratio || 0);
+    const ratioTone = toneForSuccessRate(ratio);
+    const tooSmall = isSampleTooSmall(campaign.total_leads, 50);
+    return {
+      title: formatSourceCampaign(campaign.source_campaign),
+      value: formatPercent(ratio, 2),
+      subtitle: `${campaign.success_leads} / ${campaign.total_leads} ${ui('success')}`,
+      toneLabel: tooSmall ? undefined : metricToneLabel(ratioTone),
+      sampleNote: tooSmall ? ui('Sample too small (< 50 leads)') : undefined,
+      icon: PiChartLineUpBold,
+      ...toneColors(ratioTone),
+      link: campaign.link,
+      compact: true,
+    };
+  });
+
+  const COST_RATIO_PER_ROW = 6;
+  const costRatioCards = costRatioExpanded
+    ? allCostRatioCards
+    : allCostRatioCards.slice(0, COST_RATIO_PER_ROW);
+
   // Row 5: Leads qualification stats (yes/no per question)
   const allQualificationCards = (statistics.by_leads_qualification || []).flatMap(
     (question) =>
@@ -1032,16 +1066,30 @@ export default function KanbanStatisticsCards({
         }
       : null;
 
+  const costRatioRow =
+    allCostRatioCards.length > 0
+      ? {
+          title: 'Cost Ratio per Source Campaign',
+          cards: costRatioCards,
+          allCards: allCostRatioCards,
+          expanded: costRatioExpanded,
+          setExpanded: setCostRatioExpanded,
+          perRow: COST_RATIO_PER_ROW,
+        }
+      : null;
+
   const midRows =
     supportType === 'operation'
       ? [
           ...(qualificationRow ? [qualificationRow] : []),
           channelRow,
           sourceRow,
+          ...(costRatioRow ? [costRatioRow] : []),
           ...(leadQualityCampaignRow ? [leadQualityCampaignRow] : []),
         ]
       : [
           sourceRow,
+          ...(costRatioRow ? [costRatioRow] : []),
           ...(leadQualityCampaignRow ? [leadQualityCampaignRow] : []),
           ...(qualificationRow ? [qualificationRow] : []),
           channelRow,
@@ -1086,6 +1134,7 @@ export default function KanbanStatisticsCards({
               {
                 title: 'Never Followed Up',
                 link: aging.never_followed_up_link,
+                opensNeverFollowedUpTab: true,
                 value: aging.never_followed_up_count ?? 0,
                 icon: PiWarningBold,
                 bgColor: 'bg-orange-50',
