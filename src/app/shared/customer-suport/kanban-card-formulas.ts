@@ -149,6 +149,13 @@ export const KANBAN_ROW_FORMULAS: Record<string, CardFormula> = {
     'العملاء المؤهلين من المصدر ده ÷ كل عملاء المصدر × 100.',
     { source: 'جدول العملاء المحتملين وإجابات أسئلة التأهيل (Leads Qualification).' }
   ),
+  'Cost Ratio per Source Campaign': grouped(
+    'عملاء المصدر اللي حالتهم Success ÷ كل عملاء المصدر × 100.',
+    {
+      source: 'جدول العملاء المحتملين، خانة الحالة وخانة مصدر الحملة (source_campaign).',
+      note: 'الضغط على الكارت بيفتح عملاء المصدر اللي حالتهم Success.',
+    }
+  ),
   'Leads Qualification': grouped('عدد العملاء المحتملين اللي إجابتهم على السؤال ده كده.', {
     source: 'إجابات أسئلة التأهيل (Leads Qualification).',
   }),
