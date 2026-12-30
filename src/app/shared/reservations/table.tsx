@@ -80,6 +80,7 @@ export default function ReservationsTable({
   canPersonalCoupons?: boolean,
 }) {
   const { t } = useTranslation('common');
+  const { t: couponsT } = useTranslation('personal-coupons');
   const { mutate: deleteReservation } = useDeleteReservation();
   const { openModal } = useModal();
   const { data: servicesCatalog } = useServices('limit=1000');
@@ -357,14 +358,14 @@ export default function ReservationsTable({
             >
               {canPersonalCoupons && selectedRowKeys.length > 1 ? (
                 <Button size="sm" onClick={() => openPersonalCoupons()}>
-                  Personal coupons ({selectedRowKeys.length})
+                  {couponsT('pc_bulk_button', { total: selectedRowKeys.length })}
                 </Button>
               ) : null}
             </TableFooter>
           ) : canPersonalCoupons && selectedRowKeys.length > 1 ? (
             <div className="sticky bottom-0 left-0 z-10 mt-2.5 flex w-full items-center justify-end rounded-md border border-gray-300 bg-gray-0 px-5 py-3.5 shadow-sm">
               <Button size="sm" onClick={() => openPersonalCoupons()}>
-                Personal coupons ({selectedRowKeys.length})
+                {couponsT('pc_bulk_button', { total: selectedRowKeys.length })}
               </Button>
             </div>
           ) : undefined

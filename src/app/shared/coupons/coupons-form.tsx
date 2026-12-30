@@ -8,6 +8,9 @@ import {
 } from '@/components/ui/modal-form-shell';
 
 import { forwardRef, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ar } from 'date-fns/locale';
+import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 import {
   PiPlusBold,
   PiTrashBold,
@@ -87,10 +90,33 @@ const TABS: {
   { id: 'targeting', label: 'Targeting', icon: PiFunnel },
 ];
 
-const selectMenuPortal = {
-  menuPortalTarget:
-    typeof document !== 'undefined' ? document.body : undefined,
-  styles: { menuPortal: (base: object) => ({ ...base, zIndex: 9999 }) },
+const selectStyles = {
+  menuPortal: (base: object) => ({ ...base, zIndex: 9999 }),
+};
+
+function useCouponLocale() {
+  const { t, i18n } = useTranslation('forms');
+  const ui = useUiString();
+  const lang: 'en' | 'ar' = i18n.language?.startsWith('ar') ? 'ar' : 'en';
+  return { t, ui, lang };
+}
+
+function useSelectProps() {
+  const { ui, lang } = useCouponLocale();
+  return {
+    isRtl: lang === 'ar',
+    noOptionsMessage: () => ui('Nothing found.'),
+    loadingMessage: () => ui('Loading...'),
+    menuPortalTarget:
+      typeof document !== 'undefined' ? document.body : undefined,
+    styles: selectStyles,
+  };
+}
+
+const SEGMENT_TIER_KEYS: Record<string, string> = {
+  'عادي': 'form_tier_normal',
+  'فضي': 'form_tier_silver',
+  'ذهبي': 'form_tier_gold',
 };
 
 const nativeSelectClassName =
@@ -109,6 +135,7 @@ function CouponEnumSelect<T extends string>({
   options: { value: T; label: string }[];
   error?: string;
 }) {
+  const ui = useUiString();
   return (
     <div>
       <label className="mb-1.5 block text-sm font-medium text-gray-900">
@@ -121,11 +148,11 @@ function CouponEnumSelect<T extends string>({
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
-            {opt.label}
+            {ui(opt.label)}
           </option>
         ))}
       </select>
-      {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
+      {error && <p className="mt-1 text-sm text-red-500">{ui(error)}</p>}
     </div>
   );
 }
@@ -147,6 +174,8 @@ function CouponPortalSelect({
   placeholder?: string;
   isLoading?: boolean;
 }) {
+  const ui = useUiString();
+  const selectProps = useSelectProps();
   const selected =
     options.find((o) => o.value === value) ?? null;
 
@@ -161,9 +190,9 @@ function CouponPortalSelect({
         onChange={(opt) => onChange(opt?.value ?? '')}
         isLoading={isLoading}
         placeholder={placeholder}
-        {...selectMenuPortal}
+        {...selectProps}
       />
-      {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
+      {error && <p className="mt-1 text-sm text-red-500">{ui(error)}</p>}
     </div>
   );
 }
@@ -211,8 +240,7 @@ function toSelectOptions(
   return (
     items?.map((item) => ({
       value: item.id,
-      label:
-        item?.name?.[lang] ?? item?.name?.en ?? item?.name?.ar ?? `#${item.id}`,
+      label: resolveLocalizedName(item?.name, lang) || `#${item.id}`,
     })) ?? []
   );
 }
@@ -260,14 +288,16 @@ function TabPanelCard({
   description,
   children,
 }: {
-  title: string;
+  title: React.ReactNode;
   description?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="rounded-xl border border-gray-200 bg-gray-50/50 p-5 dark:border-gray-300 dark:bg-gray-100/40">
       <div className="mb-4 border-b border-gray-200 pb-3 dark:border-gray-300">
-        <h5 className="text-sm font-semibold text-gray-900">{title}</h5>
+        <h5 className="text-sm font-semibold text-gray-900">
+          {typeof title === 'string' ? <UiString value={title} /> : title}
+        </h5>
         {description && (
           <Text className="mt-1 text-xs text-gray-500">{description}</Text>
         )}
@@ -318,6 +348,8 @@ function GeneralTab({
   originalCode = '',
 }: FormFieldsProps) {
   const ui = useUiString();
+  const { t } = useCouponLocale();
+  const selectProps = useSelectProps();
   const watchType = watch('type');
   const codeValue = watch('code') ?? '';
   const savedCode = originalCode.trim();
@@ -451,7 +483,8 @@ function GeneralTab({
       </TabPanelCard>
 
       <TabPanelCard
-        title="Discount"
+        // Wrapped so the shared "discount"/"value" lookups don't override these.
+        title={<>{t('coupon_form_discount')}</>}
         description="How the coupon reduces the order total"
       >
         <Controller
@@ -469,7 +502,7 @@ function GeneralTab({
         />
         {(watchType === 'percent' || watchType === 'fixed') && (
           <Input
-            label={watchType === 'percent' ? 'Value (%)' : 'Value (SAR)'}
+            label={watchType === 'percent' ? <>{t('coupon_form_value_percent')}</> : 'Value (SAR)'}
             type="number"
             step="1"
             min={1}
@@ -500,7 +533,7 @@ function GeneralTab({
               Phase 2. This coupon can keep a value of 0.
             </Text>
             {errors.value?.message && (
-              <p className="text-sm text-red-500">{errors.value.message}</p>
+              <p className="text-sm text-red-500">{ui(errors.value.message)}</p>
             )}
           </div>
         )}
@@ -523,18 +556,18 @@ function GeneralTab({
                       selected ? selected.map((s) => s.value) : []
                     )
                   }
-                  {...selectMenuPortal}
+                  {...selectProps}
                   placeholder={ui('Select services to make free')}
                 />
               )}
             />
             {errors.free_service_ids && (
               <p className="mt-1 text-sm text-red-500">
-                {errors.free_service_ids.message}
+                {ui(errors.free_service_ids.message ?? '')}
               </p>
             )}
             {errors.value?.message && (
-              <p className="mt-1 text-sm text-red-500">{errors.value.message}</p>
+              <p className="mt-1 text-sm text-red-500">{ui(errors.value.message)}</p>
             )}
             <Text className="mt-2 text-xs text-gray-500">
               A free-service coupon can keep a value of 0.
@@ -547,7 +580,13 @@ function GeneralTab({
 }
 
 function ScheduleTab({ register, control, errors }: FormFieldsProps) {
-  const ui = useUiString();
+  const { t, ui, lang } = useCouponLocale();
+  const datePickerProps = {
+    locale: lang === 'ar' ? ar : undefined,
+    timeCaption: t('coupon_form_time'),
+    // react-datepicker's arrows and time column assume an LTR layout.
+    calendarClassName: '[direction:ltr]',
+  };
   return (
     <div className="space-y-5">
       <TabPanelCard
@@ -564,6 +603,7 @@ function ScheduleTab({ register, control, errors }: FormFieldsProps) {
                 selected={field.value ?? undefined}
                 onChange={(date) => field.onChange(date ?? null)}
                 showTimeSelect
+                {...datePickerProps}
                 dateFormat="yyyy-MM-dd HH:mm"
                 placeholderText="No start date"
                 inputProps={{ className: 'w-full' }}
@@ -581,13 +621,14 @@ function ScheduleTab({ register, control, errors }: FormFieldsProps) {
                 selected={field.value ?? undefined}
                 onChange={(date) => field.onChange(date ?? null)}
                 showTimeSelect
+                {...datePickerProps}
                 dateFormat="yyyy-MM-dd HH:mm"
                 placeholderText="No end date"
                 inputProps={{ className: 'w-full' }}
               />
               {errors.ends_at && (
                 <p className="mt-1 text-sm text-red-500">
-                  {errors.ends_at.message}
+                  {ui(errors.ends_at.message ?? '')}
                 </p>
               )}
             </div>
@@ -711,7 +752,13 @@ function TargetingTab({
   insuranceTypes,
   setInsuranceTypes,
 }: FormFieldsProps) {
-  const ui = useUiString();
+  const { t, ui } = useCouponLocale();
+  const { t: tierT } = useTranslation('reservations');
+  const selectProps = useSelectProps();
+  const segmentOptions = PATIENT_SEGMENT_OPTIONS.map((o) => ({
+    value: o.value,
+    label: SEGMENT_TIER_KEYS[o.value] ? tierT(SEGMENT_TIER_KEYS[o.value]) : o.label,
+  }));
   return (
     <div className="space-y-5">
       <TabPanelCard
@@ -739,7 +786,7 @@ function TargetingTab({
                     selected ? selected.map((s) => s.value) : []
                   )
                 }
-                {...selectMenuPortal}
+                {...selectProps}
                 placeholder={ui('All services')}
               />
             )}
@@ -763,7 +810,7 @@ function TargetingTab({
                     selected ? selected.map((s) => s.value) : []
                   )
                 }
-                {...selectMenuPortal}
+                {...selectProps}
                 placeholder={ui('All cities')}
               />
             )}
@@ -787,7 +834,7 @@ function TargetingTab({
                     selected ? selected.map((s) => s.value) : []
                   )
                 }
-                {...selectMenuPortal}
+                {...selectProps}
                 placeholder={ui('All countries')}
               />
             )}
@@ -817,7 +864,8 @@ function TargetingTab({
                   )
                 }
                 placeholder={ui('Type a number and press Enter')}
-                {...selectMenuPortal}
+                formatCreateLabel={(phone) => t('coupon_form_add_phone', { phone })}
+                {...selectProps}
               />
             )}
           />
@@ -830,8 +878,8 @@ function TargetingTab({
             render={({ field }) => (
               <Select
                 isMulti
-                options={PATIENT_SEGMENT_OPTIONS}
-                value={PATIENT_SEGMENT_OPTIONS.filter((o) =>
+                options={segmentOptions}
+                value={segmentOptions.filter((o) =>
                   field.value?.includes(o.value)
                 )}
                 onChange={(selected) =>
@@ -839,7 +887,7 @@ function TargetingTab({
                     selected ? selected.map((s) => s.value) : []
                   )
                 }
-                {...selectMenuPortal}
+                {...selectProps}
                 placeholder={ui('All segments')}
               />
             )}
@@ -865,7 +913,7 @@ function TargetingTab({
               }
             >
               <PiPlusBold className="me-1 h-3.5 w-3.5" />
-              Add
+              {ui('Add')}
             </Button>
           </div>
           {insuranceTypes.length === 0 ? (
@@ -912,6 +960,7 @@ function TargetingTab({
                   type="button"
                   variant="outline"
                   className="self-end"
+                  aria-label={ui('Remove')}
                   onClick={() =>
                     setInsuranceTypes((rows) =>
                       rows.filter((_, i) => i !== index)
@@ -946,7 +995,7 @@ export default function CreateOrUpdateCoupon({
     useCountries('');
   const { data: categoriesData, isLoading: isCategoriesLoading } =
     useCategories('');
-  const [lang] = useState<'en' | 'ar'>('en');
+  const { t, ui, lang } = useCouponLocale();
   const [activeTab, setActiveTab] = useState(0);
   const stepGate = useTabStepGate({
     enabled: !initValues,
@@ -978,12 +1027,13 @@ export default function CreateOrUpdateCoupon({
   );
   const categoryOptions = useMemo(
     () =>
-      (categoriesData?.data ?? []).map((c: any) => ({
-        value: String(c.id),
-        name: c?.name?.[lang] ?? c?.name?.en ?? `Category ${c.id}`,
-        label: c?.name?.[lang] ?? c?.name?.en ?? `Category ${c.id}`,
-      })),
-    [categoriesData?.data, lang]
+      (categoriesData?.data ?? []).map((c: any) => {
+        const name =
+          resolveLocalizedName(c?.name, lang) ||
+          t('coupon_form_category_fallback', { id: c.id });
+        return { value: String(c.id), name, label: name };
+      }),
+    [categoriesData?.data, lang, t]
   );
 
   const formMethodsRef = useRef<{
@@ -1165,7 +1215,7 @@ export default function CreateOrUpdateCoupon({
                 </div>
                 <div>
                   <Title as="h4" className="text-lg font-bold text-gray-900">
-                    <UiString value={initValues ? 'Update Coupon' : 'Create Coupon'} />
+                    <UiString value={initValues?.id ? 'Update Coupon' : 'Create Coupon'} />
                   </Title>
                   <div className="mt-0.5 flex items-center gap-2">
                     {codePreview && (
@@ -1183,6 +1233,7 @@ export default function CreateOrUpdateCoupon({
               <Button
                 variant="outline"
                 onClick={closeModal}
+                aria-label={ui('Close')}
                 className="shrink-0 rounded-lg border-gray-200 text-gray-500 hover:border-[#143087]/40 hover:bg-blue-50 hover:text-[#143087]"
               >
                 <PiXBold className="h-5 w-5" />
@@ -1216,7 +1267,9 @@ export default function CreateOrUpdateCoupon({
                         }
                       >
                         <Icon className="h-4 w-4" />
-                        {tab.label}
+                        {tab.id === 'schedule'
+                          ? t('coupon_form_tab_schedule')
+                          : ui(tab.label)}
                         {hasError && (
                           <span className="absolute right-1 top-2 h-2 w-2 rounded-full bg-red-500" />
                         )}
@@ -1259,7 +1312,7 @@ export default function CreateOrUpdateCoupon({
               gate={stepGate}
               onCancel={closeModal}
               isLoading={isCreating || isUpdating}
-              submitLabel={initValues ? 'Save changes' : 'Create coupon'}
+              submitLabel={initValues?.id ? 'Save changes' : 'Create coupon'}
             />
           </>
         );

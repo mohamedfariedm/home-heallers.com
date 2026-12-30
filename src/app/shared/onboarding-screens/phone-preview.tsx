@@ -6,6 +6,7 @@ import { OnboardingLang } from '@/types/onboarding-screens';
 
 interface PhonePreviewProps {
   lang: OnboardingLang;
+  label?: string;
   image?: string | null;
   title?: string;
   description?: string;
@@ -14,6 +15,7 @@ interface PhonePreviewProps {
 // Rough phone-shaped mock of how the screen looks in the mobile app.
 export default function PhonePreview({
   lang,
+  label,
   image,
   title,
   description,
@@ -23,7 +25,7 @@ export default function PhonePreview({
   return (
     <div className="flex flex-col items-center gap-2">
       <span className="text-xs font-medium text-gray-500">
-        {isAr ? 'العربية' : 'English'}
+        {label ?? (isAr ? 'العربية' : 'English')}
       </span>
       <div className="relative h-[400px] w-[200px] overflow-hidden rounded-[28px] border-[6px] border-gray-900 bg-white shadow-lg">
         <div className="absolute left-1/2 top-1.5 z-10 h-3 w-16 -translate-x-1/2 rounded-full bg-gray-900" />

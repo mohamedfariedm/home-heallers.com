@@ -265,14 +265,14 @@ export const menuItemsHaydrogen = [
   },
   {
     name: 'Highlights (Stories)',
-    nameAr: 'الستوريز المميزة',
+    nameAr: 'القصص',
     href: routes.highlights.index,
     icon: <PiCirclesThreePlusFill />,
     permissions: 'highlights',
   },
   {
     name: 'Onboarding Screens',
-    nameAr: 'شاشات البداية',
+    nameAr: 'الدليل',
     href: routes.onboardingScreens.index,
     icon: <PiDeviceMobileDuotone />,
     permissions: 'onboarding_screens',

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import client from '@/framework/utils';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import { routes } from '@/config/routes';
 
@@ -27,80 +28,85 @@ export function useHighlightDetail(id?: string | number) {
 
 export const useCreateHighlight = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation('highlights');
 
   return useMutation({
     mutationFn: (data: FormData) => client.highlights.create(data),
     onSuccess: (res: any) => {
-      toast.success('Highlight created successfully');
+      toast.success(t('highlights_created'));
       queryClient.invalidateQueries({ queryKey: [routes.highlights.index] });
     },
     onError: (err: any) => {
-      toast.error(err?.message || 'Failed to create highlight');
+      toast.error(err?.message || t('highlights_create_failed'));
     },
   });
 };
 
 export const useUpdateHighlight = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation('highlights');
 
   return useMutation({
     mutationFn: ({ id, data }: { id: string | number; data: FormData | Record<string, any> }) =>
       client.highlights.update({ id, data }),
     onSuccess: (_, variables) => {
-      toast.success('Highlight updated successfully');
+      toast.success(t('highlights_updated'));
       queryClient.invalidateQueries({ queryKey: [routes.highlights.index] });
       queryClient.invalidateQueries({
         queryKey: [routes.highlights.index, 'detail', String(variables.id)],
       });
     },
     onError: (err: any) => {
-      toast.error(err?.message || 'Failed to update highlight');
+      toast.error(err?.message || t('highlights_update_failed'));
     },
   });
 };
 
 export const useDeleteHighlight = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation('highlights');
 
   return useMutation({
     mutationFn: (id: string | number) => client.highlights.delete(id),
     onSuccess: () => {
-      toast.success('Highlight deleted successfully');
+      toast.success(t('highlights_deleted'));
       queryClient.invalidateQueries({ queryKey: [routes.highlights.index] });
     },
     onError: (err: any) => {
-      toast.error(err?.message || 'Failed to delete highlight');
+      toast.error(err?.message || t('highlights_delete_failed'));
     },
   });
 };
 
 export const useToggleHighlightActive = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation('highlights');
 
   return useMutation({
     mutationFn: (id: string | number) => client.highlights.toggleActive(id),
     onSuccess: (_, id) => {
-      toast.success('Highlight status updated');
+      toast.success(t('highlights_status_updated'));
       queryClient.invalidateQueries({ queryKey: [routes.highlights.index] });
       queryClient.invalidateQueries({
         queryKey: [routes.highlights.index, 'detail', String(id)],
       });
     },
     onError: (err: any) => {
-      toast.error(err?.message || 'Failed to update active status');
+      toast.error(err?.message || t('highlights_status_failed'));
     },
   });
 };
 
 export const useAddHighlightElement = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation('highlights');
   const { closeModal } = useModal();
 
   return useMutation({
     mutationFn: ({ highlightId, data }: { highlightId: string | number; data: FormData }) =>
       client.highlights.elements.create({ highlightId, data }),
     onSuccess: (_, variables) => {
-      toast.success('Element added successfully');
+      toast.success(t('highlights_el_added'));
       queryClient.invalidateQueries({ queryKey: [routes.highlights.index] });
       queryClient.invalidateQueries({
         queryKey: [routes.highlights.index, 'detail', String(variables.highlightId)],
@@ -108,13 +114,14 @@ export const useAddHighlightElement = () => {
       closeModal();
     },
     onError: (err: any) => {
-      toast.error(err?.message || 'Failed to add element');
+      toast.error(err?.message || t('highlights_el_add_failed'));
     },
   });
 };
 
 export const useUpdateHighlightElement = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation('highlights');
   const { closeModal } = useModal();
 
   return useMutation({
@@ -128,7 +135,7 @@ export const useUpdateHighlightElement = () => {
       data: FormData;
     }) => client.highlights.elements.update({ highlightId, elementId, data }),
     onSuccess: (_, variables) => {
-      toast.success('Element updated successfully');
+      toast.success(t('highlights_el_updated'));
       queryClient.invalidateQueries({ queryKey: [routes.highlights.index] });
       queryClient.invalidateQueries({
         queryKey: [routes.highlights.index, 'detail', String(variables.highlightId)],
@@ -136,13 +143,14 @@ export const useUpdateHighlightElement = () => {
       closeModal();
     },
     onError: (err: any) => {
-      toast.error(err?.message || 'Failed to update element');
+      toast.error(err?.message || t('highlights_el_update_failed'));
     },
   });
 };
 
 export const useDeleteHighlightElement = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation('highlights');
 
   return useMutation({
     mutationFn: ({
@@ -153,20 +161,21 @@ export const useDeleteHighlightElement = () => {
       elementId: string | number;
     }) => client.highlights.elements.delete({ highlightId, elementId }),
     onSuccess: (_, variables) => {
-      toast.success('Element deleted successfully');
+      toast.success(t('highlights_el_deleted'));
       queryClient.invalidateQueries({ queryKey: [routes.highlights.index] });
       queryClient.invalidateQueries({
         queryKey: [routes.highlights.index, 'detail', String(variables.highlightId)],
       });
     },
     onError: (err: any) => {
-      toast.error(err?.message || 'Failed to delete element');
+      toast.error(err?.message || t('highlights_el_delete_failed'));
     },
   });
 };
 
 export const useToggleHighlightElementActive = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation('highlights');
 
   return useMutation({
     mutationFn: ({
@@ -177,14 +186,14 @@ export const useToggleHighlightElementActive = () => {
       elementId: string | number;
     }) => client.highlights.elements.toggleActive({ highlightId, elementId }),
     onSuccess: (_, variables) => {
-      toast.success('Element active status updated');
+      toast.success(t('highlights_el_status_updated'));
       queryClient.invalidateQueries({ queryKey: [routes.highlights.index] });
       queryClient.invalidateQueries({
         queryKey: [routes.highlights.index, 'detail', String(variables.highlightId)],
       });
     },
     onError: (err: any) => {
-      toast.error(err?.message || 'Failed to toggle element status');
+      toast.error(err?.message || t('highlights_el_status_failed'));
     },
   });
 };
@@ -201,20 +210,21 @@ export function useHighlightSettings() {
 
 export const useUpdateHighlightSettings = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation('highlights');
   const { closeModal } = useModal();
 
   return useMutation({
     mutationFn: (data: { highlight_image_duration_seconds: number }) =>
       client.highlights.settings.update(data),
     onSuccess: () => {
-      toast.success('Settings updated successfully');
+      toast.success(t('highlights_settings_updated'));
       queryClient.invalidateQueries({
         queryKey: [routes.highlights.index, 'settings'],
       });
       closeModal();
     },
     onError: (err: any) => {
-      toast.error(err?.message || 'Failed to update settings');
+      toast.error(err?.message || t('highlights_settings_failed'));
     },
   });
 };

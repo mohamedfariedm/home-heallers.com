@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Select, { type InputActionMeta, type StylesConfig } from 'react-select';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
+import { ar } from 'date-fns/locale';
+import i18n from '@/lib/i18n';
 import { signOut } from 'next-auth/react';
 import {
   FloatingPortal,
@@ -39,11 +42,18 @@ import {
 const MAX_CUSTOMERS = 200;
 const RIYADH_OFFSET_MS = 3 * 60 * 60 * 1000;
 
-const CHANNELS: { value: BulkPersonalNotificationChannel; label: string }[] = [
-  { value: 'push_notification', label: 'Push notification' },
-  { value: 'sms', label: 'SMS' },
-  { value: 'whatsapp', label: 'WhatsApp' },
+const CHANNELS: BulkPersonalNotificationChannel[] = [
+  'push_notification',
+  'sms',
+  'whatsapp',
 ];
+
+// Stable default so the seeding effect doesn't re-run on every render.
+const EMPTY_ROWS: any[] = [];
+
+export function personalCouponsT(key: string, options?: Record<string, unknown>) {
+  return String(i18n.t(key, { ...options, ns: 'personal-coupons' }));
+}
 
 type Customer = {
   id: number;
@@ -101,8 +111,7 @@ function dashboardLocale(): 'en' | 'ar' {
 }
 
 function personToCustomer(item: Person, locale: 'en' | 'ar'): Customer {
-  const name =
-    resolveLocalizedName(item.name, locale) || `Customer #${item.id}`;
+  const name = resolveLocalizedName(item.name, locale);
   return {
     id: Number(item.id),
     name,
@@ -115,7 +124,9 @@ function toOption(customer: Customer): CustomerOption {
   return {
     ...customer,
     value: customer.id,
-    label: customer.name,
+    label:
+      customer.name ||
+      personalCouponsT('pc_customer_fallback', { id: customer.id }),
   };
 }
 
@@ -154,7 +165,7 @@ function customersFromReservations(rows: any[], locale: 'en' | 'ar') {
 
     byId.set(id, {
       id,
-      name: name && name !== '—' ? name : `Customer #${id}`,
+      name: name && name !== '—' ? name : '',
       mobile,
       email,
     });
@@ -242,6 +253,8 @@ function ExpiresAtPicker({
           <div
             ref={refs.setFloating}
             data-floating-datepicker=""
+            // react-datepicker's arrows and time column assume an LTR layout.
+            dir="ltr"
             style={{ ...floatingStyles, zIndex: 100000 }}
             className="z-[100000] overflow-visible rounded-md border border-gray-200 bg-white p-1 shadow-xl dark:border-gray-600 dark:bg-gray-100"
             onMouseDown={(event) => event.stopPropagation()}
@@ -256,6 +269,8 @@ function ExpiresAtPicker({
                 onChange(next ?? null);
               }}
               showTimeSelect
+              locale={dashboardLocale() === 'ar' ? ar : undefined}
+              timeCaption={personalCouponsT('pc_time')}
               timeIntervals={1}
               dateFormat="yyyy-MM-dd HH:mm"
               minDate={new Date()}
@@ -342,12 +357,13 @@ function seedCustomers(reservations: any[], clients: any[], locale: 'en' | 'ar')
 }
 
 export default function BulkPersonalCouponsForm({
-  reservations = [],
-  clients = [],
+  reservations = EMPTY_ROWS,
+  clients = EMPTY_ROWS,
 }: {
   reservations?: any[];
   clients?: any[];
 }) {
+  const { t } = useTranslation('personal-coupons');
   const locale = dashboardLocale();
   const { closeModal } = useModal();
   const { mutateAsync } = useCreateBulkPersonalCoupons();
@@ -410,11 +426,14 @@ export default function BulkPersonalCouponsForm({
     );
     if (guestsWithoutAccount > 0) {
       toast(
-        `Skipped ${guestsWithoutAccount} reservation${guestsWithoutAccount === 1 ? '' : 's'} without a customer account.`
+        personalCouponsT(
+          guestsWithoutAccount === 1 ? 'pc_skipped_guests_one' : 'pc_skipped_guests_many',
+          { total: guestsWithoutAccount }
+        )
       );
     }
     if (customers.length > MAX_CUSTOMERS) {
-      toast.error('Only the first 200 customers were added.');
+      toast.error(personalCouponsT('pc_limit_truncated'));
     }
   }, [clients, locale, reservations]);
 
@@ -431,7 +450,7 @@ export default function BulkPersonalCouponsForm({
       setSelected(items.slice(0, MAX_CUSTOMERS));
       setFieldErrors((prev) => ({
         ...prev,
-        customer_ids: 'You can select at most 200 customers.',
+        customer_ids: t('pc_err_max_customers'),
       }));
       return;
     }
@@ -460,27 +479,27 @@ export default function BulkPersonalCouponsForm({
     const uniqueIds = Array.from(new Set(selected.map((customer) => customer.id)));
 
     if (uniqueIds.length < 1) {
-      errors.customer_ids = 'At least one customer is required.';
+      errors.customer_ids = t('pc_err_customer_required');
     } else if (uniqueIds.length > MAX_CUSTOMERS) {
-      errors.customer_ids = 'You can select at most 200 customers.';
+      errors.customer_ids = t('pc_err_max_customers');
     }
 
     const discountValueNumber = Number(discountValue);
     if (!Number.isFinite(discountValueNumber)) {
-      errors.discount_value = 'Discount value is required.';
+      errors.discount_value = t('pc_err_discount_required');
     } else if (discountType === 'percentage' || discountType === 'percent') {
       if (discountValueNumber < 1 || discountValueNumber > 100) {
-        errors.discount_value = 'Percentage discount must be between 1 and 100.';
+        errors.discount_value = t('pc_err_percentage_range');
       }
     } else if (discountValueNumber < 0.01) {
-      errors.discount_value = 'Fixed discount must be at least 0.01.';
+      errors.discount_value = t('pc_err_fixed_min');
     }
 
     if (hasExpiration) {
       if (!expiresAt) {
-        errors.expires_at = 'Expiration date is required when expiration is enabled.';
+        errors.expires_at = t('pc_err_expiry_required');
       } else if (riyadhInstantMs(expiresAt) <= Date.now()) {
-        errors.expires_at = 'Expiration date must be in the future.';
+        errors.expires_at = t('pc_err_expiry_future');
       }
     }
 
@@ -518,22 +537,22 @@ export default function BulkPersonalCouponsForm({
       const data = response.data;
       const issues = collectChannelCounts(data);
       if (!data.success) {
-        toast.error('Some coupons failed to create.');
+        toast.error(t('pc_some_failed'));
       } else if (issues.failed > 0 || issues.skipped > 0) {
-        toast('Coupons created. Some delivery channels were skipped or failed.');
+        toast(t('pc_created_with_issues'));
       } else {
-        toast.success('Personal coupons created and queued.');
+        toast.success(t('pc_created'));
       }
       closeModal();
     } catch (error) {
       const status = (error as { response?: { status?: number } })?.response?.status;
       if (status === 401) {
-        toast.error('Your session expired. Sign in again.');
+        toast.error(t('pc_err_session'));
         await redirectToLogin();
         return;
       }
       if (status === 403) {
-        const message = 'You do not have permission to manage coupons.';
+        const message = t('pc_err_permission');
         setFormError(message);
         toast.error(message);
         return;
@@ -549,11 +568,11 @@ export default function BulkPersonalCouponsForm({
           channels: firstMatchingError(apiErrors, ['notification_channels']),
         });
         setFormError(
-          (error as Error)?.message || 'The given data was invalid.'
+          (error as Error)?.message || t('pc_err_invalid')
         );
         return;
       }
-      const message = (error as Error)?.message || 'Request failed.';
+      const message = (error as Error)?.message || t('pc_err_request');
       setFormError(message);
       toast.error(message);
     } finally {
@@ -569,19 +588,18 @@ export default function BulkPersonalCouponsForm({
           <div className="flex items-center gap-2">
             <PiTicket className="h-5 w-5 text-gray-700" />
             <Title as="h3" className="text-base font-semibold text-gray-900">
-              Personal coupons
+              {t('pc_title')}
             </Title>
           </div>
           <Text className="mt-1 max-w-3xl text-sm text-gray-500">
-            Each code belongs to one customer and cannot be used by anyone else.
-            The customers you opened this from are already added below.
+            {t('pc_description')}
           </Text>
         </div>
         <div className="flex items-center gap-3">
           <Text className="whitespace-nowrap text-sm text-gray-500">
-            Selected: {selected.length} / {MAX_CUSTOMERS}
+            {t('pc_selected', { selected: selected.length, max: MAX_CUSTOMERS })}
           </Text>
-          <Button variant="text" onClick={closeModal} className="shrink-0" disabled={isSubmitting}>
+          <Button variant="text" aria-label={t('pc_close')} onClick={closeModal} className="shrink-0" disabled={isSubmitting}>
             <PiXBold className="h-5 w-5" />
           </Button>
         </div>
@@ -590,32 +608,34 @@ export default function BulkPersonalCouponsForm({
       <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto px-6 py-5">
         <div>
           <label className="mb-1.5 block text-sm font-medium text-gray-900">
-            Customers
+            {t('pc_customers')}
           </label>
           <Select
             isMulti
+            isRtl={locale === 'ar'}
             isLoading={clientsLoading}
             options={listed}
             value={selectedOptions}
             onChange={updateSelected}
             onInputChange={onSearchChange}
             filterOption={() => true}
-            placeholder="Search name, mobile, or email"
+            placeholder={t('pc_search_placeholder')}
+            loadingMessage={() => t('pc_loading')}
             noOptionsMessage={() =>
               clientsError
-                ? 'Could not load customers'
+                ? t('pc_load_error')
                 : searchInput.trim()
-                  ? 'No customers found'
-                  : 'Type to search'
+                  ? t('pc_no_customers')
+                  : t('pc_type_to_search')
             }
             formatOptionLabel={(option, { context }) =>
               context === 'value' ? (
-                option.name
+                option.label
               ) : (
                 <span className="flex flex-col">
-                  <span className="text-sm text-gray-900">{option.name}</span>
+                  <span className="text-sm text-gray-900">{option.label}</span>
                   <span className="text-xs text-gray-500">
-                    {option.mobile || 'No mobile'}
+                    <bdi>{option.mobile || t('pc_no_mobile')}</bdi>
                     {option.email ? ` · ${option.email}` : ''}
                   </span>
                 </span>
@@ -627,13 +647,13 @@ export default function BulkPersonalCouponsForm({
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
             {clientsError ? (
               <Text className="text-sm text-red-500">
-                Could not load customers. The Clients permission is required to search.
+                {t('pc_load_error_permission')}
               </Text>
             ) : (
               <Text className="text-xs text-gray-500">
                 {totalClients > listed.length
-                  ? `Showing ${listed.length} of ${totalClients}`
-                  : 'Search matches name, mobile, and email.'}
+                  ? t('pc_showing', { shown: listed.length, total: totalClients })
+                  : t('pc_search_hint')}
               </Text>
             )}
             {page < lastPage ? (
@@ -644,7 +664,7 @@ export default function BulkPersonalCouponsForm({
                 disabled={clientsLoading}
                 onClick={() => setPage((current) => current + 1)}
               >
-                Load more
+                {t('pc_load_more')}
               </Button>
             ) : null}
           </div>
@@ -653,9 +673,10 @@ export default function BulkPersonalCouponsForm({
           ) : null}
           {wantsPhoneChannel && missingMobile.length > 0 ? (
             <p className="mt-2 text-sm text-amber-700">
-              {missingMobile.length} selected customer
-              {missingMobile.length === 1 ? '' : 's'} have no mobile. SMS and WhatsApp
-              will be skipped for them. The coupon is still created.
+              {t(
+                missingMobile.length === 1 ? 'pc_missing_mobile_one' : 'pc_missing_mobile_many',
+                { total: missingMobile.length }
+              )}
             </p>
           ) : null}
         </div>
@@ -663,7 +684,7 @@ export default function BulkPersonalCouponsForm({
         <div className="grid gap-4 @md:grid-cols-2">
           <fieldset>
             <legend className="mb-1.5 text-sm font-medium text-gray-900">
-              Discount type
+              {t('pc_discount_type')}
             </legend>
             <div className="flex flex-wrap gap-4">
               <label className="flex items-center gap-2 text-sm text-gray-800">
@@ -674,7 +695,7 @@ export default function BulkPersonalCouponsForm({
                   onChange={() => setDiscountType('percentage')}
                   disabled={isSubmitting}
                 />
-                Percentage
+                {t('pc_percentage')}
               </label>
               <label className="flex items-center gap-2 text-sm text-gray-800">
                 <input
@@ -684,7 +705,7 @@ export default function BulkPersonalCouponsForm({
                   onChange={() => setDiscountType('fixed')}
                   disabled={isSubmitting}
                 />
-                Fixed (SAR)
+                {t('pc_fixed')}
               </label>
             </div>
             {fieldErrors.discount_type ? (
@@ -696,7 +717,7 @@ export default function BulkPersonalCouponsForm({
           </fieldset>
           <div>
             <label className="mb-1.5 block text-sm font-medium text-gray-900">
-              Discount value
+              {t('pc_discount_value')}
             </label>
             <Input
               type="number"
@@ -738,16 +759,16 @@ export default function BulkPersonalCouponsForm({
               disabled={isSubmitting}
             />
             <div>
-              <Text className="text-sm font-medium text-gray-900">Expiration</Text>
+              <Text className="text-sm font-medium text-gray-900">{t('pc_expiration')}</Text>
               <Text className="text-xs text-gray-500">
-                Off leaves the coupon without an end date.
+                {t('pc_expiration_hint')}
               </Text>
             </div>
           </div>
           {hasExpiration ? (
             <div>
               <label className="mb-1.5 block text-sm font-medium text-gray-900">
-                Expires at
+                {t('pc_expires_at')}
               </label>
               <ExpiresAtPicker
                 value={expiresAt}
@@ -758,7 +779,7 @@ export default function BulkPersonalCouponsForm({
                 }}
               />
               <Text className="mt-1 text-xs text-gray-500">
-                Saved as Asia/Riyadh (UTC+3).
+                {t('pc_timezone_hint')}
               </Text>
               {fieldErrors.expires_at ? (
                 <p className="mt-1 text-sm text-red-500">{fieldErrors.expires_at}</p>
@@ -769,19 +790,19 @@ export default function BulkPersonalCouponsForm({
 
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium text-gray-900">
-            Delivery channels
+            {t('pc_channels')}
           </legend>
           <Text className="mb-2 text-xs text-gray-500">
-            Optional. Coupons are still created when no channel is selected.
+            {t('pc_channels_hint')}
           </Text>
           <div className="flex flex-wrap gap-4">
             {CHANNELS.map((channel) => (
               <Checkbox
-                key={channel.value}
-                label={channel.label}
-                checked={channels.includes(channel.value)}
+                key={channel}
+                label={t(`pc_channel_${channel}`)}
+                checked={channels.includes(channel)}
                 disabled={isSubmitting}
-                onChange={() => toggleChannel(channel.value)}
+                onChange={() => toggleChannel(channel)}
               />
             ))}
           </div>
@@ -796,7 +817,7 @@ export default function BulkPersonalCouponsForm({
 
         <div>
           <Button type="button" isLoading={isSubmitting} onClick={onSubmit}>
-            Generate & send coupons
+            {t('pc_submit')}
           </Button>
         </div>
       </div>

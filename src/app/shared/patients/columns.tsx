@@ -18,6 +18,7 @@ import { resolveLocalizedNameOrFallback } from '@/utils/resolve-localized-name';
 import { routes } from '@/config/routes';
 import { PiTicket } from 'react-icons/pi';
 import { UiString } from '@/components/ui/ui-string';
+import { personalCouponsT } from '@/app/shared/reservations/bulk-personal-coupons-panel';
 
 interface Columns {
   data: any[];
@@ -105,8 +106,8 @@ export const getColumns = ({
             size="sm"
             content={() =>
               checkedItems.length > 1
-                ? `Personal coupons for ${checkedItems.length} selected`
-                : 'Personal coupon'
+                ? personalCouponsT('pc_for_selected', { total: checkedItems.length })
+                : personalCouponsT('pc_single')
             }
             placement="top"
             color="invert"

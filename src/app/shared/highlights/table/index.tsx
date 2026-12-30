@@ -26,7 +26,8 @@ export default function HighlightsTable({
   getSelectedColumns?: (columns: any[]) => void;
   getSelectedRowKeys?: (keys: any[]) => void;
 }) {
-  const { t } = useTranslation('highlights');
+  const { t, i18n } = useTranslation('highlights');
+  const isAr = Boolean(i18n.language?.startsWith('ar'));
   const { mutate: deleteHighlight } = useDeleteHighlight();
   const { mutate: toggleActive } = useToggleHighlightActive();
 
@@ -66,8 +67,9 @@ export default function HighlightsTable({
         canEdit,
         canDelete,
         t,
+        isAr,
       }),
-    [tableData, handleToggleActive, handleDeleteItem, canEdit, canDelete, t]
+    [tableData, handleToggleActive, handleDeleteItem, canEdit, canDelete, t, isAr]
   );
 
   const { visibleColumns, checkedColumns, setCheckedColumns } =

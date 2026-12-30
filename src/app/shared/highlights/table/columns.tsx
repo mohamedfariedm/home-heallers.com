@@ -21,6 +21,7 @@ type ColumnsParams = {
   canEdit?: boolean;
   canDelete?: boolean;
   t: (key: string, options?: any) => string;
+  isAr?: boolean;
 };
 
 export const getColumns = ({
@@ -29,6 +30,7 @@ export const getColumns = ({
   canEdit = true,
   canDelete = true,
   t,
+  isAr = false,
 }: ColumnsParams) => [
   {
     title: <HeaderCell title={t('highlights_col_highlight')} />,
@@ -38,6 +40,8 @@ export const getColumns = ({
     render: (_: any, row: Highlight) => {
       const titleAr = row.title?.ar || '—';
       const titleEn = row.title?.en || '—';
+      const primaryTitle = isAr ? titleAr : titleEn;
+      const secondaryTitle = isAr ? titleEn : titleAr;
       return (
         <div className="flex items-center gap-3">
           <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-full border border-gray-200 bg-gray-100">
@@ -45,7 +49,7 @@ export const getColumns = ({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={row.cover}
-                alt={titleEn}
+                alt={primaryTitle}
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -56,7 +60,7 @@ export const getColumns = ({
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 font-semibold text-gray-900">
-              <span>{titleEn}</span>
+              <span>{primaryTitle}</span>
               {row.is_pinned && (
                 <Tooltip content={() => t('highlights_pinned')} placement="top">
                   <span className="inline-flex text-amber-500">
@@ -65,8 +69,8 @@ export const getColumns = ({
                 </Tooltip>
               )}
             </div>
-            <span className="text-xs text-gray-500" dir="rtl">
-              {titleAr}
+            <span className="text-xs text-gray-500">
+              <bdi>{secondaryTitle}</bdi>
             </span>
           </div>
         </div>
@@ -150,7 +154,7 @@ export const getColumns = ({
         <Switch
           checked={isActive}
           onChange={() => onToggleActive(row.id)}
-          aria-label="Toggle active status"
+          aria-label={t('highlights_toggle_active')}
         />
       </div>
     ),
@@ -195,7 +199,7 @@ export const getColumns = ({
             <ActionIcon
               size="sm"
               variant="outline"
-              aria-label="Delete Item"
+              aria-label={t('highlights_delete_title')}
               className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
             >
               <TrashIcon className="h-4 w-4" />
