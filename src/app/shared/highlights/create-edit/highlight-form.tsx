@@ -95,7 +95,7 @@ export default function HighlightForm({
       resolveName(c.name) ||
       c.en_name ||
       c.ar_name ||
-      `Country #${c.id}`,
+      t('highlights_form_country_fallback', { id: c.id }),
   }));
 
   const [titleAr, setTitleAr] = useState(initialValues?.title?.ar || '');
@@ -322,7 +322,7 @@ export default function HighlightForm({
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={coverPreview}
-                        alt="Cover preview"
+                        alt={t('highlights_form_cover_alt')}
                         className="h-full w-full object-cover"
                       />
                     </div>

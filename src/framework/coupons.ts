@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient  } from '@tanstack/react-query';
 import client from '@/framework/utils'
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import { routes } from '@/config/routes';
 import type { BulkPersonalCouponRequest } from '@/types/bulk-personal-coupon';
@@ -22,16 +23,17 @@ export const useCreateCoupons = () => {
 
     const queryClient = useQueryClient();
     const { closeModal } = useModal();
+    const { t } = useTranslation('forms');
   
     const {mutate, isPending} = useMutation({
       mutationFn: client.coupons.create,
       onSuccess() {
         queryClient.invalidateQueries({queryKey: [routes.coupons.index]})
-        toast.success('Coupons created successfully')
+        toast.success(t('coupon_form_created'))
         closeModal()
       },
       onError: (error) => {
-        toast.error(`Error ${error?.message}`)
+        toast.error(t('coupon_form_error', { message: error?.message }))
       }
     })
   
@@ -41,15 +43,16 @@ export const useCreateCoupons = () => {
   export const useUpdateCoupons = () => {
     const queryClient = useQueryClient();
     const { closeModal } = useModal();
+    const { t } = useTranslation('forms');
     const {mutate, isPending} = useMutation({
       mutationFn: client.coupons.update,
       onSuccess: () => {
         queryClient.invalidateQueries({queryKey: [routes.coupons.index]})
-        toast.success('Coupons updated successfully')
+        toast.success(t('coupon_form_updated'))
         closeModal()
       },
       onError: (error) => {
-        toast.error(`Error ${error?.message}`)
+        toast.error(t('coupon_form_error', { message: error?.message }))
       }
     })
   
@@ -66,11 +69,12 @@ export const useCreateCoupons = () => {
   export const useDeleteCoupons = () => {
 
     const queryClient = useQueryClient();
+    const { t } = useTranslation('forms');
     return useMutation({
       mutationFn: client.coupons.delete,
       onSuccess: () => queryClient.invalidateQueries({queryKey: [routes.coupons.index]}),
       onError: (error) => {
-        toast.error(`Error ${error?.message}`)
+        toast.error(t('coupon_form_error', { message: error?.message }))
       }
     })
   }

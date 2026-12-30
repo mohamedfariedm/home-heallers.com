@@ -56,10 +56,7 @@ const SCREEN_TABS: {
   { id: 'media', label: 'Media', icon: PiImage },
 ];
 
-const LANGS: { key: OnboardingLang; label: string }[] = [
-  { key: 'ar', label: 'العربية' },
-  { key: 'en', label: 'English' },
-];
+const LANGS: { key: OnboardingLang }[] = [{ key: 'ar' }, { key: 'en' }];
 
 function initialLangState(
   screen: OnboardingScreen | undefined,
@@ -75,10 +72,10 @@ function initialLangState(
 
 export default function ScreenForm({ initialValues }: ScreenFormProps) {
   const router = useRouter();
-  const { t, i18n } = useTranslation('onboarding-screens');
+  const { t } = useTranslation('onboarding-screens');
   const langLabels: Record<OnboardingLang, string> = {
-    ar: 'العربية',
-    en: i18n.language?.startsWith('ar') ? 'الإنجليزية' : 'English',
+    ar: t('tutorial_lang_ar', 'Arabic'),
+    en: t('tutorial_lang_en', 'English'),
   };
   const isEdit = Boolean(initialValues?.id);
   const [activeTab, setActiveTab] = useState(0);
@@ -168,7 +165,8 @@ export default function ScreenForm({ initialValues }: ScreenFormProps) {
       media: false,
     };
 
-    for (const { key, label } of LANGS) {
+    for (const { key } of LANGS) {
+      const label = langLabels[key];
       const l = langs[key];
       if (!l.title.trim()) {
         nextErrors.general = true;
@@ -279,8 +277,8 @@ export default function ScreenForm({ initialValues }: ScreenFormProps) {
           <div>
             <h4 className="text-lg font-bold text-gray-900">
               {isEdit
-                ? t('tutorial_edit', 'Edit Tutorial')
-                : t('tutorial_create', 'Create Tutorial')}
+                ? t('tutorial_edit_title', 'Edit Tutorial')
+                : t('tutorial_create_title', 'Create Tutorial')}
             </h4>
             <p className="mt-0.5 text-xs text-gray-400">
               <UiString value="Fill each tab — save stays available on every step" />
@@ -417,7 +415,10 @@ export default function ScreenForm({ initialValues }: ScreenFormProps) {
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={l.preview}
-                            alt={`${label} preview`}
+                            alt={t('tutorial_preview_alt', {
+                              defaultValue: '{{lang}} preview',
+                              lang: label,
+                            })}
                             className="h-full w-full object-contain"
                           />
                         ) : (
@@ -484,6 +485,7 @@ export default function ScreenForm({ initialValues }: ScreenFormProps) {
                     <PhonePreview
                       key={key}
                       lang={key}
+                      label={langLabels[key]}
                       image={langs[key].preview}
                       title={langs[key].title}
                       description={langs[key].description}

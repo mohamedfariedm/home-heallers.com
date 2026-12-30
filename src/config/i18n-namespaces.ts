@@ -18,6 +18,7 @@ export const I18N_NAMESPACES = [
   'campaigns',
   'referrals',
   'offers-popups',
+  'personal-coupons',
   'pages',
   'tables',
   'forms',

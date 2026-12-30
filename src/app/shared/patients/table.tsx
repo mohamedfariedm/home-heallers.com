@@ -74,6 +74,7 @@ export default function PationtsTable({
   onLoadMore?: () => void;
 }) {
   const { t } = useTranslation('common');
+  const { t: couponsT } = useTranslation('personal-coupons');
   const { t: tf } = useTranslation('forms');
   const { mutate: deletePatient } = useDeletePatients();
   const { openModal } = useModal();
@@ -335,7 +336,7 @@ export default function PationtsTable({
           >
             {canPersonalCoupons && selectedRowKeys.length > 1 ? (
               <Button size="sm" onClick={() => openPersonalCoupons()}>
-                Personal coupons ({selectedRowKeys.length})
+                {couponsT('pc_bulk_button', { total: selectedRowKeys.length })}
               </Button>
             ) : null}
           </TableFooter>

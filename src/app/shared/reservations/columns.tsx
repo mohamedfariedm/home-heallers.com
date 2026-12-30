@@ -2,6 +2,7 @@
 import { HeaderCell } from '@/components/ui/table';
 import { UiString } from '@/components/ui/ui-string';
 import i18n from '@/lib/i18n';
+import { personalCouponsT } from './bulk-personal-coupons-panel';
 import { translateUiString } from '@/utils/translate-ui-string';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/ui/action-icon';
@@ -303,8 +304,8 @@ export const getColumns = ({
               size="sm"
               content={() =>
                 checkedItems.length > 1
-                  ? `Personal coupons for ${checkedItems.length} selected`
-                  : 'Personal coupon'
+                  ? personalCouponsT('pc_for_selected', { total: checkedItems.length })
+                  : personalCouponsT('pc_single')
               }
               placement="top"
               color="invert"

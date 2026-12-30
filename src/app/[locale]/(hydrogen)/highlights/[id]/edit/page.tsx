@@ -24,8 +24,12 @@ export default function EditHighlightPage() {
 
   const { data: highlight, isLoading, error } = useHighlightDetail(id);
 
-  const title = highlight?.title?.en
-    ? t('highlights_edit_title_named', { name: highlight.title.en })
+  const name =
+    params?.locale === 'ar'
+      ? highlight?.title?.ar || highlight?.title?.en
+      : highlight?.title?.en || highlight?.title?.ar;
+  const title = name
+    ? t('highlights_edit_title_named', { name })
     : t('highlights_edit_title');
 
   const shellProps = {
