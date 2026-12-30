@@ -15,6 +15,17 @@ export interface LeadQualityBySourceCampaign {
   link: string;
 }
 
+/** Customer supports — successful leads ÷ all leads, per campaign */
+export interface CostRatioBySourceCampaign {
+  source_campaign: string | null;
+  total_leads: number;
+  success_leads: number;
+  /** Percentage 0–100 scale with 2 decimals */
+  cost_ratio: number;
+  /** Opens the successful leads of the campaign */
+  link: string;
+}
+
 /** Customer supports — qualification answer bucket */
 export interface LeadsQualificationAnswerBucket {
   answer: 'yes' | 'no';
@@ -41,6 +52,8 @@ export interface CustomerSupportStatistics {
     link: string;
   }>;
   lead_quality_by_source_campaign?: LeadQualityBySourceCampaign[];
+  /** Additive — hide if missing */
+  cost_ratio_by_source_campaign?: CostRatioBySourceCampaign[];
   by_leads_qualification?: LeadsQualificationStatItem[];
   by_communication_channel?: Array<{
     communication_channel: string;
