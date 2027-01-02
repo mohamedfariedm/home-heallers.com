@@ -8,6 +8,7 @@ import { Modal } from '@/components/ui/modal';
 import { Title } from '@/components/ui/text';
 import QuillLoader from '@/components/loader/quill-loader';
 import { isAllowedLinkHref } from '@/app/shared/offers/utils';
+import { UiString } from '@/components/ui/ui-string';
 
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   ssr: false,
@@ -86,14 +87,14 @@ export default function RestrictedQuill({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-gray-900">{label}</span>
+        <span className="text-sm font-medium text-gray-900"><UiString value={label} /></span>
         <Button
           type="button"
           size="sm"
           variant="text"
           onClick={() => setPreviewOpen(true)}
         >
-          Preview
+          <UiString value="Preview" />
         </Button>
       </div>
       <QuillEditor
@@ -109,7 +110,7 @@ export default function RestrictedQuill({
         formats={formats}
       />
       <p className="text-xs text-gray-500">
-        Links are saved with rel=&quot;noopener noreferrer nofollow&quot;. Fonts, colours, images and H1 are not allowed.
+        <UiString value="Links are saved with rel=noopener noreferrer nofollow. Fonts, colours, images and H1 are not allowed." />
       </p>
       <Modal isOpen={previewOpen} onClose={() => setPreviewOpen(false)}>
         <div className="p-6">

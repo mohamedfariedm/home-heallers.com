@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import dayjs from 'dayjs';
 import { PiArrowRight } from 'react-icons/pi';
 import cn from '@/utils/class-names';
+import { formatDateTime } from '@/utils/format-date';
+import { UiString } from '@/components/ui/ui-string';
 
 function isDateString(value: unknown): boolean {
   if (!value || typeof value !== 'string') return false;
@@ -27,7 +28,7 @@ function stripHtml(html: string): string {
 function formatPrimitive(value: unknown): string {
   if (value === null || value === undefined || value === '') return '';
   if (isDateString(value)) {
-    return dayjs(String(value)).format('MMM DD, YYYY [at] HH:mm:ss');
+    return formatDateTime(String(value), 'MMM DD, YYYY HH:mm:ss');
   }
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
   if (Array.isArray(value)) {
@@ -198,7 +199,7 @@ function DiffRow({
         <div className="space-y-3">
           <div className="rounded-md bg-red-50 px-3 py-2 dark:bg-red-900/20">
             <div className="mb-1 text-xs font-medium text-red-600 dark:text-red-400">
-              Before
+              <UiString value="Before" />
             </div>
             <ValueDisplay value={oldValue} variant="old" />
           </div>
@@ -207,7 +208,7 @@ function DiffRow({
           </div>
           <div className="rounded-md bg-green-50 px-3 py-2 dark:bg-green-900/20">
             <div className="mb-1 text-xs font-medium text-green-600 dark:text-green-400">
-              After
+              <UiString value="After" />
             </div>
             <ValueDisplay value={newValue} variant="new" />
           </div>
@@ -215,14 +216,18 @@ function DiffRow({
       ) : (
         <div className="flex items-start gap-2">
           <div className="flex-1 rounded-md bg-red-50 px-2 py-1.5 dark:bg-red-900/20">
-            <div className="text-xs text-red-600 dark:text-red-400">Before</div>
+            <div className="text-xs text-red-600 dark:text-red-400">
+              <UiString value="Before" />
+            </div>
             <div className="font-medium text-red-700 dark:text-red-300">
               <ValueDisplay value={oldValue} variant="old" />
             </div>
           </div>
-          <PiArrowRight className="mt-6 h-4 w-4 shrink-0 text-gray-400" />
+          <PiArrowRight className="mt-6 h-4 w-4 shrink-0 text-gray-400 rtl:rotate-180" />
           <div className="flex-1 rounded-md bg-green-50 px-2 py-1.5 dark:bg-green-900/20">
-            <div className="text-xs text-green-600 dark:text-green-400">After</div>
+            <div className="text-xs text-green-600 dark:text-green-400">
+              <UiString value="After" />
+            </div>
             <div className="font-medium text-green-700 dark:text-green-300">
               <ValueDisplay value={newValue} variant="new" />
             </div>
@@ -245,7 +250,7 @@ export function ActivityLogChangeDiff({
   if (changes.length === 0) {
     return (
       <p className="text-sm text-gray-500 dark:text-gray-400">
-        No field-level changes detected.
+        <UiString value="No field-level changes detected." />
       </p>
     );
   }
@@ -253,7 +258,7 @@ export function ActivityLogChangeDiff({
   return (
     <div className="space-y-3">
       <p className="text-xs text-gray-500 dark:text-gray-400">
-        {changes.length} field{changes.length === 1 ? '' : 's'} changed
+        {changes.length} <UiString value={changes.length === 1 ? 'field changed' : 'fields changed'} />
       </p>
       {changes.map(({ key, oldValue, newValue }) => (
         <DiffRow key={key} fieldKey={key} oldValue={oldValue} newValue={newValue} />

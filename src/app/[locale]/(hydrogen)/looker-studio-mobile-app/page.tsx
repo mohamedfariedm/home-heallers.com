@@ -4,8 +4,10 @@ import { useState } from 'react';
 import Spinner from '@/components/ui/spinner';
 import AdminPageShell from '@/components/ui/admin-page-shell';
 import { PiChartBarDuotone } from 'react-icons/pi';
+import { useTranslation } from 'react-i18next';
 
 export default function LookerStudioMobileAppPage() {
+  const { t } = useTranslation('pages');
   const REPORT_ID = '50041049-b351-4769-a0f9-b38ad3736001';
   const PAGE_ID = 'ITnlF';
   const EMBED_URL = `https://datastudio.google.com/embed/reporting/${REPORT_ID}/page/${PAGE_ID}`;
@@ -15,8 +17,8 @@ export default function LookerStudioMobileAppPage() {
 
   return (
     <AdminPageShell
-      title="Looker Studio Mobile App"
-      description="Embedded Looker Studio mobile app analytics"
+      title={t('looker_mobile_title')}
+      description={t('looker_mobile_description')}
       icon={<PiChartBarDuotone />}
       maxWidth="full"
       contentClassName="!py-4"

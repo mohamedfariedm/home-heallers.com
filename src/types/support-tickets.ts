@@ -62,6 +62,34 @@ export interface SupportTicketParticipant extends SupportAgent {
   messages_count: number;
 }
 
+export interface SupportActivityPerson {
+  id: number | null;
+  name: string | null;
+}
+
+/** One action on a ticket (who, what, when). `event` may be newer than this client. */
+export interface SupportTicketActivity {
+  id: number;
+  event: string;
+  actor: { type: 'staff' | 'client' | 'system'; id: number | null; name: string | null };
+  properties: {
+    /** People for assignment events, stage values for `stage_changed`. */
+    from?: SupportActivityPerson | string;
+    to?: SupportActivityPerson | string;
+    auto?: boolean;
+    note?: string;
+    reason?: string;
+    message_id?: number;
+    message_type?: string;
+  };
+  created_at: string | null;
+}
+
+export interface SupportTicketActivitiesPage {
+  activities: SupportTicketActivity[];
+  next_cursor: string | null;
+}
+
 export interface SupportTicketLastMessage {
   id: number;
   type: SupportMessageType;
@@ -69,6 +97,56 @@ export interface SupportTicketLastMessage {
   sender_type: SupportSenderType;
   is_deleted: boolean;
   at: string;
+}
+
+/** A record the customer had selected when they opened the chat. `name` is null if it was deleted. */
+export interface SupportContextEntity {
+  id: number;
+  name: string | null;
+}
+
+export interface SupportContextReservation {
+  id: number;
+  exists: boolean;
+  status: string | null;
+  payment_status: string | null;
+  payment_method: string | null;
+  total_amount: string | number | null;
+  created_at: string | null;
+}
+
+export interface SupportContextDevice {
+  platform?: 'android' | 'ios';
+  app_version?: string;
+  app_build?: number;
+  os_version?: string;
+  device_model?: string;
+}
+
+/**
+ * Where the customer was when they opened the chat. `screen`, `extra` and `page_url`
+ * come from the customer's device: render as plain text only.
+ */
+export interface SupportTicketContext {
+  id: number;
+  is_origin: boolean;
+  channel: SupportChannel | null;
+  screen: string | null;
+  screen_label: string | null;
+  action: string | null;
+  action_label: string | null;
+  entry_point: string | null;
+  entry_point_label: string | null;
+  category: SupportContextEntity | null;
+  service: SupportContextEntity | null;
+  package: SupportContextEntity | null;
+  doctor: SupportContextEntity | null;
+  city: SupportContextEntity | null;
+  reservation: SupportContextReservation | null;
+  extra: Record<string, string | number | boolean> | null;
+  page_url: string | null;
+  device: SupportContextDevice | null;
+  at: string | null;
 }
 
 export interface SupportTicket {
@@ -89,6 +167,8 @@ export interface SupportTicket {
   related?: SupportTicketRelated | null;
   assignee: SupportAgent | null;
   assigned_at: string | null;
+  /** Whether the current user may hand this ticket over. REST only: never in realtime payloads. */
+  can_assign?: boolean;
   participants?: SupportTicketParticipant[];
   close_requested: boolean;
   close_requested_at: string | null;
@@ -103,6 +183,12 @@ export interface SupportTicket {
   created_at: string;
   updated_at: string;
   last_message: SupportTicketLastMessage | null;
+  /** Where the ticket was opened from (origin visit). Null for tickets created before this field. */
+  context?: SupportTicketContext | null;
+  /** The customer's most recent visit; same `id` as `context` until they come back. */
+  latest_context?: SupportTicketContext | null;
+  /** GET {id} only: every visit, oldest first (max 50). Not sent over realtime. */
+  context_history?: SupportTicketContext[];
 }
 
 export interface SupportMessage {

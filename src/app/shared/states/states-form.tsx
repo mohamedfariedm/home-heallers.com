@@ -1,5 +1,7 @@
 'use client';
 
+import { useUiString } from '@/hooks/use-ui-string';
+
 import { useEffect, useState } from 'react';
 import { PiMapTrifold, PiMapPin, PiXBold } from 'react-icons/pi';
 import { SubmitHandler, type FieldErrors } from 'react-hook-form';
@@ -24,6 +26,7 @@ import {
   statesFormSchema,
 } from '@/utils/validators/states-form.schema';
 import { useCities } from '@/framework/cities';
+import { UiString } from '@/components/ui/ui-string';
 
 type StateTabId = 'general' | 'details';
 
@@ -58,6 +61,7 @@ export default function CreateOrUpdateState({
 }: {
   initValues?: any;
 }) {
+  const ui = useUiString();
   const { closeModal } = useModal();
   const { mutate: createCity, isPending: isCreating } = useCreatState();
   const { mutate: updateCity, isPending: isUpdating } = useUpdateState();
@@ -154,10 +158,10 @@ export default function CreateOrUpdateState({
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    {initValues ? 'Update State' : 'Create State'}
+                    <UiString value={initValues ? 'Update State' : 'Create State'} />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>
@@ -206,7 +210,7 @@ export default function CreateOrUpdateState({
                     description="City assignment and publish status"
                   >
                     <div>
-                      <label className="text-sm text-gray-700">City</label>
+                      <label className="text-sm text-gray-700"><UiString value="City" /></label>
                       <Select
                         options={cityData?.data?.map((country: any) => ({
                           value: country.id,
@@ -221,26 +225,30 @@ export default function CreateOrUpdateState({
                         styles={{
                           menuPortal: (base) => ({ ...base, zIndex: 9999 }),
                         }}
-                        placeholder="Select city"
+                        placeholder={ui('Select city')}
                       />
                       {errors.city_id && (
                         <p className="text-sm text-red-500">
-                          {errors.city_id.message}
+                          <UiString value={errors.city_id.message || ''} />
                         </p>
                       )}
                     </div>
                     <div>
-                      <label className="text-sm text-gray-700">Status</label>
+                      <label className="text-sm text-gray-700"><UiString value="Status" /></label>
                       <select
                         {...register('status')}
                         className="w-full rounded-lg border border-gray-300 p-2"
                       >
-                        <option value="Published">Published</option>
-                        <option value="Draft">Draft</option>
+                        <option value="Published">
+                          <UiString value="Published" />
+                        </option>
+                        <option value="Draft">
+                          <UiString value="Draft" />
+                        </option>
                       </select>
                       {errors.status && (
                         <p className="text-sm text-red-500">
-                          {errors.status.message}
+                          <UiString value={errors.status.message || ''} />
                         </p>
                       )}
                     </div>

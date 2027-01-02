@@ -1,6 +1,7 @@
 'use client';
 
 import { Badge } from '@/components/ui/badge';
+import { UiString } from '@/components/ui/ui-string';
 
 const STATUS_STYLES: Record<string, string> = {
   draft: 'bg-gray-100 text-gray-700',
@@ -20,7 +21,7 @@ export default function TargetStatusBadge({ status }: { status?: string }) {
   const key = (status || '').toLowerCase();
   return (
     <Badge className={STATUS_STYLES[key] || 'bg-gray-100 text-gray-700'}>
-      {STATUS_LABELS[key] || status || '—'}
+      {STATUS_LABELS[key] ? <UiString value={STATUS_LABELS[key]} /> : status || '—'}
     </Badge>
   );
 }
@@ -39,12 +40,18 @@ export function formatMoney(value?: number | null) {
 }
 
 export function doctorDisplayName(doctor?: any, fallbackId?: number | string) {
-  if (!doctor) return fallbackId != null ? `Doctor #${fallbackId}` : '—';
+  const preferAr =
+    typeof document !== 'undefined' &&
+    (document.documentElement.lang === 'ar' ||
+      window.location.pathname.startsWith('/ar'));
+  const doctorLabel = preferAr ? 'طبيب' : 'Doctor';
+  if (!doctor) return fallbackId != null ? `${doctorLabel} #${fallbackId}` : '—';
   return (
+    (preferAr ? doctor?.name?.ar : doctor?.name?.en) ||
     doctor?.name?.en ||
     doctor?.name?.ar ||
     doctor?.name ||
     doctor?.email ||
-    `Doctor #${doctor?.id ?? fallbackId}`
+    `${doctorLabel} #${doctor?.id ?? fallbackId}`
   );
 }

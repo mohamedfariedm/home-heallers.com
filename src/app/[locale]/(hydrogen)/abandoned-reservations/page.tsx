@@ -5,6 +5,7 @@ import Spinner from '@/components/ui/spinner';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import ReservationsTable from '@/app/shared/reservations/table';
+import CustomerLookupSearch from '@/app/shared/customer-lookup/customer-lookup-search';
 import { useReservations } from '@/framework/reservations';
 import CreateOrUpdateReservation from '@/app/shared/reservations/reservations-form';
 import ReservationStatistics from '@/app/shared/reservations/reservation-statistics';
@@ -12,22 +13,18 @@ import { usePermissions } from '@/context/PermissionsContext';
 import { resolveReservationsPermissions } from '@/app/shared/reservations/permissions';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
 import { ensureDefaultDateParams } from '@/utils/default-date-range';
-
-const pageHeader = {
-  title: 'Abandoned Reservations',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'Abandoned Reservations',
-    },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function AbandonedReservationsTablePage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('abandoned_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('abandoned_title') },
+    ],
+  };
   const { permissions } = usePermissions();
   const reservationPermissions = resolveReservationsPermissions(permissions);
   const canManageCoupons = permissions.includes('coupons');
@@ -52,12 +49,12 @@ export default function AbandonedReservationsTablePage() {
     <>
       {!reservationPermissions.view ? (
         <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-          You do not have permission to view this page.
+          {t('no_permission')}
         </div>
       ) : (
       <TableLayout
         title={pageHeader.title}
-        description="Follow up on incomplete reservation attempts"
+        description={t('abandoned_description')}
         icon={<IoWarningOutline />}
         breadcrumb={pageHeader.breadcrumb}
         data={{
@@ -70,7 +67,7 @@ export default function AbandonedReservationsTablePage() {
         }}
         fileName="abandoned-reservations"
         header="Client,Created At"
-        createName={reservationPermissions.create ? 'Create Reservation' : undefined}
+        createName={reservationPermissions.create ? t('reservations_create') : undefined}
         createElementButton={
           reservationPermissions.create ? <CreateOrUpdateReservation /> : undefined
         }
@@ -82,6 +79,7 @@ export default function AbandonedReservationsTablePage() {
       >
 
 
+        <CustomerLookupSearch className="mb-6" />
         {isLoading ? (
           <div className="m-auto">
             <Spinner size="lg" />

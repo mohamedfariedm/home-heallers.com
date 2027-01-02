@@ -7,8 +7,11 @@ import { Button } from '@/components/ui/button';
 import { PiTrashDuotone } from 'react-icons/pi';
 import { useCenters } from '@/framework/centers';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
+import { useUiString } from '@/hooks/use-ui-string';
+import { ClearFiltersLabel } from '@/components/ui/clear-filters-label';
 
 export default function B2bSessionsFilterElement() {
+  const ui = useUiString();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: centersData } = useCenters('b2b_ready=1&limit=500');
@@ -78,7 +81,7 @@ export default function B2bSessionsFilterElement() {
         }}
         className="h-9 rounded-lg border border-gray-200 px-2 text-sm"
       >
-        <option value="">All centers</option>
+        <option value="">{ui('All centers')}</option>
         {centers.map((c: any) => (
           <option key={c.id} value={c.id}>
             {c.code ? `${c.code} — ` : ''}
@@ -87,7 +90,7 @@ export default function B2bSessionsFilterElement() {
         ))}
       </select>
       <Input
-        placeholder="Patient / client ID"
+        placeholder={ui('Patient / client ID')}
         value={clientId}
         onChange={(e) => setClientId(e.target.value)}
         onBlur={() => apply()}
@@ -122,9 +125,9 @@ export default function B2bSessionsFilterElement() {
         }}
         className="h-9 rounded-lg border border-gray-200 px-2 text-sm"
       >
-        <option value="">Verified: All</option>
-        <option value="1">Verified</option>
-        <option value="0">Unverified</option>
+        <option value="">{ui('Verified: All')}</option>
+        <option value="1">{ui('Verified')}</option>
+        <option value="0">{ui('Unverified')}</option>
       </select>
       <select
         value={billingStatus}
@@ -134,15 +137,13 @@ export default function B2bSessionsFilterElement() {
         }}
         className="h-9 rounded-lg border border-gray-200 px-2 text-sm"
       >
-        <option value="">Billing: All</option>
-        <option value="unbilled">Unbilled</option>
-        <option value="invoiced">Invoiced</option>
-        <option value="credited">Credited</option>
+        <option value="">{ui('Billing: All')}</option>
+        <option value="unbilled">{ui('Unbilled')}</option>
+        <option value="invoiced">{ui('Invoiced')}</option>
+        <option value="credited">{ui('Credited')}</option>
       </select>
       <Button size="sm" variant="flat" onClick={clearAll} className="h-9">
-        <PiTrashDuotone className="me-1 h-4 w-4" />
-        Clear
-      </Button>
+        <PiTrashDuotone className="me-1 h-4 w-4" /><ClearFiltersLabel /></Button>
     </div>
   );
 }

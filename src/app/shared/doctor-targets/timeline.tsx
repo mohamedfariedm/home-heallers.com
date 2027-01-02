@@ -6,6 +6,8 @@ import { Text, Title } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { useDoctorTargetTimeline } from '@/framework/doctor-targets';
 import { formatAchievement, formatMoney } from './status-badge';
+import { UiString } from '@/components/ui/ui-string';
+import { useUiString } from '@/hooks/use-ui-string';
 
 type TimelineEvent = {
   type?: string;
@@ -110,9 +112,9 @@ function formatPropertyValue(key: string, value: unknown): string {
   return String(value);
 }
 
-function actorLabel(event: TimelineEvent) {
-  if (event.actor_id == null && !event.actor_type) return 'System';
-  const model = (event.actor_type || '').split('\\').pop() || 'Actor';
+function actorLabel(event: TimelineEvent, ui: (value: string) => string) {
+  if (event.actor_id == null && !event.actor_type) return ui('System');
+  const model = (event.actor_type || '').split('\\').pop() || ui('Actor');
   if (event.actor_id == null) return model;
   return `${model} #${event.actor_id}`;
 }
@@ -138,7 +140,7 @@ function EventProperties({ properties }: { properties: TimelineEvent['properties
       {entries.map(([key, value]) => (
         <div key={key}>
           <dt className="text-[11px] uppercase tracking-wide text-gray-500">
-            {humanizeKey(key)}
+            <UiString value={humanizeKey(key)} />
           </dt>
           <dd className="text-sm text-gray-800 dark:text-gray-200">
             {formatPropertyValue(key, value)}
@@ -154,6 +156,7 @@ export default function TargetTimeline({
 }: {
   targetId: number | string;
 }) {
+  const ui = useUiString();
   const { data, isLoading, isError, error } = useDoctorTargetTimeline(targetId);
 
   const events: TimelineEvent[] = Array.isArray(data?.data)
@@ -165,7 +168,7 @@ export default function TargetTimeline({
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-900">
       <Title as="h3" className="mb-4 text-base font-semibold">
-        Timeline
+        <UiString value="Timeline" />
       </Title>
 
       {isLoading ? (
@@ -174,10 +177,12 @@ export default function TargetTimeline({
         </div>
       ) : isError ? (
         <Text className="text-sm text-red-600">
-          {(error as Error)?.message || 'Failed to load timeline'}
+          {(error as Error)?.message || ui('Failed to load timeline')}
         </Text>
       ) : events.length === 0 ? (
-        <Text className="text-sm text-gray-500">No lifecycle events yet.</Text>
+        <Text className="text-sm text-gray-500">
+          <UiString value="No lifecycle events yet." />
+        </Text>
       ) : (
         <ol className="relative space-y-5 border-s border-gray-200 ps-5 dark:border-gray-700">
           {events.map((event, index) => {
@@ -195,14 +200,16 @@ export default function TargetTimeline({
                   className={`absolute -start-1.5 mt-1.5 h-3 w-3 rounded-full border border-white dark:border-gray-900 ${style.dot}`}
                 />
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge className={style.badge}>{event?.type || 'Event'}</Badge>
+                  <Badge className={style.badge}>
+                    <UiString value={event?.type || 'Event'} />
+                  </Badge>
                   <Text className="text-xs text-gray-500">
                     {event?.timestamp || event?.created_at
                       ? formatDateValue(
                           String(event.timestamp || event.created_at)
                         )
                       : '—'}
-                    {` · ${actorLabel(event)}`}
+                    {` · ${actorLabel(event, ui)}`}
                   </Text>
                 </div>
                 <EventProperties properties={event?.properties} />

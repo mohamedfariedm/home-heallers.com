@@ -1,5 +1,6 @@
 {
   "title": "B2B Invoices",
+  "page_description": "Issue and manage contract invoices for B2B centers",
   "breadcrumb_home": "Home",
   "no_permission": "You do not have permission to view this page (`b2b.invoices.issue`).",
   "issue_invoice": "Issue invoice",

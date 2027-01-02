@@ -1,7 +1,10 @@
+'use client';
+
 import { ForwardedRef, forwardRef } from 'react';
 import cn from '@/utils/class-names';
 import { DropzoneRootProps, DropzoneInputProps } from 'react-dropzone';
 import UploadIcon from '../shape/upload';
+import { UiString } from '@/components/ui/ui-string';
 
 const inputClasses = {
   base: 'p-5 md:ps-10 relative border rounded-xl cursor-pointer duration-75 ease-in-out focus:ring',
@@ -182,10 +185,10 @@ function Upload(
           {placeholderText || (
             <div className="@5xl::ps-10 pt-2 text-center @2xl:ps-5 @2xl:text-left">
               <h5 className="mb-2 text-sm font-bold text-gray-900 @2xl:text-base @3xl:mb-3 @3xl:text-lg">
-                Drop or select file
+                <UiString value="Drop or select file" />
               </h5>
               <p className="text-sm leading-relaxed text-gray-900">
-                Drop files here or click{' '}
+                <UiString value="Drop files here or click" />{' '}
                 <span
                   className={cn(
                     'font-semibold underline hover:no-underline',
@@ -193,9 +196,9 @@ function Upload(
                     props.disabled && '!text-gray-500'
                   )}
                 >
-                  browse
+                  <UiString value="browse" />
                 </span>{' '}
-                thorough your machine
+                <UiString value="thorough your machine" />
               </p>
             </div>
           )}

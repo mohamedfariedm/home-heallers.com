@@ -18,6 +18,7 @@ import { useModal } from '@/app/shared/modal-views/use-modal';
 import CreateOrUpdateCustomerSupport from '@/app/shared/customer-suport/suport-form';
 import { PiGlobe, PiPlusBold } from 'react-icons/pi';
 import KanbanFilters from '@/app/shared/customer-suport/kanban-filters';
+import { UiString } from '@/components/ui/ui-string';
 import KanbanStatisticsCards from '@/app/shared/customer-suport/kanban-statistics-cards';
 import ExportButton from '@/app/shared/export-button';
 import { usePermissions } from '@/context/PermissionsContext';
@@ -39,6 +40,10 @@ import {
   ensureDefaultDateParams,
 } from '@/utils/default-date-range';
 import cn from '@/utils/class-names';
+import CustomerSupportViewTabs, {
+  useCustomerSupportView,
+} from '@/app/shared/customer-suport/view-switcher';
+import NeverFollowedUpView from '@/app/shared/customer-suport/never-followed-up-view';
 import { useSession } from 'next-auth/react';
 import {
   isAdminRole,
@@ -66,7 +71,7 @@ const parseSafePage = (value: string | null): number => {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
 };
 
-export default function CustomerSupportsOperationKanbanPage() {
+function CustomerSupportsSeoKanbanView() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { openModal } = useModal();
@@ -310,8 +315,10 @@ export default function CustomerSupportsOperationKanbanPage() {
       icon={<PiGlobe />}
       breadcrumb={pageHeader.breadcrumb}
       maxWidth="full"
+      wrapActions
       actions={
         <>
+          <CustomerSupportViewTabs views={['kanban', 'never_followed_up']} />
           {kanbanPermissions.filter && (
             <KanbanFilters
               onFilterChange={handleFilterChange}
@@ -347,7 +354,7 @@ export default function CustomerSupportsOperationKanbanPage() {
               className={cn(adminPrimaryButtonClass, 'w-full @lg:w-auto')}
             >
               <PiPlusBold className="me-1.5 h-[17px] w-[17px]" />
-              Create New Customer Support
+              <UiString value="Create New Customer Support" />
             </Button>
           )}
         </>
@@ -401,4 +408,22 @@ export default function CustomerSupportsOperationKanbanPage() {
       )}
     </AdminPageShell>
   );
+}
+
+export default function CustomerSupportsSeoKanbanPage() {
+  const view = useCustomerSupportView();
+
+  if (view === 'never_followed_up') {
+    return (
+      <NeverFollowedUpView
+        type={KANBAN_TYPE}
+        title={pageHeader.title}
+        description={pageHeader.description}
+        icon={<PiGlobe />}
+        breadcrumb={pageHeader.breadcrumb}
+      />
+    );
+  }
+
+  return <CustomerSupportsSeoKanbanView />;
 }

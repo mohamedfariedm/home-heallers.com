@@ -108,24 +108,24 @@ export default function SessionsStatistics({ data, className }: SessionsStatisti
         <div className="mt-6 border-t border-gray-100 pt-6 dark:border-gray-700">
           <div className="grid grid-cols-2 gap-4">
             <div className="text-center">
-              <p className="text-xs text-gray-500">Most Common</p>
+              <p className="text-xs text-gray-500">{t('stats_most_common', 'Most Common')}</p>
               <p className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
                 {sortedData.reduce((max, item) => 
                   item.reservations_count > max.reservations_count ? item : max
-                ).sessions_count} sessions
+                ).sessions_count} {t('stats_sessions_word', 'sessions')}
               </p>
               <p className="text-xs text-gray-400">
                 {sortedData.reduce((max, item) => 
                   item.reservations_count > max.reservations_count ? item : max
-                ).reservations_count} reservations
+                ).reservations_count} {t('stats_reservations_word', 'reservations')}
               </p>
             </div>
             <div className="text-center">
-              <p className="text-xs text-gray-500">Average Sessions</p>
+              <p className="text-xs text-gray-500">{t('stats_average_sessions', 'Average Sessions')}</p>
               <p className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
                 {(data.total_sessions / data.total_reservations).toFixed(1)}
               </p>
-              <p className="text-xs text-gray-400">per reservation</p>
+              <p className="text-xs text-gray-400">{t('stats_per_reservation', 'per reservation')}</p>
             </div>
           </div>
         </div>

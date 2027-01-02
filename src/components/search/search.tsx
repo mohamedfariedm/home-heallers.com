@@ -17,19 +17,24 @@ import {
 } from 'react-icons/pi';
 import cn from '@/utils/class-names';
 import { menuItemsHaydrogen } from '@/layouts/hydrogen/menu-items';
+import { useTranslation } from 'react-i18next';
 // import { pageLinks } from './page-links.data';
 
 function SearchBox({ onClose }: { onClose?: () => void }) {
+  const { t } = useTranslation('common');
+  const { t: menuT } = useTranslation('menu');
   const inputRef = useRef(null);
   const [searchText, setSearchText] = useState('');
 
   let menuItemsFiltered = menuItemsHaydrogen;
   if (searchText.length > 0) {
+    const query = searchText.toLowerCase();
     menuItemsFiltered = menuItemsHaydrogen.filter((item: any) => {
-      const label = item.name;
+      const english = String(item.name ?? '');
+      const translated = menuT(english, { defaultValue: english });
       return (
-        label.match(searchText.toLowerCase()) ||
-        (label.toLowerCase().match(searchText.toLowerCase()) && label)
+        english.toLowerCase().includes(query) ||
+        translated.toLowerCase().includes(query)
       );
     });
   }
@@ -53,7 +58,7 @@ function SearchBox({ onClose }: { onClose?: () => void }) {
           value={searchText}
           ref={inputRef}
           onChange={(e) => setSearchText(() => e.target.value)}
-          placeholder="Search here"
+          placeholder={t('shared_search_here')}
           className="flex-1 [&_input]:rounded-xl [&_input]:focus:ring-[#143087]/20"
           prefix={
             <PiMagnifyingGlassBold className="h-[18px] w-[18px] text-gray-600" />
@@ -69,7 +74,7 @@ function SearchBox({ onClose }: { onClose?: () => void }) {
                   setSearchText(() => '');
                 }}
               >
-                Clear
+                {t('shared_clear')}
               </Button>
             )
           }
@@ -90,7 +95,7 @@ function SearchBox({ onClose }: { onClose?: () => void }) {
             <Empty
               className="scale-75"
               image={<SearchNotFoundIcon />}
-              text="No Result Found"
+              text={t('shared_no_result')}
               textClassName="text-xl"
             />
           ) : (
@@ -98,7 +103,7 @@ function SearchBox({ onClose }: { onClose?: () => void }) {
               as="h6"
               className="mb-5 px-3 font-semibold dark:text-gray-700"
             >
-              Quick Page Links
+              {t('shared_quick_links')}
             </Title>
           )}
         </>
@@ -117,7 +122,7 @@ function SearchBox({ onClose }: { onClose?: () => void }) {
 
                   <span className="ms-3 grid gap-0.5">
                     <span className="font-medium capitalize text-gray-900 dark:text-gray-700">
-                      {item.name}
+                      {menuT(item.name, { defaultValue: item.name })}
                     </span>
                     <span className="text-gray-500">
                       {item?.href as string}
@@ -132,7 +137,7 @@ function SearchBox({ onClose }: { onClose?: () => void }) {
                     index !== 0 && 'mt-6 4xl:mt-7'
                   )}
                 >
-                  {item.name}
+                  {menuT(item.name, { defaultValue: item.name })}
                 </Title>
               )}
             </Fragment>
@@ -150,6 +155,7 @@ export default function SearchWidget({
   className?: string;
   icon?: React.ReactNode;
 }) {
+  const { t } = useTranslation('common');
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -181,7 +187,7 @@ export default function SearchWidget({
           <PiMagnifyingGlassBold className="magnifying-glass me-2 h-[18px] w-[18px]" />
         )}
         <span className="placeholder-text hidden text-sm text-gray-600 group-hover:text-gray-900 xl:inline-flex">
-          Type what you are looking for...
+          {t('shared_search_prompt')}
         </span>
         <span className="search-command ms-auto hidden items-center text-sm text-gray-600 lg:flex lg:rounded-md lg:bg-gray-200/70 lg:px-1.5 lg:py-1 lg:text-xs lg:font-semibold xl:justify-normal">
           <PiCommand strokeWidth={1.3} className="h-[15px] w-[15px]" />K

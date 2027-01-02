@@ -17,7 +17,7 @@ import {
   useSupportTicketsAgents,
 } from '@/framework/support-tickets';
 import type { SupportTicket } from '@/types/support-tickets';
-import type { SupportTicketsPermissions } from '../permissions';
+import { canAssignTicket, type SupportTicketsPermissions } from '../permissions';
 import { stageLabel } from '../utils';
 
 interface Props {
@@ -32,12 +32,16 @@ export default function TicketHeaderActions({ ticket, access, currentUserId }: P
   const { t } = useTranslation();
   const [closeOpen, setCloseOpen] = useState(false);
   const [note, setNote] = useState('');
+  const [takeOverOpen, setTakeOverOpen] = useState(false);
+  const [handOverTo, setHandOverTo] = useState<{ id: number; name: string } | null>(null);
+  const [handOverNote, setHandOverNote] = useState('');
 
   const isOpen = ticket.status === 'open';
   const assignedToMe =
     ticket.assignee && currentUserId != null && String(ticket.assignee.id) === String(currentUserId);
 
-  const { data: agents = [] } = useSupportTicketsAgents(access.assign && isOpen);
+  const canAssign = canAssignTicket(ticket, access);
+  const { data: agents = [] } = useSupportTicketsAgents(canAssign && isOpen);
 
   const claim = useClaimSupportTicket({ success: t('st_claimed'), error: t('st_action_error') });
   const assign = useAssignSupportTicket({ success: t('st_assigned'), error: t('st_action_error') });
@@ -63,7 +67,8 @@ export default function TicketHeaderActions({ ticket, access, currentUserId }: P
   }));
 
   const agentOptions = [
-    { value: UNASSIGNED, name: t('st_unassigned') },
+    // Leaving a ticket without an owner needs the assign permission.
+    ...(access.assign ? [{ value: UNASSIGNED, name: t('st_unassigned') }] : []),
     ...agents.map((agent) => ({
       value: String(agent.id),
       name: `${agent.name} (${agent.open_assigned_count})`,
@@ -80,6 +85,25 @@ export default function TicketHeaderActions({ ticket, access, currentUserId }: P
     }
   };
 
+  const handleTakeOver = async () => {
+    try {
+      await claim.mutateAsync(ticket.id);
+      setTakeOverOpen(false);
+    } catch {
+      // toast handled in hook
+    }
+  };
+
+  const handleHandOver = async () => {
+    if (!handOverTo) return;
+    try {
+      await assign.mutateAsync({ id: ticket.id, userId: handOverTo.id, note: handOverNote.trim() || undefined });
+      setHandOverTo(null);
+    } catch {
+      // toast handled in hook
+    }
+  };
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       {!assignedToMe && (
@@ -87,14 +111,14 @@ export default function TicketHeaderActions({ ticket, access, currentUserId }: P
           variant="outline"
           size="sm"
           isLoading={claim.isPending}
-          onClick={() => claim.mutate(ticket.id)}
+          onClick={() => (ticket.assignee ? setTakeOverOpen(true) : claim.mutate(ticket.id))}
         >
           <PiHandGrabbingBold className="me-1 h-4 w-4" />
-          {t('st_claim')}
+          {t(ticket.assignee ? 'st_take_over' : 'st_claim')}
         </Button>
       )}
 
-      {access.assign && (
+      {canAssign && (
         <SelectBox
           className="w-56"
           size="sm"
@@ -109,7 +133,14 @@ export default function TicketHeaderActions({ ticket, access, currentUserId }: P
           onChange={(opt: any) => {
             const userId = opt?.value === UNASSIGNED ? null : Number(opt?.value);
             if ((ticket.assignee?.id ?? null) === userId) return;
-            assign.mutate({ id: ticket.id, userId });
+            if (userId === null || String(userId) === String(currentUserId)) {
+              assign.mutate({ id: ticket.id, userId });
+              return;
+            }
+            const agent = agents.find((a) => a.id === userId);
+            if (!agent) return;
+            setHandOverNote('');
+            setHandOverTo({ id: agent.id, name: agent.name });
           }}
         />
       )}
@@ -144,6 +175,49 @@ export default function TicketHeaderActions({ ticket, access, currentUserId }: P
           {t('st_close_ticket')}
         </Button>
       )}
+
+      <Modal isOpen={takeOverOpen} onClose={() => setTakeOverOpen(false)}>
+        <div className="space-y-4 p-6">
+          <Title as="h3" className="text-lg font-semibold">
+            {t('st_take_over')}
+          </Title>
+          <Text className="text-sm text-gray-600">
+            {t('st_take_over_confirm', { name: ticket.assignee?.name ?? '' })}
+          </Text>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setTakeOverOpen(false)}>
+              {t('st_cancel')}
+            </Button>
+            <Button isLoading={claim.isPending} onClick={handleTakeOver}>
+              {t('st_take_over')}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal isOpen={handOverTo !== null} onClose={() => setHandOverTo(null)}>
+        <div className="space-y-4 p-6">
+          <Title as="h3" className="text-lg font-semibold">
+            {t('st_assign_to')} {handOverTo?.name}
+          </Title>
+          <Textarea
+            label={t('st_assign_note')}
+            helperText={t('st_assign_note_hint')}
+            value={handOverNote}
+            maxLength={500}
+            onChange={(e) => setHandOverNote(e.target.value)}
+            rows={3}
+          />
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setHandOverTo(null)}>
+              {t('st_cancel')}
+            </Button>
+            <Button isLoading={assign.isPending} onClick={handleHandOver}>
+              {t('st_assign_confirm')}
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       <Modal isOpen={closeOpen} onClose={() => setCloseOpen(false)}>
         <div className="space-y-4 p-6">

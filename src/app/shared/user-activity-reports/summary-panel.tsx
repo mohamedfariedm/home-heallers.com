@@ -21,6 +21,7 @@ import {
   buildUserActivityPathFromApiLink,
   formatLeadStatusLabel,
   formatSourceCampaignLabel,
+  formatUserActivityEventLabel,
   formatUserActivityLogName,
   isLeadFilterLinkActive,
 } from '@/utils/user-activity-query';
@@ -135,10 +136,7 @@ export default function UserActivitySummaryPanel({
         title="By Event"
         items={(summary.by_event ?? []).map((item, index) => ({
           key: `${String(item.event)}-${index}`,
-          label:
-            item.event == null || item.event === ''
-              ? 'Uncategorized'
-              : String(item.event),
+          label: formatUserActivityEventLabel(item.event),
           count: item.count,
           href: buildUserActivityPathFromApiLink(locale, item.link, user.id),
         }))}

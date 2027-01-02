@@ -8,27 +8,28 @@ import { usePackage } from '@/framework/packages';
 import { usePermissions } from '@/context/PermissionsContext';
 import { resolveOffersPermissions } from '@/app/shared/offers/permissions';
 import { routes } from '@/config/routes';
-
-const pageHeader = {
-  title: 'New Offer',
-  breadcrumb: [
-    { href: '/', name: 'Home' },
-    { href: routes.offers.index, name: 'Offers' },
-    { name: 'Create' },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function CreateOfferPage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
   const duplicateFrom = searchParams.get('duplicateFrom');
   const { permissions } = usePermissions();
   const access = resolveOffersPermissions(permissions);
   const { data, isLoading } = usePackage(duplicateFrom || undefined, Boolean(duplicateFrom));
+  const pageHeader = {
+    title: t('offers_new_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { href: routes.offers.index, name: t('offers_title') },
+      { name: t('offers_create') },
+    ],
+  };
 
   if (!access.create) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600">
-        You don&apos;t have permission to create offers.
+        {t('offers_no_create_permission')}
       </div>
     );
   }

@@ -17,6 +17,7 @@ import { canEditReservationWithPermission } from '@/app/shared/reservations/rese
 import { ReservationViewContent } from '@/app/shared/reservations/reservation-view-modal';
 import { resolveReservationsPermissions } from '@/app/shared/reservations/permissions';
 import { usePermissions } from '@/context/PermissionsContext';
+import { UiString } from '@/components/ui/ui-string';
 import toast from 'react-hot-toast';
 
 interface KanbanCardModalProps {
@@ -238,7 +239,7 @@ export default function KanbanCardModal({
                     className="flex items-center gap-2 text-[#143087] transition-colors hover:text-[#0F2466]"
                   >
                     <PiXBold className="h-4 w-4 rotate-45" />
-                    <span>Back to Reservations List</span>
+                    <span><UiString value="Back to Reservations List" /></span>
                   </button>
                   <div className="overflow-hidden rounded-xl border border-gray-200 bg-gray-50/50 p-2 dark:border-gray-700 dark:bg-gray-100/50">
                     <ReservationViewContent
@@ -259,7 +260,7 @@ export default function KanbanCardModal({
                       className="flex items-center gap-2 text-[#143087] transition-colors hover:text-[#0F2466]"
                     >
                       <PiXBold className="h-4 w-4 rotate-45" />
-                      <span>Back to Reservations List</span>
+                      <span><UiString value="Back to Reservations List" /></span>
                     </button>
                     {selectedReservation?.id && !isCreatingNew && (
                       <div className="flex items-center gap-2">

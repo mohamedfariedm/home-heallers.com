@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { PiArrowLineDownBold } from 'react-icons/pi';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import cn from '@/utils/class-names';
+import { useUiString } from '@/hooks/use-ui-string';
 const FileUpload = dynamic(() => import('@/app/shared/file-upload'), {
   ssr: false,
 });
@@ -25,6 +26,7 @@ export default function ImportButton({
   buttonLabel = 'Import',
 }: React.PropsWithChildren<ImportButtonProps>) {
   const { openModal } = useModal();
+  const ui = useUiString();
 
   return (
     <Button
@@ -48,7 +50,7 @@ export default function ImportButton({
       )}
     >
       <PiArrowLineDownBold className="me-1.5 h-[17px] w-[17px]" />
-      {buttonLabel}
+      {ui(buttonLabel)}
     </Button>
   );
 }

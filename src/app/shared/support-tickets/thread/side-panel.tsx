@@ -8,7 +8,9 @@ import { routes } from '@/config/routes';
 import type { SupportTicket } from '@/types/support-tickets';
 import { STAGE_COLORS, formatDateTime, isGuestTicket, localizedName, stageLabel } from '../utils';
 import TicketChannelBadges from './channel-badges';
+import TicketActivityLog from './activity-log';
 import VisitorPanel from './visitor-panel';
+import TicketContextPanel from './context-panel';
 
 function Row({ label, value, ltr }: { label: string; value: React.ReactNode; ltr?: boolean }) {
   return (
@@ -30,7 +32,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export default function TicketSidePanel({ ticket }: { ticket: SupportTicket }) {
+export default function TicketSidePanel({ ticket, poll }: { ticket: SupportTicket; poll?: boolean }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const participants = ticket.participants ?? [];
@@ -38,6 +40,8 @@ export default function TicketSidePanel({ ticket }: { ticket: SupportTicket }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <TicketContextPanel ticket={ticket} />
+
       {guest ? (
         <VisitorPanel ticket={ticket} />
       ) : (
@@ -100,6 +104,8 @@ export default function TicketSidePanel({ ticket }: { ticket: SupportTicket }) {
           </>
         )}
       </Section>
+
+      <TicketActivityLog ticketId={ticket.id} poll={poll} />
 
       {participants.length > 0 && (
         <Section title={t('st_participants')}>

@@ -1,6 +1,6 @@
 'use client';
 
-import dayjs from 'dayjs';
+import StaffLink from '@/app/shared/staff-link';
 import { PiXBold } from 'react-icons/pi';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +16,9 @@ import {
   getSubjectHref,
 } from '@/app/shared/activity-logs/subject-link';
 import { ActivityLogChangeDiff } from '@/app/shared/activity-logs/activity-log-diff';
+import { formatDateTime } from '@/utils/format-date';
+import { formatUserActivityEventLabel } from '@/utils/user-activity-query';
+import { UiString } from '@/components/ui/ui-string';
 import type { ActivityLog } from '@/types/activity-log';
 
 function isDateString(value: unknown): boolean {
@@ -32,7 +35,7 @@ function formatLabel(key: string): string {
 function formatValue(value: unknown): string {
   if (value === null || value === undefined || value === '') return '';
   if (isDateString(value)) {
-    return dayjs(String(value)).format('MMM DD, YYYY [at] HH:mm:ss');
+    return formatDateTime(String(value), 'MMM DD, YYYY HH:mm:ss');
   }
   if (typeof value === 'object') return JSON.stringify(value, null, 2);
   return String(value);
@@ -52,7 +55,7 @@ function EventBadge({ event }: { event: ActivityLog['event'] }) {
 
   return (
     <Badge variant="flat" color={color} className="capitalize">
-      {event}
+      <UiString value={formatUserActivityEventLabel(event)} />
     </Badge>
   );
 }
@@ -114,7 +117,7 @@ function ActivityLogDetailsContent({ log }: { log: ActivityLog }) {
             <div>
               <Text className="text-xs text-gray-500">Created At</Text>
               <Text className="font-medium">
-                {dayjs(log.created_at).format('DD MMM YYYY, HH:mm:ss')}
+                {formatDateTime(log.created_at, 'DD MMM YYYY, HH:mm:ss')}
               </Text>
             </div>
             <div className="sm:col-span-2">
@@ -137,7 +140,11 @@ function ActivityLogDetailsContent({ log }: { log: ActivityLog }) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <Text className="text-xs text-gray-500">Name</Text>
-              <Text className="font-medium">{log.causer.name}</Text>
+              {log.causer.type === 'User' && log.causer.id != null ? (
+                <StaffLink user={{ id: log.causer.id, name: log.causer.name }} />
+              ) : (
+                <Text className="font-medium">{log.causer.name}</Text>
+              )}
             </div>
             <div>
               <Text className="text-xs text-gray-500">Type</Text>
@@ -145,7 +152,11 @@ function ActivityLogDetailsContent({ log }: { log: ActivityLog }) {
             </div>
             <div>
               <Text className="text-xs text-gray-500">Email</Text>
-              <Text className="font-medium">{log.causer.email ?? '—'}</Text>
+              {log.causer.type === 'User' && log.causer.id != null ? (
+                <StaffLink user={{ id: log.causer.id, name: null, email: log.causer.email || log.causer.name }} />
+              ) : (
+                <Text className="font-medium">{log.causer.email ?? '—'}</Text>
+              )}
             </div>
           </div>
         </section>
@@ -159,11 +170,25 @@ function ActivityLogDetailsContent({ log }: { log: ActivityLog }) {
               href={subjectHref}
               className="font-medium text-[#143087] hover:underline"
             >
-              {formatSubjectLabel(log.subject.type, log.subject.id)}
+              {log.subject.type ? (
+                <>
+                  <UiString value={log.subject.type} />
+                  {log.subject.id != null ? ` #${log.subject.id}` : ''}
+                </>
+              ) : (
+                formatSubjectLabel(log.subject.type, log.subject.id)
+              )}
             </Link>
           ) : (
             <Text className="font-medium">
-              {formatSubjectLabel(log.subject.type, log.subject.id)}
+              {log.subject.type ? (
+                <>
+                  <UiString value={log.subject.type} />
+                  {log.subject.id != null ? ` #${log.subject.id}` : ''}
+                </>
+              ) : (
+                formatSubjectLabel(log.subject.type, log.subject.id)
+              )}
             </Text>
           )}
         </section>

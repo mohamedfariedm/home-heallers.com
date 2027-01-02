@@ -1,5 +1,8 @@
 {
   "Tutorial": "شروحات توضيحية",
+  "tutorial_page_description": "إعداد الشروحات التوضيحية التي تظهر عند فتح التطبيق",
+  "tutorial_create_description": "إنشاء شاشة بداية لمستخدمي التطبيق لأول مرة",
+  "tutorial_edit_description": "تحديث محتوى شاشة البداية والوسائط",
   "tutorial_home": "الرئيسية",
   "tutorial_create": "إنشاء",
   "tutorial_edit": "تعديل",

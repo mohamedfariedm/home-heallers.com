@@ -19,6 +19,7 @@ import {
   formatSourceCampaignLabel,
 } from '@/utils/doctor-activity-query';
 import type { DoctorActivityStatistics } from '@/types/doctor-activity-report';
+import { useUiString } from '@/hooks/use-ui-string';
 
 interface DoctorActivityStatisticsCardsProps {
   statistics?: DoctorActivityStatistics | null;
@@ -44,6 +45,7 @@ export default function DoctorActivityStatisticsCards({
   statistics,
   className,
 }: DoctorActivityStatisticsCardsProps) {
+  const ui = useUiString();
   if (!statistics) return null;
 
   const locale = Cookies.get('NEXT_LOCALE') || 'en';
@@ -67,7 +69,7 @@ export default function DoctorActivityStatisticsCards({
             value={sessionsStats.total_sessions}
             icon={PiCalendarCheckBold}
             color="amber"
-            subtitle={`${sessionsStats.total_reservations} reservations`}
+            subtitle={`${sessionsStats.total_reservations} ${ui('reservations')}`}
           />
         )}
       </div>
@@ -98,9 +100,9 @@ export default function DoctorActivityStatisticsCards({
         title="By Session Count"
         items={(sessionsStats?.by_session_count ?? []).map((bucket) => ({
           key: String(bucket.sessions_count),
-          label: `${bucket.sessions_count} session${bucket.sessions_count !== 1 ? 's' : ''}`,
+          label: `${bucket.sessions_count} ${ui(bucket.sessions_count === 1 ? 'session' : 'sessions')}`,
           count: bucket.reservations_count,
-          subtitle: `${bucket.total_sessions} slots`,
+          subtitle: `${bucket.total_sessions} ${ui('slots')}`,
         }))}
         icon={PiCalendarCheckBold}
       />

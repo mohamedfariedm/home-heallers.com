@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ActionIcon } from 'rizzui';
 import { PiCaretDownBold, PiCaretUpBold } from 'react-icons/pi';
+import { useTranslation } from 'react-i18next';
 import { useDeleteReservation } from '@/framework/reservations';
 import { useServices } from '@/framework/services';
 import { useCategories } from '@/framework/categories';
@@ -78,6 +79,7 @@ export default function ReservationsTable({
   canSendInvoiceWhatsapp?: boolean,
   canPersonalCoupons?: boolean,
 }) {
+  const { t } = useTranslation('common');
   const { mutate: deleteReservation } = useDeleteReservation();
   const { openModal } = useModal();
   const { data: servicesCatalog } = useServices('limit=1000');
@@ -286,13 +288,13 @@ export default function ReservationsTable({
           onClick={clearAllFilters}
           className="px-4 py-2 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100 transition"
         >
-          Clear Filters
+          {t('shared_clear_filters')}
         </button>
         <button
           onClick={applyAllFilters}
           className="px-4 py-2 text-sm rounded-xl bg-[#143087] text-white hover:bg-[#0F2466] transition"
         >
-          Apply Filters
+          {t('shared_apply_filters')}
         </button>
       </div>
 

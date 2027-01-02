@@ -17,6 +17,8 @@ import StatusBadge from '@/app/shared/zatca/status-badge';
 import type { ZatcaPermissions } from '@/app/shared/zatca/permissions';
 import { PiShieldCheck } from 'react-icons/pi';
 import { resolveInvoiceCategories } from '@/utils/invoice-category';
+import { UiString } from '@/components/ui/ui-string';
+import { describeActualPaymentMethod } from '@/utils/actual-payment-method';
 
 type Columns = {
   data: any[];
@@ -241,6 +243,15 @@ export const getColumns = ({
     ),
   },
   {
+    title: <HeaderCell align="center" title="Payment discount" />,
+    dataIndex: 'payment_discount',
+    key: 'payment_discount',
+    width: 110,
+    render: (_: string, row: any) => (
+      <div className="w-full text-center">{row.payment_discount ?? 0} ر.س</div>
+    ),
+  },
+  {
     title: <HeaderCell align="center" title="Total Before Tax" />,
     dataIndex: 'total_before_tax',
     key: 'total_before_tax',
@@ -282,7 +293,9 @@ export const getColumns = ({
     key: 'status',
     width: 100,
     render: (_: string, row: any) => (
-      <div className="w-full text-center">{row.status}</div>
+      <div className="w-full text-center">
+        {row.status ? <UiString value={String(row.status)} /> : '—'}
+      </div>
     ),
   },
   ...(zatcaPermissions?.view
@@ -318,6 +331,20 @@ export const getColumns = ({
       ]
     : []),
   {
+    title: <HeaderCell align="center" title="Payment Method" />,
+    dataIndex: 'actual_payment_method',
+    key: 'actual_payment_method',
+    width: 120,
+    render: (_: string, row: any) => (
+      <div className="w-full text-center">
+        {describeActualPaymentMethod(row) ?? '—'}
+        {row.payment_gateway && (
+          <div className="text-xs text-gray-500">via {row.payment_gateway}</div>
+        )}
+      </div>
+    ),
+  },
+  {
     title: <HeaderCell align="center" title="Paid" />,
     dataIndex: 'is_paid',
     key: 'is_paid',
@@ -326,11 +353,11 @@ export const getColumns = ({
       <div className="w-full text-center">
         {row.is_paid ? (
           <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
-            Paid
+            <UiString value="Paid" />
           </span>
         ) : (
           <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">
-            Unpaid
+            <UiString value="Unpaid" />
           </span>
         )}
       </div>

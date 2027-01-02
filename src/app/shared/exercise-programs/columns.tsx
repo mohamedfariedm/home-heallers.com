@@ -10,6 +10,8 @@ import CreateButton from '@/app/shared/create-button';
 import CreateOrUpdateExerciseProgram from '@/app/shared/exercise-programs/program-form';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 import type { ExerciseProgram } from '@/types/admin-exercise-programs';
+import { UiString } from '@/components/ui/ui-string';
+import { formatDateTime } from '@/utils/format-date';
 
 type Columns = {
   onSend: (id: number) => void;
@@ -55,7 +57,7 @@ export const getColumns = ({ onSend, sendingId }: Columns) => [
               isLoading={sendingId === row.id}
               onClick={() => onSend(row.id)}
             >
-              Send
+              <UiString value="Send" />
             </Button>
           </>
         )}
@@ -70,7 +72,11 @@ export const getColumns = ({ onSend, sendingId }: Columns) => [
     render: (_: unknown, row: ExerciseProgram) => (
       <div>
         <div className="font-medium text-gray-900">
-          {resolveLocalizedName(row.title) || `Program #${row.id}`}
+          {resolveLocalizedName(row.title) || (
+            <>
+              <UiString value="Program" /> #{row.id}
+            </>
+          )}
         </div>
         <div className="text-xs text-gray-500">ID-{row.id}</div>
       </div>
@@ -120,7 +126,7 @@ export const getColumns = ({ onSend, sendingId }: Columns) => [
         color={value === 'sent' ? 'success' : 'warning'}
         className="capitalize"
       >
-        {value}
+        <UiString value={value} />
       </Badge>
     ),
   },
@@ -129,6 +135,7 @@ export const getColumns = ({ onSend, sendingId }: Columns) => [
     dataIndex: 'sent_at',
     key: 'sent_at',
     width: 160,
-    render: (value: string | null | undefined) => value || '—',
+    render: (value: string | null | undefined) =>
+      value ? formatDateTime(value) : '—',
   },
 ];

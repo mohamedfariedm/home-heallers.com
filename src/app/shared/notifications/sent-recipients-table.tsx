@@ -11,6 +11,7 @@ import ControlledTable from '@/components/controlled-table';
 import { HeaderCell } from '@/components/ui/table';
 import { useColumn } from '@/hooks/use-column';
 import { useSentNotificationRecipients } from '@/framework/notifications';
+import { useUiString } from '@/hooks/use-ui-string';
 import {
   PUSH_STATUS_FILTER_OPTIONS,
   PUSH_STATUS_LABELS,
@@ -52,6 +53,7 @@ export default function SentNotificationRecipientsTable({
 }: {
   notificationId: number;
 }) {
+  const ui = useUiString();
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [read, setRead] = useState('');
@@ -146,7 +148,7 @@ export default function SentNotificationRecipientsTable({
           value ? (
             <DateCell date={new Date(value)} />
           ) : row.type === 'guest' ? (
-            <Text className="text-gray-400">N/A (push only)</Text>
+            <Text className="text-gray-400">{ui('N/A (push only)')}</Text>
           ) : (
             <Badge variant="flat" color="warning">
               Unread
@@ -176,11 +178,11 @@ export default function SentNotificationRecipientsTable({
             Recipients
           </Title>
           <Text className="mt-1 text-sm text-gray-500">
-            Delivery and read status for everyone targeted by this send.
+            {ui('Delivery and read status for everyone targeted by this send.')}
           </Text>
         </div>
         <Text className="text-sm text-gray-500">
-          {total} recipient{total === 1 ? '' : 's'}
+          {total} {total === 1 ? ui('recipient') : ui('recipients')}
         </Text>
       </div>
 
@@ -237,7 +239,7 @@ export default function SentNotificationRecipientsTable({
 
       {isError ? (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {error?.message ?? 'Failed to load recipients.'}
+          {error?.message ?? ui('Failed to load recipients.')}
         </div>
       ) : isLoading && rows.length === 0 ? (
         <div className="flex justify-center py-12">

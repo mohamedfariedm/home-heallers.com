@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidIdentityNumber, STATED_IDENTITY_TYPES } from '@/utils/identity';
 
 export const pationtFormSchema = z.object({
   name: z.object({
@@ -28,25 +29,8 @@ export const pationtFormSchema = z.object({
   date_of_birth: z.string().min(1, 'Date of birth is required'),
   blood_group: z.string().optional(),
   languages_spoken: z.string().min(1, 'Language is required'),
-  national_id: z
-    .string()
-    .optional()
-    .or(z.literal(''))
-    .refine(
-      (val) => {
-        if (!val || !String(val).trim()) return true;
-        const digits = String(val).replace(/\D/g, '');
-        if (!/^[12]\d{9}$/.test(digits)) return false;
-        // Reject placeholders: single repeated digit or sequential 1234567890
-        if (/^(\d)\1{9}$/.test(digits)) return false;
-        if (digits === '1234567890') return false;
-        return true;
-      },
-      {
-        message:
-          'National ID must be a valid 10-digit Saudi ID/Iqama, or leave empty when unknown',
-      }
-    ),
+  national_id: z.string().optional().or(z.literal('')),
+  national_id_type: z.enum(STATED_IDENTITY_TYPES).optional(),
   nickname: z.string().optional(),
   gender: z.string().min(1, 'Gender is required'),
   insurance_id: z.string().optional(),
@@ -54,6 +38,10 @@ export const pationtFormSchema = z.object({
   nationality_id: z.union([z.number(), z.string()]).optional(),
   country_id: z.union([z.number(), z.string()]).optional(),
   city_id: z.union([z.number(), z.string()]).optional(),
+}).refine((data) => isValidIdentityNumber(data.national_id, data.national_id_type), {
+  path: ['national_id'],
+  message:
+    'The ID number does not match the ID type, or looks like a placeholder',
 });
 
 export type PationtsFormInput = z.infer<typeof pationtFormSchema>;

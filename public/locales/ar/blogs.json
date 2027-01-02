@@ -46,5 +46,6 @@
   "blogs_filter_activation": "التفعيل",
   "blogs_filter_active": "نشط",
   "blogs_filter_inactive": "غير نشط",
-  "blogs_filter_clear": "مسح"
+  "blogs_filter_clear": "مسح",
+  "blogs_page_description": "نشر المدونات وإدارتها"
 }

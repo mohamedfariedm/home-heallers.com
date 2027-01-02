@@ -5,6 +5,7 @@ import Spinner from '@/components/ui/spinner';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import ReservationsTable from '@/app/shared/reservations/table';
+import CustomerLookupSearch from '@/app/shared/customer-lookup/customer-lookup-search';
 import { useReservations } from '@/framework/reservations';
 import CreateReservationEntry from '@/app/shared/reservations/create-reservation-entry';
 import ReservationStatistics from '@/app/shared/reservations/reservation-statistics';
@@ -14,24 +15,21 @@ import { resolveExportAccess } from '@/app/shared/export-permissions';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
 import { ensureDefaultDateParams } from '@/utils/default-date-range';
 import AutoCancelledExportButton from '@/app/shared/reservations/auto-cancelled-export-button';
+import CustomerLookup from '@/app/shared/customer-lookup';
 import { adminSecondaryButtonClass } from '@/components/ui/admin-page-shell';
 import cn from '@/utils/class-names';
-
-const pageHeader = {
-  title: 'Reservations',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'Reservations',
-    },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function ReservationsTablePage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('reservations_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('reservations_title') },
+    ],
+  };
   const { permissions } = usePermissions();
   const reservationPermissions = resolveReservationsPermissions(permissions);
   const exportAccess = resolveExportAccess(permissions, 'reservations');
@@ -56,12 +54,12 @@ export default function ReservationsTablePage() {
     <>
       {!reservationPermissions.view ? (
         <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-          You do not have permission to view this page.
+          {t('no_permission')}
         </div>
       ) : (
       <TableLayout
         title={pageHeader.title}
-        description="View and manage all reservations"
+        description={t('reservations_description')}
         icon={<PiGlobe />}
         breadcrumb={pageHeader.breadcrumb}
         data={{
@@ -74,7 +72,7 @@ export default function ReservationsTablePage() {
         }}
         fileName="reservations"
         header="Client,Created At"
-        createName={reservationPermissions.create ? 'Create Reservation' : undefined}
+        createName={reservationPermissions.create ? t('reservations_create') : undefined}
         createElementButton={
           reservationPermissions.create ? <CreateReservationEntry /> : undefined
         }
@@ -94,6 +92,7 @@ export default function ReservationsTablePage() {
       >
 
 
+        <CustomerLookupSearch className="mb-6" />
         {isLoading ? (
           <div className="m-auto">
             <Spinner size="lg" />
@@ -105,6 +104,7 @@ export default function ReservationsTablePage() {
               statistics={data?.statistics} 
               className="mb-6"
             />
+            <CustomerLookup scope="all" placeholder="Search patient or lead by name or phone" />
             
             {/* Reservations Table */}
             <ReservationsTable

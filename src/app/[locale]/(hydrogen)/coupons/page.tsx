@@ -7,25 +7,18 @@ import { useState } from 'react';
 import { useCoupons } from '@/framework/coupons';
 import CreateOrUpdateCoupon from '@/app/shared/coupons/coupons-form';
 import CouponsTable from '@/app/shared/coupons/table';
-// export const metadata = {
-//   ...metaObject('Enhanced Table'),
-// };
-
-const pageHeader = {
-  title: 'Coupons Management',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'Coupons',
-    },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function CouponsTablePage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('coupons_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('coupons_title') },
+    ],
+  };
   const params = new URLSearchParams(searchParams);
   if (!params.get('page')) params.set('page', '1');
   if (!params.get('limit')) params.set('limit', '10');
@@ -35,7 +28,7 @@ export default function CouponsTablePage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Create and manage discount coupons"
+      description={t('coupons_description')}
       icon={<PiListChecks />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -48,7 +41,7 @@ export default function CouponsTablePage() {
       }}
       fileName="coupons"
       header="excel"
-      createName="Create Coupon"
+      createName={t('coupons_create')}
       customSize="960px"
       createElementButton={<CreateOrUpdateCoupon />}
     >

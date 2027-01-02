@@ -12,6 +12,7 @@ import CreateButton from '../create-button';
 import OtpCodeForm from './otp-code-form';
 import { resolveLocalizedNameOrFallback } from '@/utils/resolve-localized-name';
 import type { OtpCodeTableRow } from '@/types/otp-codes';
+import { UiString } from '@/components/ui/ui-string';
 
 type Columns = {
   onExtend: (row: OtpCodeTableRow) => void;
@@ -79,7 +80,7 @@ export const getColumns = ({ onExtend, extendingId }: Columns) => [
           {resolveLocalizedNameOrFallback(row.name)}
         </Text>
         <Text className="text-xs text-gray-500">
-          {row.type} #{row.entity_id}
+          <UiString value={row.type} /> #{row.entity_id}
         </Text>
       </div>
     ),
@@ -95,7 +96,7 @@ export const getColumns = ({ onExtend, extendingId }: Columns) => [
         color={value === 'doctor' ? 'info' : 'primary'}
         className="capitalize"
       >
-        {value}
+        <UiString value={value} />
       </Badge>
     ),
   },
@@ -130,15 +131,15 @@ export const getColumns = ({ onExtend, extendingId }: Columns) => [
         <Text className="font-mono tracking-wide">{value ?? '—'}</Text>
         {value == null ? (
           <Badge variant="flat" className="w-fit bg-gray-100 text-gray-600">
-            No OTP
+            <UiString value="No OTP" />
           </Badge>
         ) : row.is_expired ? (
           <Badge variant="flat" color="danger" className="w-fit">
-            Expired
+            <UiString value="Expired" />
           </Badge>
         ) : (
           <Badge variant="flat" color="success" className="w-fit">
-            Active
+            <UiString value="Active" />
           </Badge>
         )}
       </div>
@@ -164,7 +165,7 @@ export const getColumns = ({ onExtend, extendingId }: Columns) => [
           color={value ? 'success' : 'warning'}
           className="w-fit"
         >
-          {value ? 'Verified' : 'Not verified'}
+          <UiString value={value ? 'Verified' : 'Not verified'} />
         </Badge>
         {row.otp_verified_at ? (
           <DateCell date={new Date(row.otp_verified_at)} />

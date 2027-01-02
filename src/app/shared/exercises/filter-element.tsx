@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { useExercisesFilterOptions } from '@/framework/exercises';
 import type { ExerciseFilterOptions } from '@/types/admin-exercises';
+import { useUiString } from '@/hooks/use-ui-string';
 
 type FilterElementProps = {
   filters: Record<string, unknown>;
@@ -22,9 +23,10 @@ function FilterField({
   label: string;
   children: React.ReactNode;
 }) {
+  const ui = useUiString();
   return (
     <div className="w-full min-w-0 space-y-1.5">
-      <Text className="text-sm font-medium text-gray-700">{label}</Text>
+      <Text className="text-sm font-medium text-gray-700">{ui(label)}</Text>
       <div className="w-full min-w-0 [&_.rizzui-select]:w-full [&_input]:w-full">
         {children}
       </div>
@@ -61,6 +63,7 @@ export default function ExerciseFilterElement({
   handleReset,
   rehabilitationReviewMode = false,
 }: FilterElementProps) {
+  const ui = useUiString();
   const { data: filterOptionsData } = useExercisesFilterOptions();
   const filterOptions = (filterOptionsData as { data?: ExerciseFilterOptions } | undefined)
     ?.data;
@@ -227,7 +230,7 @@ export default function ExerciseFilterElement({
           className="gap-2"
         >
           <PiTrashDuotone className="h-4 w-4" />
-          Clear filters
+          {ui('Clear filters')}
         </Button>
       </div>
     </div>

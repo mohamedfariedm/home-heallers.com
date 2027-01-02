@@ -1,4 +1,6 @@
 import { z } from "zod"
+import { isValidIdentityNumber, STATED_IDENTITY_TYPES } from "@/utils/identity"
+import { alternativePhonesSchema } from "./alternative-phones.schema"
 import { isReservationLockedSource } from "@/app/shared/reservations/reservation-source"
 
 export const reservationFormSchema = z
@@ -14,9 +16,12 @@ export const reservationFormSchema = z
     // Email will be validated conditionally in superRefine (guest only)
     patient_email: z.string().optional(),
     patient_national_id: z.string().optional(),
+    patient_national_id_type: z.enum(STATED_IDENTITY_TYPES).optional(),
+    patient_nationality_id: z.string().optional(),
     patient_gender: z.enum(["male", "female"]).optional(),
     patient_country: z.string().optional(),
     patient_mobile: z.string().optional(),
+    alternative_phones: alternativePhonesSchema,
     patient_city: z.string().optional(),
     patient_state: z.string().optional(),
     patient_date_of_birth: z.string().optional(),
@@ -55,6 +60,7 @@ export const reservationFormSchema = z
     rework: z.coerce.number().int().min(0).optional(),
 
     // Address fields
+    address_country: z.string().min(1, "Country is required"),
     address_city: z.string().min(1, "Address city is required"),
     address_state: z.string().min(1, "Address state is required"),
     // Backend requires address_link when no address_id is present (create path).
@@ -133,29 +139,26 @@ export const reservationFormSchema = z
         }
       }
       // National ID is optional; validate format/placeholders only when provided
-      if (data.patient_national_id && String(data.patient_national_id).trim()) {
-        const digits = String(data.patient_national_id).replace(/\D/g, "");
-        if (!/^[12]\d{9}$/.test(digits)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message:
-              "National ID must be a valid 10-digit Saudi ID/Iqama (starts with 1 or 2)",
-            path: ["patient_national_id"],
-          });
-        } else if (/^(\d)\1{9}$/.test(digits) || digits === "1234567890") {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message:
-              "National ID looks like a placeholder. Leave it empty when unknown.",
-            path: ["patient_national_id"],
-          });
-        }
+      if (!isValidIdentityNumber(data.patient_national_id, data.patient_national_id_type)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message:
+            "The ID number does not match the ID type, or looks like a placeholder",
+          path: ["patient_national_id"],
+        });
       }
       if (!data.patient_date_of_birth || data.patient_date_of_birth.trim() === "") {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: "Date of Birth is required",
           path: ["patient_date_of_birth"],
+        });
+      }
+      if (!data.patient_country || data.patient_country.trim() === "") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Country is required",
+          path: ["patient_country"],
         });
       }
     }
@@ -180,12 +183,19 @@ export const reservationFormSchema = z
       });
     }
 
-    // Backend: source_campaign required unless lead_id is linked
-    if (!data.lead_id && (!data.source_campaign || !String(data.source_campaign).trim())) {
+    if (!data.source_campaign || !String(data.source_campaign).trim()) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Source campaign is required when no lead is linked",
+        message: "Source campaign is required",
         path: ["source_campaign"],
+      });
+    }
+
+    if (!data.address_country || !String(data.address_country).trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Country is required",
+        path: ["address_country"],
       });
     }
 

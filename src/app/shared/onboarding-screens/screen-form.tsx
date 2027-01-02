@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { UiString } from '@/components/ui/ui-string';
 import {
   PiCloudArrowUpBold,
   PiTextT,
@@ -74,7 +75,11 @@ function initialLangState(
 
 export default function ScreenForm({ initialValues }: ScreenFormProps) {
   const router = useRouter();
-  const { t } = useTranslation('onboarding-screens');
+  const { t, i18n } = useTranslation('onboarding-screens');
+  const langLabels: Record<OnboardingLang, string> = {
+    ar: 'العربية',
+    en: i18n.language?.startsWith('ar') ? 'الإنجليزية' : 'English',
+  };
   const isEdit = Boolean(initialValues?.id);
   const [activeTab, setActiveTab] = useState(0);
   const stepGate = useTabStepGate({
@@ -278,7 +283,7 @@ export default function ScreenForm({ initialValues }: ScreenFormProps) {
                 : t('tutorial_create', 'Create Tutorial')}
             </h4>
             <p className="mt-0.5 text-xs text-gray-400">
-              Fill each tab — save stays available on every step
+              <UiString value="Fill each tab — save stays available on every step" />
             </p>
           </div>
         </div>
@@ -296,7 +301,8 @@ export default function ScreenForm({ initialValues }: ScreenFormProps) {
               title="General"
               description="Titles and active status"
             >
-              {LANGS.map(({ key, label }) => {
+              {LANGS.map(({ key }) => {
+                const label = langLabels[key];
                 const l = langs[key];
                 const isAr = key === 'ar';
                 return (
@@ -344,7 +350,8 @@ export default function ScreenForm({ initialValues }: ScreenFormProps) {
               description="Descriptions in both languages"
               contentClassName="grid gap-4 sm:grid-cols-1"
             >
-              {LANGS.map(({ key, label }) => {
+              {LANGS.map(({ key }) => {
+                const label = langLabels[key];
                 const l = langs[key];
                 const isAr = key === 'ar';
                 return (
@@ -381,7 +388,8 @@ export default function ScreenForm({ initialValues }: ScreenFormProps) {
               contentClassName="grid gap-4 sm:grid-cols-1"
             >
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {LANGS.map(({ key, label }) => {
+                {LANGS.map(({ key }) => {
+                const label = langLabels[key];
                   const l = langs[key];
                   const isAr = key === 'ar';
                   const imageLockedToAr = !isAr && sameImage;

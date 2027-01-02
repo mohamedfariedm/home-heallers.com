@@ -27,6 +27,7 @@ import {
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
+import { UiString } from '@/components/ui/ui-string';
 
 type CategoryTabId = 'general' | 'settings';
 
@@ -153,10 +154,10 @@ export default function UpdateCreateRegion({
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    {initValues ? 'Update BG' : 'Add a new BG'}
+                    <UiString value={initValues ? 'Update BG' : 'Add a new BG'} />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>

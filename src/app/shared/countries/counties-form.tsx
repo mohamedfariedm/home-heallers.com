@@ -24,6 +24,7 @@ import {
   countryFormSchema,
   CountryFormInput,
 } from '@/utils/validators/country-form.schema';
+import { UiString } from '@/components/ui/ui-string';
 
 type CountryTabId = 'general' | 'details';
 
@@ -137,10 +138,10 @@ export default function CreateOrUpdateCountry({
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    {initValues ? 'Update Country' : 'Create Country'}
+                    <UiString value={initValues ? 'Update Country' : 'Create Country'} />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>
@@ -201,17 +202,21 @@ export default function CreateOrUpdateCountry({
                       error={errors.currency?.ar?.message}
                     />
                     <div className="sm:col-span-2">
-                      <label className="text-sm text-gray-700">Status</label>
+                      <label className="text-sm text-gray-700"><UiString value="Status" /></label>
                       <select
                         {...register('status')}
                         className="w-full rounded-lg border border-gray-300 p-2"
                       >
-                        <option value="Published">Published</option>
-                        <option value="Draft">Draft</option>
+                        <option value="Published">
+                          <UiString value="Published" />
+                        </option>
+                        <option value="Draft">
+                          <UiString value="Draft" />
+                        </option>
                       </select>
                       {errors.status && (
                         <p className="text-sm text-red-500">
-                          {errors.status.message}
+                          <UiString value={errors.status.message || ''} />
                         </p>
                       )}
                     </div>

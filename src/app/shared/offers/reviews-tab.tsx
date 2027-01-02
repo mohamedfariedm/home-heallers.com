@@ -11,6 +11,8 @@ import {
   useToggleReviewShowOnPackage,
 } from '@/framework/reservation-reviews';
 import DateCell from '@/components/ui/date-cell';
+import { UiString } from '@/components/ui/ui-string';
+import { useUiString } from '@/hooks/use-ui-string';
 
 type FilterId = 'all' | 'unpublished' | 'published' | 'on-offer';
 
@@ -29,6 +31,7 @@ export default function ReviewsTab({
   canGate1: boolean;
   canGate2: boolean;
 }) {
+  const ui = useUiString();
   const [filter, setFilter] = useState<FilterId>('all');
   const [pending, setPending] = useState<Record<string, boolean>>({});
   const { data, isLoading, refetch, error } = useReservationReviews('limit=500');
@@ -61,7 +64,7 @@ export default function ReviewsTab({
   if (!packageId) {
     return (
       <Text className="text-sm text-gray-500">
-        Save the offer first to moderate reviews.
+        <UiString value="Save the offer first to moderate reviews." />
       </Text>
     );
   }
@@ -69,7 +72,7 @@ export default function ReviewsTab({
   if ((error as any)?.response?.status === 403) {
     return (
       <div className="rounded-md border border-gray-200 p-4 text-sm text-gray-600">
-        You don&apos;t have permission to view reviews.
+        <UiString value="You don't have permission to view reviews." />
       </div>
     );
   }
@@ -77,9 +80,7 @@ export default function ReviewsTab({
   return (
     <div className="space-y-4">
       <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-        Approving or displaying reviews does <strong>not</strong> change{' '}
-        <code>display_rating</code> or <code>display_reviews_count</code>. Those are
-        editorial values on the Merchandising tab.
+        <UiString value="Approving or displaying reviews does not change display_rating or display_reviews_count. Those are editorial values on the Merchandising tab." />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -111,20 +112,20 @@ export default function ReviewsTab({
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-md border border-dashed p-6 text-sm text-gray-500">
-          No reviews for this offer yet.
+          <UiString value="No reviews for this offer yet." />
         </div>
       ) : (
         <div className="overflow-x-auto rounded-md border border-gray-200">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-gray-50 text-left">
-                <th scope="col" className="p-3">Client</th>
-                <th scope="col" className="p-3">Rating</th>
-                <th scope="col" className="p-3">Comment</th>
-                <th scope="col" className="p-3">Date</th>
-                <th scope="col" className="p-3">Effective state</th>
-                <th scope="col" className="p-3">Published (site-wide)</th>
-                <th scope="col" className="p-3">Show on this offer</th>
+              <tr className="border-b bg-gray-50 text-start">
+                <th scope="col" className="p-3"><UiString value="Client" /></th>
+                <th scope="col" className="p-3"><UiString value="Rating" /></th>
+                <th scope="col" className="p-3"><UiString value="Comment" /></th>
+                <th scope="col" className="p-3"><UiString value="Date" /></th>
+                <th scope="col" className="p-3"><UiString value="Effective state" /></th>
+                <th scope="col" className="p-3"><UiString value="Published (site-wide)" /></th>
+                <th scope="col" className="p-3"><UiString value="Show on this offer" /></th>
               </tr>
             </thead>
             <tbody>
@@ -137,7 +138,7 @@ export default function ReviewsTab({
                   <tr key={row.id} className="border-b last:border-0">
                     <td className="p-3">{row.client?.name || '—'}</td>
                     <td className="p-3">
-                      {rate != null ? `${rate}/5` : <span className="text-gray-400">Comment only</span>}
+                      {rate != null ? `${rate}/5` : <span className="text-gray-400"><UiString value="Comment only" /></span>}
                     </td>
                     <td className="max-w-xs p-3">
                       <details>
@@ -152,7 +153,7 @@ export default function ReviewsTab({
                     </td>
                     <td className="p-3">
                       {unlinked ? (
-                        <Badge color="secondary">Not linked to an offer</Badge>
+                        <Badge color="secondary"><UiString value="Not linked to an offer" /></Badge>
                       ) : (
                         <Badge color={badge.color}>{badge.label}</Badge>
                       )}
@@ -174,7 +175,7 @@ export default function ReviewsTab({
                           const checked = event.target.checked;
                           if (checked && !row.status) {
                             const ok = window.confirm(
-                              'This review is unpublished site-wide. Showing it on the offer will not make it visible until Published (site-wide) is also on.'
+                              ui('This review is unpublished site-wide. Showing it on the offer will not make it visible until Published (site-wide) is also on.')
                             );
                             if (!ok) return;
                           }

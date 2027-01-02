@@ -18,6 +18,8 @@ import {
 } from '@/types/seo-locale';
 import { generateLocaleSlug } from '@/utils/seo-fields';
 import { encodeSlugPath } from '@/utils/slugs';
+import { UiString } from '@/components/ui/ui-string';
+import { useUiString } from '@/hooks/use-ui-string';
 
 type SeoFormValues = {
   slug?: { en?: string | null; ar?: string | null };
@@ -92,6 +94,7 @@ export default function EntitySeoSection<T extends SeoFormValues>({
   names?: { en?: string | null; ar?: string | null };
   hideTabs?: boolean;
 }) {
+  const ui = useUiString();
   const slugValue = String(watch(`slug.${locale}` as any) ?? '');
   const slugEn = String(watch('slug.en' as any) ?? '').trim();
   const slugAr = String(watch('slug.ar' as any) ?? '').trim();
@@ -130,11 +133,11 @@ export default function EntitySeoSection<T extends SeoFormValues>({
   return (
     <section className="space-y-4 rounded-lg border border-gray-200 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h5 className="font-semibold text-gray-900">SEO</h5>
+        <h5 className="font-semibold text-gray-900"><UiString value="SEO" /></h5>
         <div className="flex flex-wrap items-center gap-2">
           {!hideTabs && <SeoLocaleTabs locale={locale} onChange={onLocaleChange} />}
           <Button type="button" variant="outline" size="sm" onClick={handleCopyFromOther}>
-            Copy from {locale === 'en' ? 'AR' : 'EN'}
+            {ui(locale === 'en' ? 'Copy from AR' : 'Copy from EN')}
           </Button>
         </div>
       </div>
@@ -152,7 +155,7 @@ export default function EntitySeoSection<T extends SeoFormValues>({
         <CharCount value={slugValue} max={SEO_TITLE_MAX} />
         {!slugValue.trim() && (
           <Button type="button" variant="text" size="sm" className="shrink-0" onClick={handleGenerateSlug}>
-            Generate from name
+            <UiString value="Generate from name" />
           </Button>
         )}
       </div>
@@ -180,7 +183,7 @@ export default function EntitySeoSection<T extends SeoFormValues>({
         {...register(`meta_title.${locale}` as any)}
         error={metaTitleError}
       />
-      <CharCount value={metaTitle} max={SEO_TITLE_MAX} hint="Aim for about 60 characters." />
+      <CharCount value={metaTitle} max={SEO_TITLE_MAX} hint={ui('Aim for about 60 characters.')} />
 
       <Textarea
         key={`meta_description.${locale}`}
@@ -193,7 +196,7 @@ export default function EntitySeoSection<T extends SeoFormValues>({
       <CharCount
         value={metaDescription}
         max={SEO_DESCRIPTION_MAX}
-        hint="Aim for about 160 characters. Server limit is 500."
+        hint={ui('Aim for about 160 characters. Server limit is 500.')}
       />
 
       <Input
@@ -214,7 +217,7 @@ export default function EntitySeoSection<T extends SeoFormValues>({
         {...register(`og_description.${locale}` as any)}
         error={ogDescriptionError}
       />
-      <CharCount value={ogDescription} max={SEO_DESCRIPTION_MAX} hint="Server limit is 500." />
+      <CharCount value={ogDescription} max={SEO_DESCRIPTION_MAX} hint={ui('Server limit is 500.')} />
     </section>
   );
 }

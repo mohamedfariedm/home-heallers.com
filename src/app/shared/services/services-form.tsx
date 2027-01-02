@@ -1,5 +1,7 @@
 'use client';
 
+import { useUiString } from '@/hooks/use-ui-string';
+
 import { useEffect, useRef, useState } from 'react';
 import {
   PiXBold,
@@ -49,6 +51,7 @@ import {
   modalFormTabsClassName,
   type ModalFormTabItem,
 } from '@/components/ui/modal-form-tabs';
+import { UiString } from '@/components/ui/ui-string';
 
 type CategoryOption = {
   value: number | null;
@@ -98,6 +101,7 @@ function serviceTabHasErrors(
 }
 
 export default function CreateOrUpdateServices({ initValues }: { initValues?: any }) {
+  const ui = useUiString();
   const id = initValues?.id;
   const { data: record, isLoading: isDetailLoading } = useServiceDetail(id);
   const values = mergeAdminFormRecord(initValues, record);
@@ -114,6 +118,7 @@ export default function CreateOrUpdateServices({ initValues }: { initValues?: an
 }
 
 function ServiceForm({ initValues }: { initValues?: any }) {
+  const ui = useUiString();
   const { closeModal } = useModal();
   const methodsRef = useRef<UseFormReturn<ServiceFormInput> | null>(null);
   const { mutateAsync: createService, isPending: isCreating } = useCreateServices();
@@ -287,10 +292,10 @@ function ServiceForm({ initValues }: { initValues?: any }) {
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    {initValues ? 'Update Service' : 'Create Service'}
+                    <UiString value={initValues ? 'Update Service' : 'Create Service'} />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>
@@ -363,9 +368,7 @@ function ServiceForm({ initValues }: { initValues?: any }) {
                     contentClassName="sm:grid-cols-1"
                   >
                     <div>
-                      <label className="mb-1.5 block text-sm font-medium text-gray-900">
-                        Category
-                      </label>
+                      <label className="mb-1.5 block text-sm font-medium text-gray-900"><UiString value="Category" /></label>
                       <Select
                         options={categoryOptions}
                         value={selectedCategory}
@@ -375,7 +378,7 @@ function ServiceForm({ initValues }: { initValues?: any }) {
                         }}
                         menuPortalTarget={document.body}
                         styles={{ menuPortal: (base) => ({ ...base, zIndex: 9999 }) }}
-                        placeholder="Select category"
+                        placeholder={ui('Select category')}
                       />
                     </div>
                   </ModalFormTabPanelCard>
@@ -504,13 +507,13 @@ function ServiceForm({ initValues }: { initValues?: any }) {
                     <div className="flex flex-wrap gap-3 px-1">
                       <Checkbox
                         key={1}
-                        label={'Active'}
+                        label={ui('Active')}
                         checked={active == 1}
                         onChange={() => setActive(active ? 0 : 1)}
                       />
                       <Checkbox
                         key={0}
-                        label={'Inactive'}
+                        label={ui('Inactive')}
                         checked={active == 0}
                         onChange={() => setActive(active ? 0 : 1)}
                       />

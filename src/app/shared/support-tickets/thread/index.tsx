@@ -28,7 +28,7 @@ import type {
   SupportMessagesReadEvent,
   SupportTicket,
 } from '@/types/support-tickets';
-import type { SupportTicketsPermissions } from '../permissions';
+import { canAssignTicket, type SupportTicketsPermissions } from '../permissions';
 import { STAGE_COLORS, localizedName, mergeMessages, stageLabel, ticketTitle } from '../utils';
 import MessageBubble from './message-bubble';
 import SupportComposer from './composer';
@@ -75,13 +75,28 @@ export default function SupportTicketThread({ ticketId, access }: Props) {
     [queryClient, ticketId]
   );
 
+  const refreshActivities = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: supportTicketsKeys.activities(ticketId) });
+  }, [queryClient, ticketId]);
+
   const { connected } = useSupportChannel(supportTicketChannel(ticketId), (event, payload) => {
     if (event === 'support.message.created') {
       const message = unwrapRealtimePayload<SupportMessage>(payload, 'message');
-      if (message && String(message.ticket_id ?? ticketId) === String(ticketId)) addMessages([message]);
+      if (message && String(message.ticket_id ?? ticketId) === String(ticketId)) {
+        addMessages([message]);
+        if (message.is_deleted) refreshActivities();
+      }
     } else if (event === 'support.ticket.updated') {
       const ticket = unwrapRealtimePayload<SupportTicket>(payload, 'ticket');
-      if (ticket) updateTicket(ticket);
+      if (ticket) {
+        const previous = queryClient.getQueryData<SupportTicket>(supportTicketsKeys.detail(ticketId));
+        updateTicket(ticket);
+        refreshActivities();
+        // `can_assign` is per user and not in the payload: ask again when the owner changed.
+        if (previous?.assignee?.id !== ticket.assignee?.id) {
+          queryClient.invalidateQueries({ queryKey: supportTicketsKeys.detail(ticketId) });
+        }
+      }
     } else if (event === 'support.messages.read') {
       const read = payload as SupportMessagesReadEvent;
       if (read?.reader_role === 'client') {
@@ -175,6 +190,9 @@ export default function SupportTicketThread({ ticketId, access }: Props) {
     queryClient.invalidateQueries({ queryKey: supportTicketsKeys.detail(ticketId) });
     queryClient.invalidateQueries({ queryKey: supportTicketsKeys.lists() });
     queryClient.invalidateQueries({ queryKey: supportTicketsKeys.stats() });
+    // A reply claims an unassigned ticket, which changes the agents' open counts.
+    queryClient.invalidateQueries({ queryKey: supportTicketsKeys.agents() });
+    refreshActivities();
   };
 
   const isOwnMessage = (message: SupportMessage) => {
@@ -193,6 +211,7 @@ export default function SupportTicketThread({ ticketId, access }: Props) {
           ? tombstone
           : { ...message, is_deleted: true, body: null, media_url: null, deleted_at: new Date().toISOString() },
       ]);
+      refreshActivities();
     } catch {
       // toast handled in hook
     } finally {
@@ -257,6 +276,15 @@ export default function SupportTicketThread({ ticketId, access }: Props) {
                     {t('st_close_requested')}
                   </span>
                 )}
+                {/* Whoever can assign already sees the owner in the assign dropdown (open tickets only). */}
+                {(!canAssignTicket(ticket, access) || !isOpen) && (
+                  <span
+                    className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700"
+                    data-testid="ticket-assignee"
+                  >
+                    {t('st_assignee')}: {ticket.assignee?.name ?? t('st_unassigned')}
+                  </span>
+                )}
                 <TicketChannelBadges ticket={ticket} />
               </div>
               <div className="truncate text-xs text-gray-500">
@@ -316,7 +344,7 @@ export default function SupportTicketThread({ ticketId, access }: Props) {
         )}
       </div>
 
-      <TicketSidePanel ticket={ticket} />
+      <TicketSidePanel ticket={ticket} poll={!connected} />
     </div>
   );
 }

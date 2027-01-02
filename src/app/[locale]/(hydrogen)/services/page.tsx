@@ -7,25 +7,18 @@ import { useState } from 'react';
 import { useServices } from '@/framework/services';
 import ServicesTable from '@/app/shared/services/table';
 import CreateOrUpdateServices from '@/app/shared/services/services-form';
-// export const metadata = {
-//   ...metaObject('Enhanced Table'),
-// };
-
-const pageHeader = {
-  title: 'Services Management',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'Services',
-    },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function ServicesTablePage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('services_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('services_breadcrumb') },
+    ],
+  };
   const params = new URLSearchParams(searchParams);
   if (!params.get('page')) params.set('page', '1');
   if (!params.get('limit')) params.set('limit', '10');
@@ -37,7 +30,7 @@ export default function ServicesTablePage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Configure bookable services"
+      description={t('services_description')}
       icon={<PiRoadHorizon />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -50,7 +43,7 @@ export default function ServicesTablePage() {
       }}
       fileName="Services/index"
       header="User,Created At"
-      createName="Create Service"
+      createName={t('services_create')}
       createElementButton={<CreateOrUpdateServices />}
       customSize="960px"
     >

@@ -6,6 +6,7 @@ import cn from '@/utils/class-names';
 import { useSearchParams } from 'next/navigation';
 import { useUserActivityReportExport } from '@/framework/user-activity-reports';
 import { toKpiExportQuery } from '@/utils/kpi-export';
+import { UiString } from '@/components/ui/ui-string';
 
 export default function UserActivityExportButton({
   className,
@@ -31,7 +32,7 @@ export default function UserActivityExportButton({
       className={cn('w-full @lg:w-auto', className)}
     >
       <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
-      Export Excel
+      <UiString value="Export Excel" />
     </Button>
   );
 }

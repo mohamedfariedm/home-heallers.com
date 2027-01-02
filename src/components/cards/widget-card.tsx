@@ -1,4 +1,5 @@
 import { Title } from '@/components/ui/text';
+import { UiString } from '@/components/ui/ui-string';
 import cn from '@/utils/class-names';
 import { ForwardedRef, forwardRef } from 'react';
 
@@ -62,7 +63,13 @@ function WidgetCard(
             {title}
           </Title>
           {description && (
-            <div className={descriptionClassName}>{description}</div>
+            <div className={descriptionClassName}>
+              {typeof description === 'string' ? (
+                <UiString value={description} />
+              ) : (
+                description
+              )}
+            </div>
           )}
         </div>
         {action && <div className={cn('ps-2', actionClassSName)}>{action}</div>}

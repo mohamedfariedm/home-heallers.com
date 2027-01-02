@@ -18,6 +18,8 @@ import CreateDebitNoteButton from '@/app/shared/zatca/create-debit-note-modal';
 import AdjustmentChain from '@/app/shared/zatca/adjustment-chain';
 import XmlViewer from '@/app/shared/zatca/xml-viewer';
 import QrSection from '@/app/shared/zatca/qr-section';
+import { UiString } from '@/components/ui/ui-string';
+import { useParams } from 'next/navigation';
 import PdfPreview from '@/app/shared/zatca/pdf-preview';
 import SubmissionTimeline from '@/app/shared/zatca/submission-timeline';
 import type { ZatcaPermissions } from '@/app/shared/zatca/permissions';
@@ -35,6 +37,7 @@ export default function InvoiceDetailView({
   invoiceId: string;
   permissions: ZatcaPermissions;
 }) {
+  const locale = String(useParams()?.locale ?? '');
   const { data, isLoading, refetch } = useZatcaInvoice(invoiceId);
   const invoice = data?.data;
   const [activeTab, setActiveTab] = useState<TabKey | null>(null);
@@ -57,7 +60,11 @@ export default function InvoiceDetailView({
   }
 
   if (!invoice) {
-    return <Text>Invoice not found.</Text>;
+    return (
+      <Text>
+        <UiString value="Invoice not found." />
+      </Text>
+    );
   }
 
   const rawSubmissions = submissionsData?.data;
@@ -95,7 +102,10 @@ export default function InvoiceDetailView({
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/invoices">
-            <span className="text-sm text-[#143087] hover:underline">← Back to list</span>
+            <span className="text-sm text-[#143087] hover:underline">
+              {locale === 'ar' ? '→' : '←'}{' '}
+              <UiString value="Back to list" />
+            </span>
           </Link>
         </div>
       </div>

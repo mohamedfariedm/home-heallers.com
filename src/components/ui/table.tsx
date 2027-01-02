@@ -8,6 +8,7 @@ import { CheckboxGroup } from '@/components/ui/checkbox-group';
 import { Popover } from '@/components/ui/popover';
 import { addSpacesToCamelCase } from '@/utils/add-spaces-to-camel-case';
 import { Title, Text } from '@/components/ui/text';
+import { useTranslation } from 'react-i18next';
 import { PiTextColumns } from 'react-icons/pi';
 
 import cn from '@/utils/class-names';
@@ -62,6 +63,7 @@ export default function Table({
   className,
   ...props
 }: TableProps) {
+  const { t } = useTranslation('forms');
   return (
     <RcTable
       className={cn(
@@ -78,9 +80,11 @@ export default function Table({
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50">
               <Empty />
             </div>
-            <Text className="text-sm font-medium text-gray-700">No Data</Text>
+            <Text className="text-sm font-medium text-gray-700">
+              {t('no_data', 'No Data')}
+            </Text>
             <Text className="mt-1 text-xs text-gray-400">
-              Nothing to show here yet
+              {t('nothing_to_show_here_yet', 'Nothing to show here yet')}
             </Text>
           </div>
         )
@@ -117,6 +121,14 @@ function handleTextAlignment(align: TextAlign) {
   return '';
 }
 
+function tableTitleKey(title: string) {
+  return title
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
 export function HeaderCell({
   title,
   align = 'left',
@@ -127,6 +139,11 @@ export function HeaderCell({
   iconClassName,
   className,
 }: HeaderCellProps) {
+  const { t } = useTranslation('tables');
+  const resolvedTitle =
+    typeof title === 'string' && /^[\x20-\x7E]+$/.test(title)
+      ? t(tableTitleKey(title), { defaultValue: title })
+      : title;
   if (ellipsis && width === undefined) {
     console.warn(
       'When ellipsis is true make sure you are using the same column width in HeaderCell component too.'
@@ -150,7 +167,7 @@ export function HeaderCell({
         {...(ellipsis && { className: 'truncate' })}
         {...(ellipsis && width && { style: { width } })}
       >
-        {title}
+        {resolvedTitle}
       </div>
       {sortable && (
         <div className="inline-flex">
@@ -192,13 +209,14 @@ export function ToggleColumns<T>({
   setCheckedColumns,
   hideIndex,
 }: ToggleColumnsTypes<T>) {
+  const { t } = useTranslation();
   return (
     <div className="">
       <Popover
         content={() => (
           <div className="px-0.5 pt-2 text-left rtl:text-right">
             <Title as="h6" className="mb-1 px-0.5 text-sm font-semibold">
-              Toggle Columns
+              {t('shared_toggle_columns', 'Toggle Columns')}
             </Title>
             <CheckboxGroup
               values={checkedColumns}
@@ -226,7 +244,7 @@ export function ToggleColumns<T>({
       >
         <ActionIcon
           variant="outline"
-          title={'Toggle Columns'}
+          title={t('shared_toggle_columns', 'Toggle Columns')}
           className="rounded-xl border-gray-200 hover:border-[#143087]/40 hover:bg-blue-50 hover:text-[#143087]"
         >
           <PiTextColumns strokeWidth={3} className=" h-6 w-6" />

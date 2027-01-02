@@ -32,7 +32,7 @@ export default function AddressesTablePage() {
     <>
     <TableLayout
       title={pageHeader.title}
-      description="Publish and manage blog posts"
+      description={t('blogs_page_description')}
       icon={<IoBusiness />}
       breadcrumb={pageHeader.breadcrumb}
       data={{

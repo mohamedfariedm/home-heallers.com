@@ -2,6 +2,7 @@
 
 import cn from '@/utils/class-names';
 import type { OfferLocale } from '@/types/offer';
+import { UiString } from '@/components/ui/ui-string';
 
 export default function LocaleTabs({
   locale,
@@ -15,7 +16,7 @@ export default function LocaleTabs({
   return (
     <div className="flex items-center gap-2">
       <span className="sr-only" aria-live="polite">
-        Editing {locale === 'ar' ? 'Arabic' : 'English'} content
+        <UiString value={locale === 'ar' ? 'Editing Arabic content' : 'Editing English content'} />
       </span>
       {(['en', 'ar'] as OfferLocale[]).map((key) => {
         const count = completeness[key];

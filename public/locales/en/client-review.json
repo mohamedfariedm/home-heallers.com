@@ -35,5 +35,6 @@
   "client_review_uploaded": "{{type}} uploaded successfully",
   "client_review_upload_retry": "Please try again",
   "client_review_type_image": "Image",
-  "client_review_type_file": "File"
+  "client_review_type_file": "File",
+  "client_review_page_description": "Review and moderate client testimonials"
 }

@@ -8,6 +8,7 @@ import { DrawerHeader } from '@/components/settings/settings-drawer';
 import { usePresets } from '@/config/color-presets';
 import { useApplyColorPreset, useColorPresets } from '@/hooks/use-theme-color';
 import { useDrawer } from '@/app/shared/drawer-views/use-drawer';
+import { useTranslation } from 'react-i18next';
 const SettingsDrawer = dynamic(
   () => import('@/components/settings/settings-drawer'),
   {
@@ -22,6 +23,7 @@ export default function SettingsButton({
   className?: string;
   children?: React.ReactNode;
 }) {
+  const { t } = useTranslation('forms');
   const COLOR_PRESETS = usePresets();
   const { openDrawer, closeDrawer } = useDrawer();
   const { colorPresets } = useColorPresets();
@@ -31,7 +33,7 @@ export default function SettingsButton({
 
   return (
     <ActionIcon
-      aria-label="Settings"
+      aria-label={t('settings')}
       variant="text"
       className={cn(
         'relative h-[34px] w-[34px] shadow backdrop-blur-md hover:bg-blue-50 hover:text-[#143087] dark:bg-gray-100 md:h-9 md:w-9',
@@ -45,7 +47,14 @@ export default function SettingsButton({
               <SettingsDrawer onClose={closeDrawer} />
             </>
           ),
-          placement: 'right',
+          placement:
+            typeof document !== 'undefined' &&
+            ((document.documentElement.getAttribute('lang') || '')
+              .toLowerCase()
+              .startsWith('ar') ||
+              document.documentElement.getAttribute('dir') === 'rtl')
+              ? 'left'
+              : 'right',
           customSize: '420px',
         })
       }

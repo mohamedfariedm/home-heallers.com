@@ -3,6 +3,7 @@
 import { PiTrashDuotone } from 'react-icons/pi';
 import StatusField from '@/components/controlled-table/status-field';
 import { Button } from '@/components/ui/button';
+import { ClearFiltersLabel } from '@/components/ui/clear-filters-label';
 import { Input } from '@/components/ui/input';
 import { useMedia } from '@/hooks/use-media';
 import { Text } from '@/components/ui/text';
@@ -11,21 +12,22 @@ import { useCategories } from '@/framework/categories';
 import { useCities } from '@/framework/cities';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 import { getDashboardLocale } from '@/app/shared/offers/utils';
+import { useUiString } from '@/hooks/use-ui-string';
 
 const statusOptions = [
-  { value: '', name: 'all', label: <Text className="ms-2 font-medium">All statuses</Text> },
-  { value: '1', name: 'active', label: <Text className="ms-2 font-medium">Active</Text> },
-  { value: '0', name: 'inactive', label: <Text className="ms-2 font-medium">Inactive</Text> },
+  { value: '', name: 'all', label: 'All statuses' },
+  { value: '1', name: 'active', label: 'Active' },
+  { value: '0', name: 'inactive', label: 'Inactive' },
 ];
 
 const sortOptions = [
-  { value: '', name: 'default', label: <Text className="ms-2 font-medium">Default order</Text> },
-  { value: 'featured', name: 'featured', label: <Text className="ms-2 font-medium">Featured</Text> },
-  { value: 'best_seller', name: 'best_seller', label: <Text className="ms-2 font-medium">Best seller</Text> },
-  { value: 'highest_discount', name: 'highest_discount', label: <Text className="ms-2 font-medium">Highest discount</Text> },
-  { value: 'newest', name: 'newest', label: <Text className="ms-2 font-medium">Newest</Text> },
-  { value: 'price_asc', name: 'price_asc', label: <Text className="ms-2 font-medium">Price: low to high</Text> },
-  { value: 'price_desc', name: 'price_desc', label: <Text className="ms-2 font-medium">Price: high to low</Text> },
+  { value: '', name: 'default', label: 'Default order' },
+  { value: 'featured', name: 'featured', label: 'Featured' },
+  { value: 'best_seller', name: 'best_seller', label: 'Best seller' },
+  { value: 'highest_discount', name: 'highest_discount', label: 'Highest discount' },
+  { value: 'newest', name: 'newest', label: 'Newest' },
+  { value: 'price_asc', name: 'price_asc', label: 'Price: low to high' },
+  { value: 'price_desc', name: 'price_desc', label: 'Price: high to low' },
 ];
 
 const flagOptions = [
@@ -48,21 +50,18 @@ export default function FilterElement({
   handleReset,
 }: FilterElementProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
+  const ui = useUiString();
   const locale = getDashboardLocale();
   const { data: categories } = useCategories('limit=200');
   const { data: cities } = useCities('limit=200');
 
   const categoryOptions = useMemo(
     () => [
-      { value: '', name: 'all', label: <Text className="ms-2 font-medium">All categories</Text> },
+      { value: '', name: 'all', label: 'All categories' },
       ...((categories?.data ?? []).map((item: any) => ({
         value: String(item.id),
         name: String(item.id),
-        label: (
-          <Text className="ms-2 font-medium">
-            {resolveLocalizedName(item?.name, locale) || `Category ${item.id}`}
-          </Text>
-        ),
+        label: resolveLocalizedName(item?.name, locale) || `Category ${item.id}`,
       })) || []),
     ],
     [categories?.data, locale]
@@ -70,15 +69,11 @@ export default function FilterElement({
 
   const cityOptions = useMemo(
     () => [
-      { value: '', name: 'all', label: <Text className="ms-2 font-medium">All cities</Text> },
+      { value: '', name: 'all', label: 'All cities' },
       ...((cities?.data ?? []).map((item: any) => ({
         value: String(item.id),
         name: String(item.id),
-        label: (
-          <Text className="ms-2 font-medium">
-            {resolveLocalizedName(item?.name, locale) || `City ${item.id}`}
-          </Text>
-        ),
+        label: resolveLocalizedName(item?.name, locale) || `City ${item.id}`,
       })) || []),
     ],
     [cities?.data, locale]
@@ -162,7 +157,7 @@ export default function FilterElement({
         className="w-28"
       />
       {priceError && (
-        <Text className="text-xs text-red-500">Min price must be ≤ max price</Text>
+        <Text className="text-xs text-red-500">{ui('Min price must be ≤ max price')}</Text>
       )}
       <div className="flex flex-wrap items-center gap-2">
         {flagOptions.map((flag) => (
@@ -175,7 +170,7 @@ export default function FilterElement({
             }
             className="h-8"
           >
-            {flag.label}
+            {ui(flag.label)}
           </Button>
         ))}
       </div>
@@ -185,7 +180,8 @@ export default function FilterElement({
         className="h-8 bg-gray-200/70"
         variant="flat"
       >
-        <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Reset
+        <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />
+        <ClearFiltersLabel />
       </Button>
     </>
   );

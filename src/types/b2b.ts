@@ -36,8 +36,8 @@ export interface CenterB2bFields {
 export interface CenterServicePrice {
   id: number;
   center_id: number;
-  service_id: number;
-  service?: { id: number; name: string | { en?: string; ar?: string } };
+  category_id: number;
+  category?: { id: number; name: string | { en?: string; ar?: string } };
   unit_price: string;
   price_includes_vat: boolean;
   discount_pct: string;
@@ -46,7 +46,7 @@ export interface CenterServicePrice {
 }
 
 export interface CenterServicePriceInput {
-  service_id: number;
+  category_id: number;
   unit_price: string | number;
   price_includes_vat: boolean;
   discount_pct?: string | number;
@@ -85,6 +85,7 @@ export interface B2bContextData {
 export interface B2bReservationPatient {
   name: string;
   national_id: string;
+  national_id_type?: 'national_id' | 'iqama' | 'visa';
   mobile: string;
 }
 

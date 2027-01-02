@@ -40,7 +40,7 @@ export default function FaqsTablePage() {
         {
           <TableLayout
             title={pageHeader.title}
-            description="Manage frequently asked questions for the website"
+            description={t('faqs_page_description')}
             icon={<IoHelpCircle />}
             breadcrumb={pageHeader.breadcrumb}
             data={{

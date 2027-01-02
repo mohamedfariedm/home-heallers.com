@@ -9,17 +9,18 @@ import { useWithdrawalRequests } from '@/framework/withdrawals';
 import { usePermissions } from '@/context/PermissionsContext';
 import { resolveWithdrawalsPermissions } from '@/app/shared/withdrawals/permissions';
 import { Text } from '@/components/ui/text';
-
-const pageHeader = {
-  title: 'Withdrawal requests',
-  breadcrumb: [
-    { href: '/', name: 'Home' },
-    { name: 'Withdrawals' },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function WithdrawalRequestsPage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('withdrawals_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('withdrawals_title') },
+    ],
+  };
   const { permissions } = usePermissions();
   const withdrawalPermissions = resolveWithdrawalsPermissions(permissions);
 
@@ -37,7 +38,7 @@ export default function WithdrawalRequestsPage() {
   if (!withdrawalPermissions.view) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600">
-        You do not have permission to manage withdrawal requests.
+        {t('no_permission')}
       </div>
     );
   }
@@ -48,13 +49,12 @@ export default function WithdrawalRequestsPage() {
   return (
     <div className="space-y-4">
       <Text className="text-sm text-gray-600">
-        Settle only after confirming the doctor was paid outside the platform.
-        This dashboard never transfers bank funds.
+        {t('withdrawals_settle_note')}
       </Text>
 
       <TableLayout
         title={pageHeader.title}
-        description="Approve and track doctor withdrawals"
+        description={t('withdrawals_description')}
         icon={<PiWallet />}
         breadcrumb={pageHeader.breadcrumb}
         data={{ columns: [], rows: [] }}

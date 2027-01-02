@@ -129,7 +129,13 @@ export default function DateInput({
           <button
             type="button"
             className="flex items-center text-gray-500"
-            aria-label="Open calendar"
+            aria-label={
+              typeof document !== 'undefined' &&
+              (document.documentElement.lang === 'ar' ||
+                window.location.pathname.startsWith('/ar'))
+                ? 'فتح التقويم'
+                : 'Open calendar'
+            }
             onClick={() => setOpen((prev) => !prev)}
           >
             <PiCalendarBlank className="h-5 w-5" />

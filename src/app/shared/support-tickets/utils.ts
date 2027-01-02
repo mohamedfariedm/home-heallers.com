@@ -178,5 +178,10 @@ export function telHref(value: string | null | undefined): string | null {
 export function mergeTicket(prev: SupportTicket | undefined, next: Partial<SupportTicket>): SupportTicket {
   const merged = { ...(prev ?? {}), ...next } as SupportTicket;
   if (prev?.related && next.related == null) merged.related = prev.related;
+  // Realtime payloads carry latest_context but not the history: add a new visit to it.
+  const latest = next.latest_context;
+  if (latest && merged.context_history && !merged.context_history.some((c) => c.id === latest.id)) {
+    merged.context_history = [...merged.context_history, latest];
+  }
   return merged;
 }

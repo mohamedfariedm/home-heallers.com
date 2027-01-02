@@ -197,7 +197,7 @@ export default function DoctorActivityReportsTable({
         hasSearched: isFiltered || Boolean(searchInput),
         showSearchOnTheRight: true,
         enableDrawerFilter: true,
-        drawerTitle: 'Doctor KPI Filters',
+        drawerTitle: 'Doctor KPI filters',
         columns,
         checkedColumns,
         setCheckedColumns,

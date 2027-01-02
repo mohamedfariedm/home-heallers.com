@@ -8,25 +8,21 @@ import Spinner from '@/components/ui/spinner';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { PiUserGearDuotone } from 'react-icons/pi';
+import { useTranslation } from 'react-i18next';
 // export const metadata = {
 //   ...metaObject('Enhanced Table'),
 // };
 
-const pageHeader = {
-  title: 'Permissions Management',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'permissions',
-    },
-  ],
-};
-
 export default function PermitionsTablePage() {
+    const { t } = useTranslation('pages');
     const searchParams = useSearchParams()
+    const pageHeader = {
+      title: t('permissions_title'),
+      breadcrumb: [
+        { href: '/', name: t('home') },
+        { name: t('permissions_breadcrumb') },
+      ],
+    };
     const params = new URLSearchParams(searchParams)
     if(!params.get('page')) params.set('page', '1')
     if(!params.get('limit')) params.set('limit', '10')
@@ -38,13 +34,13 @@ export default function PermitionsTablePage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Configure access permissions"
+      description={t('permissions_description')}
       icon={<PiUserGearDuotone />}
       breadcrumb={pageHeader.breadcrumb}
       data={{columns: selectedColumns.filter((column) => column !== 'checked' && column !== 'action').map((column: String) => column.replace(/\./g, '_').replace(/\s/g, '_')), rows: selectedRowKeys}}
       fileName="permition/index"
       header="Permition,Created At"
-      createName='Create Permition'
+      createName={t('permissions_create')}
       // isLoading={isPermissionsLoading}
       createElementButton={<CreatePermition  />}
     >

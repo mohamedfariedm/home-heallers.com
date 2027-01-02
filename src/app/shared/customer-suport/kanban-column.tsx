@@ -12,6 +12,7 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { Tooltip } from '@/components/ui/tooltip';
 import ChatSolidIcon from '@/components/icons/chat-solid';
 import WhatsAppSendModal from './whatsapp-send-modal';
+import { UiString } from '@/components/ui/ui-string';
 
 interface KanbanItem {
   id: number;
@@ -142,7 +143,7 @@ export default function KanbanColumn({
       >
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold uppercase tracking-wide">
-            {column.label}
+            <UiString value={column.label} />
           </span>
           <span className="rounded-full bg-white/50 px-2 py-0.5 text-xs font-medium dark:bg-gray-800/50">
             {items.length}
@@ -194,7 +195,7 @@ export default function KanbanColumn({
             </div>
           ) : (
             <div className="flex h-40 items-center justify-center rounded-md border-2 border-dashed border-gray-300/70 bg-white/50 text-sm text-gray-400 dark:border-gray-700/60 dark:bg-gray-900/20">
-              Drop here
+              <UiString value="Drop here" />
             </div>
           )}
         </SortableContext>

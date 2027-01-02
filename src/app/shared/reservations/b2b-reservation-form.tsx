@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Controller,
   useForm,
   FormProvider,
   useFieldArray,
@@ -26,7 +27,14 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import Spinner from '@/components/ui/spinner';
 import { useModal } from '@/app/shared/modal-views/use-modal';
+import ExistingPhoneAlert from '@/app/shared/customer-lookup/existing-phone-alert';
+import AlternativePhonesField from '@/app/shared/customer-lookup/alternative-phones-field';
+import {
+  alternativePhonesPayload,
+  initialAlternativePhones,
+} from '@/utils/validators/alternative-phones.schema';
 import { useCenters } from '@/framework/centers';
+import { NATIONAL_ID_TYPE_OPTIONS } from '@/utils/national-id';
 import { useServices } from '@/framework/services';
 import { useDoctors } from '@/framework/doctors';
 import { useCities } from '@/framework/cities';
@@ -42,6 +50,7 @@ import {
 import { calculateSessionsGrandTotal } from '@/utils/b2b/session-totals';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 import { useTranslation } from 'react-i18next';
+import { UiString } from '@/components/ui/ui-string';
 import {
   ModalFormTabs,
   ModalFormTabPanel,
@@ -74,7 +83,10 @@ function tabHasErrors(
       return Boolean(err.center_id || err.service_id || err.doctor_id);
     case 'patient':
       return Boolean(
-        err.patient_name || err.patient_national_id || err.patient_mobile
+        err.patient_name ||
+          err.patient_national_id ||
+          err.patient_mobile ||
+          err.alternative_phones
       );
     case 'sessions':
       return Boolean(
@@ -109,6 +121,7 @@ export default function B2bReservationForm({
   const { data: citiesData } = useCities('');
   const { data: statesData } = useStates('');
   const { mutateAsync: createB2b, isPending } = useCreateB2bReservation();
+  const submitLockRef = useRef(false);
 
   const [referralId, setReferralId] = useState<string | null>(null);
   const [priceBlockMessage, setPriceBlockMessage] = useState<string | null>(
@@ -135,7 +148,9 @@ export default function B2bReservationForm({
       doctor_id: '',
       patient_name: '',
       patient_national_id: '',
+      patient_national_id_type: '',
       patient_mobile: '',
+      alternative_phones: [],
       notes: '',
       address_city_id: '',
       address_state_id: '',
@@ -151,6 +166,8 @@ export default function B2bReservationForm({
 
   const centerId = watch('center_id');
   const serviceId = watch('service_id');
+  const patientMobile = watch('patient_mobile');
+  const alternativePhones = watch('alternative_phones');
   const dates = watch('dates');
 
   const { data: contextResponse, isFetching: contextLoading } =
@@ -171,7 +188,7 @@ export default function B2bReservationForm({
       setPriceBlockMessage(
         t(
           'b2b_price_missing',
-          'No contract price for this center and service. Booking is blocked.'
+          'No contract price for this center and service category. Booking is blocked.'
         )
       );
     } else {
@@ -228,17 +245,19 @@ export default function B2bReservationForm({
       : context?.session_unit;
 
   const onSubmit: SubmitHandler<B2bReservationFormInput> = async (data) => {
+    if (submitLockRef.current || isPending) return;
     if (!context?.price) {
       setPriceBlockMessage(
         t(
           'b2b_price_missing',
-          'No contract price for this center and service. Booking is blocked.'
+          'No contract price for this center and service category. Booking is blocked.'
         )
       );
       setActiveTab(0);
       return;
     }
 
+    submitLockRef.current = true;
     try {
       const result = await createB2b({
         center_id: Number(data.center_id),
@@ -247,7 +266,9 @@ export default function B2bReservationForm({
         patient: {
           name: data.patient_name,
           national_id: data.patient_national_id,
+          national_id_type: data.patient_national_id_type || undefined,
           mobile: data.patient_mobile,
+          ...alternativePhonesPayload(data.alternative_phones),
         },
         dates: data.dates.map((d) => ({ date: d.date, time: d.time })),
         address: {
@@ -266,6 +287,7 @@ export default function B2bReservationForm({
         result?.referral_id ?? result?.data?.referral_id ?? null;
       setReferralId(referral);
     } catch (err: any) {
+      submitLockRef.current = false;
       const serverErrors = err?.response?.data?.errors;
       if (serverErrors && typeof serverErrors === 'object') {
         Object.entries(serverErrors).forEach(([field, msgs]) => {
@@ -351,7 +373,13 @@ export default function B2bReservationForm({
     <FormProvider {...({ control: gateControl, trigger: gateTrigger, clearErrors: gateClearErrors } as any)}>
     <form
       noValidate
-      onSubmit={handleSubmit(onSubmit, onInvalid)}
+      onSubmit={(event) => {
+        if (activeTab !== B2B_TABS.length - 1) {
+          event.preventDefault();
+          return;
+        }
+        void handleSubmit(onSubmit, onInvalid)(event);
+      }}
       className={modalFormTabsClassName}
     >
       <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-6 py-4">
@@ -363,7 +391,7 @@ export default function B2bReservationForm({
               onClick={onBack}
               className="rounded-lg border-gray-200 text-gray-500 hover:border-[#143087]/40 hover:bg-blue-50 hover:text-[#143087]"
             >
-              <PiCaretLeftBold className="h-4 w-4" />
+              <PiCaretLeftBold className="h-4 w-4 rtl:rotate-180" />
             </ActionIcon>
           ) : null}
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#143087] to-[#39519B] shadow">
@@ -437,7 +465,7 @@ export default function B2bReservationForm({
                   disabled={servicesLoading}
                   className={selectClassName}
                 >
-                  <option value="">Select service</option>
+                  <option value=""><UiString value="Select service" /></option>
                   {services.map((s: any) => (
                     <option key={s.id} value={s.id}>
                       {resolveLocalizedName(s.name)}
@@ -536,15 +564,46 @@ export default function B2bReservationForm({
                 {...register('patient_name')}
                 error={errors.patient_name?.message}
               />
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                  {t('national_id_type', 'ID type')}
+                </label>
+                <select
+                  {...register('patient_national_id_type')}
+                  className="w-full rounded-lg border border-gray-300 p-2"
+                >
+                  <option value="">Infer from number</option>
+                  {NATIONAL_ID_TYPE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <Input
-                label={`${t('national_id', 'National ID')} *`}
+                label={`${t('national_id', 'National ID / Visa')} *`}
                 {...register('patient_national_id')}
                 error={errors.patient_national_id?.message}
               />
               <Input
-                label={`${t('mobile', 'Mobile')} *`}
+                label={`${t('form_mobile')} *`}
                 {...register('patient_mobile')}
                 error={errors.patient_mobile?.message}
+              />
+              <ExistingPhoneAlert
+                mobile={patientMobile}
+                alternativePhones={alternativePhones}
+              />
+              <Controller
+                name="alternative_phones"
+                control={control}
+                render={({ field }) => (
+                  <AlternativePhonesField
+                    value={field.value}
+                    onChange={field.onChange}
+                    error={errors.alternative_phones}
+                  />
+                )}
               />
             </ModalFormTabPanelCard>
           </div>

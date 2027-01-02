@@ -7,6 +7,7 @@ import KpiStatCard, {
   KPI_STAT_GRID_CLASS,
   type KpiStatCardTone,
 } from '@/app/shared/kpis/kpi-stat-card';
+import { useUiString } from '@/hooks/use-ui-string';
 
 interface TaxPercentageBreakdown {
   maafah?: {
@@ -160,6 +161,7 @@ export default function InvoiceStatistics({
 }: InvoiceStatisticsProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const ui = useUiString();
 
   if (!statistics || !statistics.by_status || statistics.by_status.length === 0) {
     return null;
@@ -186,7 +188,7 @@ export default function InvoiceStatistics({
         footer: tax ? (
           <div className="space-y-2">
             <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
-              Tax Breakdown
+              {ui('Tax Breakdown')}
             </p>
             {tax.maafah?.count !== undefined && (
               <TaxRow
@@ -224,7 +226,7 @@ export default function InvoiceStatistics({
   return (
     <div className={cn('w-full space-y-4', className)}>
       <h4 className="text-base font-semibold text-gray-900 dark:text-white">
-        Invoice Status Statistics
+        {ui('Invoice Status Statistics')}
       </h4>
       <div className={KPI_STAT_GRID_CLASS}>
         {statusCards.map((card) => (

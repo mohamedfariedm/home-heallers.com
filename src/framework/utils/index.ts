@@ -232,6 +232,11 @@ class Client {
             note?: string;
         }) => HttpClient.post(`${routes.customerSupport.index}/bulk-assign`, input),
     }
+    customerLookup = {
+        search: (q: string) => HttpClient.get(routes.customerLookup.index, { q }),
+        phone: (params: Record<string, string | string[]>) =>
+            HttpClient.get(`${routes.customerLookup.index}/phone`, params),
+    }
     leadsQualifications = {
         all: (param?: string) =>
             HttpClient.get(`${routes.leadsQualifications.index}${param ? `?${param}` : ''}`),
@@ -301,6 +306,9 @@ class Client {
     invoiceDetails = {
         delete: (id: string | number) => HttpClient.delete(`/invoice-details/${id}`),
     }
+    customers = {
+        lookup: (param: string) => HttpClient.get(`/customers/lookup?${param}`),
+    }
     patients = {
         all: (param: string) => HttpClient.get(`${routes.patients.index}?${param}`),
         findOne: (
@@ -320,6 +328,7 @@ class Client {
             id: number | string;
             nationality_id?: number;
             national_id?: string;
+            national_id_type?: string | null;
         }) => {
             const { id, ...fields } = input;
             return HttpClient.put(`${routes.patients.index}/${id}`, fields);
@@ -507,11 +516,11 @@ class Client {
         delete: (input: { id: number }) => HttpClient.delete(`${routes.centers.index}/${input.id}`),
         findOne: (id: number) => HttpClient.get(`${routes.centers.index}/${id}`),
         servicePrices: (centerId: number) =>
-            HttpClient.get(`${routes.centers.index}/${centerId}/service-prices`),
+            HttpClient.get(`${routes.centers.index}/${centerId}/category-prices`),
         upsertServicePrice: (centerId: number, input: any) =>
-            HttpClient.post(`${routes.centers.index}/${centerId}/service-prices`, input),
+            HttpClient.post(`${routes.centers.index}/${centerId}/category-prices`, input),
         deleteServicePrice: (centerId: number, priceId: number) =>
-            HttpClient.delete(`${routes.centers.index}/${centerId}/service-prices/${priceId}`),
+            HttpClient.delete(`${routes.centers.index}/${centerId}/category-prices/${priceId}`),
         b2bContext: (centerId: number, serviceId: number | string) =>
             HttpClient.get(
                 `${routes.centers.index}/${centerId}/b2b-context?service_id=${serviceId}`
@@ -1288,8 +1297,10 @@ class Client {
         changeStage: (id: string | number, stage: 'in_progress' | 'resolved') =>
             HttpClient.patch<any>(`/support-tickets/${id}/stage`, { stage }),
         claim: (id: string | number) => HttpClient.post<any>(`/support-tickets/${id}/claim`, {}),
-        assign: (id: string | number, userId: number | null) =>
-            HttpClient.post<any>(`/support-tickets/${id}/assign`, { user_id: userId }),
+        assign: (id: string | number, userId: number | null, note?: string) =>
+            HttpClient.post<any>(`/support-tickets/${id}/assign`, { user_id: userId, ...(note ? { note } : {}) }),
+        activities: (id: string | number, cursor?: string | null) =>
+            HttpClient.get<any>(`/support-tickets/${id}/activities`, cursor ? { cursor } : {}),
         close: (id: string | number, note?: string) =>
             HttpClient.post<any>(`/support-tickets/${id}/close`, note ? { note } : {}),
         dismissCloseRequest: (id: string | number) =>
@@ -1321,6 +1332,39 @@ class Client {
         update: (input: { id: string | number; data: any }) =>
             HttpClient.patch(`/campaigns/${input.id}`, input.data),
         delete: (id: string | number) => HttpClient.delete(`/campaigns/${id}`),
+    };
+
+    referrals = {
+        settings: () => HttpClient.get<any>('/referrals/settings'),
+        updateSettings: (data: Record<string, unknown>) => HttpClient.put<any>('/referrals/settings', data),
+        updateProgram: (key: string, data: Record<string, unknown>) =>
+            HttpClient.put<any>(`/referrals/programs/${key}`, data),
+        auditLogs: (param = '') => HttpClient.get<any>(`/referrals/audit-logs${param ? `?${param}` : ''}`),
+        influencers: (param = '') => HttpClient.get<any>(`/referrals/influencers${param ? `?${param}` : ''}`),
+        influencer: (id: string | number) => HttpClient.get<any>(`/referrals/influencers/${id}`),
+        createInfluencer: (data: Record<string, unknown>) => HttpClient.post<any>('/referrals/influencers', data),
+        updateInfluencer: (id: string | number, data: Record<string, unknown>) =>
+            HttpClient.put<any>(`/referrals/influencers/${id}`, data),
+        createDeal: (influencerId: string | number, data: Record<string, unknown>) =>
+            HttpClient.post<any>(`/referrals/influencers/${influencerId}/deals`, data),
+        updateDeal: (influencerId: string | number, dealId: string | number, data: Record<string, unknown>) =>
+            HttpClient.put<any>(`/referrals/influencers/${influencerId}/deals/${dealId}`, data),
+        list: (param = '') => HttpClient.get<any>(`/referrals${param ? `?${param}` : ''}`),
+        show: (id: string | number) => HttpClient.get<any>(`/referrals/${id}`),
+        overview: (param = '') => HttpClient.get<any>(`/referrals/overview${param ? `?${param}` : ''}`),
+        flags: (param = '') => HttpClient.get<any>(`/referrals/flags${param ? `?${param}` : ''}`),
+        approveFlag: (id: string | number, note?: string) =>
+            HttpClient.post<any>(`/referrals/flags/${id}/approve`, { note: note || null }),
+        rejectFlag: (id: string | number, reason: string) =>
+            HttpClient.post<any>(`/referrals/flags/${id}/reject`, { reason }),
+        payouts: (param = '') => HttpClient.get<any>(`/referrals/payouts${param ? `?${param}` : ''}`),
+        payout: (id: string | number) => HttpClient.get<any>(`/referrals/payouts/${id}`),
+        generatePayouts: (period: string) => HttpClient.post<any>('/referrals/payouts/generate', { period }),
+        approvePayout: (id: string | number) => HttpClient.post<any>(`/referrals/payouts/${id}/approve`, {}),
+        markPayoutPaid: (id: string | number, transfer_reference: string) =>
+            HttpClient.post<any>(`/referrals/payouts/${id}/mark-paid`, { transfer_reference }),
+        exportPayout: (id: string | number) =>
+            request.get<Blob>(`/referrals/payouts/${id}/export`, { responseType: 'blob' }),
     };
 }
 

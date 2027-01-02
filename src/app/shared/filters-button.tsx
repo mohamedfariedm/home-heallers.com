@@ -6,6 +6,7 @@ import {
 import { Button } from '@/components/ui/button';
 import cn from '@/utils/class-names';
 import { PiSliders } from 'react-icons/pi';
+import { useTranslation } from 'react-i18next';
 
 interface FiltersButtonProps {
   className?: string;
@@ -19,6 +20,7 @@ export default function FiltersButton({
   modalView,
 }: FiltersButtonProps) {
   const { openDrawer } = useDrawer();
+  const { t } = useTranslation();
   return (
     <Button
       className={cn(
@@ -33,7 +35,7 @@ export default function FiltersButton({
       }
     >
       <PiSliders className="me-1 h-4 w-4 rotate-90" />
-      Filters
+      {t('shared_filters', 'Filters')}
     </Button>
   );
 }

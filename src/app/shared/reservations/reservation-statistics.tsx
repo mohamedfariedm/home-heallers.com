@@ -42,6 +42,7 @@ import {
 } from '@/utils/dashboard-metric-helpers';
 import { formatStatusReasonLabel } from '@/config/dashboard-enums';
 import { formatSourceCampaign } from '@/app/shared/source-campaign-options';
+import { useUiString } from '@/hooks/use-ui-string';
 import type { CardFormula } from '@/app/shared/kpis/card-formula';
 import { statLinkToHref, withSourceCampaigns } from '@/utils/stat-link';
 import { reservationCardFormula } from './reservation-card-formulas';
@@ -266,6 +267,7 @@ const StatCard = ({
 }) => {
   const router = useRouter();
   const pathname = usePathname();
+  const ui = useUiString();
   const href = statLinkToHref(link, pathname);
 
   return (
@@ -294,7 +296,7 @@ const StatCard = ({
               darkTextColor
             )}
           >
-            {toneLabel}
+            {ui(toneLabel)}
           </span>
         ) : undefined
       }
@@ -316,6 +318,7 @@ export default function ReservationStatistics({
   statistics, 
   className 
 }: ReservationStatisticsProps) {
+  const ui = useUiString();
   const [servicesExpanded, setServicesExpanded] = useState(false);
   const [categoriesExpanded, setCategoriesExpanded] = useState(false);
   const [permissions, setPermissions] = useState<string[]>([]);
@@ -412,7 +415,7 @@ export default function ReservationStatistics({
       title: 'Confirmation Rate',
       link: getStatusLink(stats.by_status?.confirmed),
       value: formatPercent(confirmationRate),
-      subtitle: `${confirmedCount} confirmed`,
+      subtitle: `${confirmedCount} ${ui('confirmed')}`,
       toneLabel: metricToneLabel(confirmationToneKey),
       icon: PiCheckCircleBold,
       ...confirmationTone,
@@ -422,7 +425,7 @@ export default function ReservationStatistics({
       title: 'Cancellation Rate',
       link: getStatusLink(stats.by_status?.canceled),
       value: formatPercent(cancellationRate),
-      subtitle: `${canceledCount} canceled`,
+      subtitle: `${canceledCount} ${ui('canceled')}`,
       toneLabel: metricToneLabel(cancellationToneKey),
       icon: PiXCircleBold,
       ...cancellationTone,
@@ -436,8 +439,8 @@ export default function ReservationStatistics({
             value: formatPercent(collectionRate),
             subtitle:
               typeof stats.collected_revenue === 'number'
-                ? `${Number(stats.collected_revenue).toLocaleString()} collected · ${Number(stats.pending_revenue ?? 0).toLocaleString()} pending`
-                : `${paidAmount.toLocaleString()} / ${(paidAmount + unpaidAmount).toLocaleString()} SAR`,
+                ? `${Number(stats.collected_revenue).toLocaleString()} ${ui('collected')} · ${Number(stats.pending_revenue ?? 0).toLocaleString()} ${ui('pending')}`
+                : `${paidAmount.toLocaleString()} / ${(paidAmount + unpaidAmount).toLocaleString()} ${ui('SAR')}`,
             toneLabel: metricToneLabel(collectionToneKey),
             icon: PiMoneyBold,
             ...collectionTone,
@@ -449,7 +452,7 @@ export default function ReservationStatistics({
       title: '% Unknown Source',
       link: stats.links?.unknown_source,
       value: formatPercent(unknownSourceRate),
-      subtitle: `${unknownCount} of ${sourceTotal || totalReservations}`,
+      subtitle: `${unknownCount} ${ui('of')} ${sourceTotal || totalReservations}`,
       toneLabel: metricToneLabel(unknownToneKey),
       icon: PiTagBold,
       ...unknownTone,
@@ -458,7 +461,7 @@ export default function ReservationStatistics({
     {
       title: 'Unassigned',
       value: stats.unassigned_count ?? 0,
-      subtitle: `Open without doctor · ${stats.unassigned_all_count ?? stats.unassigned_count ?? 0} all dates`,
+      subtitle: `${ui('Open without doctor')} · ${stats.unassigned_all_count ?? stats.unassigned_count ?? 0} ${ui('in all dates')}`,
       icon: PiUserMinusBold,
       bgColor: 'bg-red-50',
       textColor: 'text-red-600',
@@ -485,7 +488,7 @@ export default function ReservationStatistics({
     {
       title: 'Upcoming Sessions',
       value: stats.upcoming_sessions?.count ?? 0,
-      subtitle: `${stats.upcoming_sessions?.reservations_count ?? 0} reservations (next 7 days)`,
+      subtitle: `${stats.upcoming_sessions?.reservations_count ?? 0} ${ui('reservations (next 7 days)')}`,
       icon: PiCalendarCheckBold,
       bgColor: 'bg-sky-50',
       textColor: 'text-sky-600',
@@ -501,7 +504,7 @@ export default function ReservationStatistics({
       value: stats.unscheduled_sessions_count ?? 0,
       subtitle:
         stats.unscheduled_sessions_all_count !== undefined
-          ? `${stats.unscheduled_reservations_count ?? 0} reservations · ${stats.unscheduled_sessions_all_count} sessions all dates`
+          ? `${stats.unscheduled_reservations_count ?? 0} ${ui('reservations')} · ${stats.unscheduled_sessions_all_count} ${ui('sessions')} ${ui('in all dates')}`
           : undefined,
       icon: PiHourglassBold,
       bgColor: 'bg-amber-50',
@@ -652,7 +655,7 @@ export default function ReservationStatistics({
     {
       title: 'Reviewing',
       value: getStatusCount(stats.by_status?.reviewing),
-      subtitle: `${getStatusSessionsCount(stats.by_status?.reviewing)} sessions`,
+      subtitle: `${getStatusSessionsCount(stats.by_status?.reviewing)} ${ui('sessions')}`,
       icon: PiHourglassBold,
       bgColor: 'bg-amber-50',
       textColor: 'text-amber-600',
@@ -666,7 +669,7 @@ export default function ReservationStatistics({
     {
       title: 'Wait Confirm',
       value: getStatusCount(stats.by_status?.waitconfirm),
-      subtitle: `${getStatusSessionsCount(stats.by_status?.waitconfirm)} sessions`,
+      subtitle: `${getStatusSessionsCount(stats.by_status?.waitconfirm)} ${ui('sessions')}`,
       icon: PiClockBold,
       bgColor: 'bg-yellow-50',
       textColor: 'text-yellow-600',
@@ -682,7 +685,7 @@ export default function ReservationStatistics({
           {
             title: 'Pending Payment',
             value: getStatusCount(stats.by_status.pendingpayment),
-            subtitle: `${getStatusSessionsCount(stats.by_status.pendingpayment)} sessions`,
+            subtitle: `${getStatusSessionsCount(stats.by_status.pendingpayment)} ${ui('sessions')}`,
             icon: PiCreditCardBold,
             bgColor: 'bg-indigo-50',
             textColor: 'text-indigo-600',
@@ -698,7 +701,7 @@ export default function ReservationStatistics({
     {
       title: 'Confirmed',
       value: getStatusCount(stats.by_status?.confirmed),
-      subtitle: `${getStatusSessionsCount(stats.by_status?.confirmed)} sessions`,
+      subtitle: `${getStatusSessionsCount(stats.by_status?.confirmed)} ${ui('sessions')}`,
       icon: PiCheckCircleBold,
       bgColor: 'bg-green-50',
       textColor: 'text-green-600',
@@ -712,7 +715,7 @@ export default function ReservationStatistics({
     {
       title: 'Completed',
       value: getStatusCount(stats.by_status?.completed),
-      subtitle: `${getStatusSessionsCount(stats.by_status?.completed)} sessions`,
+      subtitle: `${getStatusSessionsCount(stats.by_status?.completed)} ${ui('sessions')}`,
       icon: PiCheckBold,
       bgColor: 'bg-emerald-50',
       textColor: 'text-emerald-600',
@@ -726,7 +729,7 @@ export default function ReservationStatistics({
     {
       title: 'Canceled',
       value: getStatusCount(stats.by_status?.canceled),
-      subtitle: `${getStatusSessionsCount(stats.by_status?.canceled)} sessions`,
+      subtitle: `${getStatusSessionsCount(stats.by_status?.canceled)} ${ui('sessions')}`,
       icon: PiXCircleBold,
       bgColor: 'bg-red-50',
       textColor: 'text-red-600',
@@ -740,7 +743,7 @@ export default function ReservationStatistics({
     {
       title: 'Failed',
       value: getStatusCount(failed),
-      subtitle: `${getStatusSessionsCount(failed)} sessions · not in totals`,
+      subtitle: `${getStatusSessionsCount(failed)} ${ui('sessions')} · ${ui('not in totals')}`,
       icon: PiWarningBold,
       bgColor: 'bg-orange-50',
       textColor: 'text-orange-600',
@@ -759,7 +762,7 @@ export default function ReservationStatistics({
     {
       title: 'Paid',
       value: stats.paid_statistics?.count || 0,
-      subtitle: `${(stats.paid_statistics?.total_amount || 0).toLocaleString()} SAR`,
+      subtitle: `${(stats.paid_statistics?.total_amount || 0).toLocaleString()} ${ui('SAR')}`,
       icon: PiCheckCircleBold,
       bgColor: 'bg-green-50',
       textColor: 'text-green-600',
@@ -773,7 +776,7 @@ export default function ReservationStatistics({
     {
       title: 'Unpaid',
       value: stats.unpaid_statistics?.count || 0,
-      subtitle: `${(stats.unpaid_statistics?.total_amount || 0).toLocaleString()} SAR`,
+      subtitle: `${(stats.unpaid_statistics?.total_amount || 0).toLocaleString()} ${ui('SAR')}`,
       icon: PiXCircleBold,
       bgColor: 'bg-red-50',
       textColor: 'text-red-600',
@@ -787,9 +790,9 @@ export default function ReservationStatistics({
     {
       title: 'Cash to collect',
       value: stats.cash_pending_statistics?.count || 0,
-      subtitle: `${(stats.cash_pending_statistics?.total_amount || 0).toLocaleString()} SAR${
+      subtitle: `${(stats.cash_pending_statistics?.total_amount || 0).toLocaleString()} ${ui('SAR')}${
         stats.cash_pending_statistics?.drafts_count
-          ? ` · ${stats.cash_pending_statistics.drafts_count} drafts not counted`
+          ? ` · ${stats.cash_pending_statistics.drafts_count} ${ui('drafts not counted')}`
           : ''
       }`,
       icon: PiMoneyBold,
@@ -805,7 +808,7 @@ export default function ReservationStatistics({
     {
       title: 'Outstanding (online)',
       value: stats.remaining_payment_statistics?.count || 0,
-      subtitle: `${(stats.remaining_payment_statistics?.total_remaining || 0).toLocaleString()} SAR`,
+      subtitle: `${(stats.remaining_payment_statistics?.total_remaining || 0).toLocaleString()} ${ui('SAR')}`,
       icon: PiCreditCardBold,
       bgColor: 'bg-yellow-50',
       textColor: 'text-yellow-600',
@@ -864,7 +867,7 @@ export default function ReservationStatistics({
     return {
       title: campaignKey,
       value: campaign.reservations_count || 0,
-      subtitle: `${campaign.sessions_count || 0} sessions`,
+      subtitle: `${campaign.sessions_count || 0} ${ui('sessions')}`,
       icon: PiTagBold,
       bgColor: 'bg-purple-50',
       textColor: 'text-purple-600',
@@ -931,7 +934,7 @@ export default function ReservationStatistics({
   const allServiceCards = sortedServices.map((service) => ({
     title: service.service_name_ar || `Service ${service.service_id}`,
     value: `${service.reservations_count || 0}`,
-    subtitle: `${service.sessions_count || 0} sessions`,
+    subtitle: `${service.sessions_count || 0} ${ui('sessions')}`,
     icon: PiChartBarBold,
     bgColor: 'bg-cyan-50',
     textColor: 'text-cyan-600',
@@ -962,7 +965,7 @@ export default function ReservationStatistics({
       category.category_name_en ||
       `Category ${category.category_id}`,
     value: `${category.reservations_count || 0}`,
-    subtitle: `${category.sessions_count || 0} sessions`,
+    subtitle: `${category.sessions_count || 0} ${ui('sessions')}`,
     icon: PiGridFourBold,
     bgColor: 'bg-blue-50',
     textColor: 'text-[#143087]',
@@ -999,7 +1002,7 @@ export default function ReservationStatistics({
     {
       title: 'Multiple Bookings',
       value: stats.customers?.multiple_bookings?.customers_count || 0,
-      subtitle: `${stats.customers?.multiple_bookings?.total_reservations || 0} reservations, ${stats.customers?.multiple_bookings?.total_sessions || 0} sessions`,
+      subtitle: `${stats.customers?.multiple_bookings?.total_reservations || 0} ${ui('reservations')}, ${stats.customers?.multiple_bookings?.total_sessions || 0} ${ui('sessions')}`,
       icon: PiCalendarCheckBold,
       bgColor: 'bg-indigo-50',
       textColor: 'text-indigo-600',
@@ -1103,7 +1106,7 @@ export default function ReservationStatistics({
   const cityConversionCards = (stats.conversion_by_city || []).map((c) => ({
     title: c.city || 'Unknown',
     value: formatPercent(Number(c.conversion_rate ?? 0)),
-    subtitle: `${c.reservations_count ?? 0} / ${c.leads_count ?? 0} leads`,
+    subtitle: `${c.reservations_count ?? 0} / ${c.leads_count ?? 0} ${ui('leads')}`,
     icon: PiChartBarBold,
     bgColor: 'bg-indigo-50',
     textColor: 'text-indigo-600',
@@ -1140,7 +1143,7 @@ export default function ReservationStatistics({
             cards: (stats.by_cancellation_reason || []).map((r) => ({
               title: formatStatusReasonLabel(r.status_reason),
               value: r.count,
-              subtitle: `${r.canceled_count} canceled · ${r.failed_count} failed`,
+              subtitle: `${r.canceled_count} ${ui('canceled')} · ${r.failed_count} ${ui('failed')}`,
               icon: PiWarningBold,
               bgColor: 'bg-rose-50',
               textColor: 'text-rose-600',
@@ -1221,31 +1224,31 @@ export default function ReservationStatistics({
       showCollectionAlert ||
       showCancellationAlert ? (
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-200">
-          <p className="font-semibold">Red Flags</p>
+          <p className="font-semibold">{ui('Red Flags')}</p>
           <ul className="mt-1 list-disc space-y-0.5 ps-5">
             {showUnknownSourceAlert && (
               <li>
-                Unknown Source is {formatPercent(unknownSourceRate)} ({unknownCount} reservations) — above 20% threshold.
+                {ui('Unknown Source is')} {formatPercent(unknownSourceRate)} ({unknownCount} {ui('reservations')}) — {ui('above 20% threshold')}.
               </li>
             )}
             {showCancellationAlert && (
               <li>
-                Cancellation Rate is {formatPercent(cancellationRate)} — above 12% threshold.
+                {ui('Cancellation Rate is')} {formatPercent(cancellationRate)} — {ui('above 12% threshold')}.
               </li>
             )}
             {(stats.unassigned_count ?? 0) > 0 && (
               <li>
-                {stats.unassigned_count} unassigned open reservation(s) without a doctor.
+                {stats.unassigned_count} {ui('unassigned open reservation(s) without a doctor')}.
               </li>
             )}
             {showSameDayUnassignedAlert && (
               <li>
-                {stats.same_day_unassigned_count} same-day unassigned reservation(s) in the next 24h.
+                {stats.same_day_unassigned_count} {ui('same-day unassigned reservation(s) in the next 24h')}.
               </li>
             )}
             {showCollectionAlert && (
               <li>
-                Collection Rate is {formatPercent(collectionRate)} — below 85% threshold.
+                {ui('Collection Rate is')} {formatPercent(collectionRate)} — {ui('below 85% threshold')}.
               </li>
             )}
           </ul>
@@ -1262,7 +1265,7 @@ export default function ReservationStatistics({
           <div key={rowIndex} className="space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-base font-semibold text-gray-800 dark:text-gray-200">
-                {row.title}
+                {ui(row.title)}
               </h4>
               {isServicesRow && hasMoreServices && (
                 <button
@@ -1271,12 +1274,12 @@ export default function ReservationStatistics({
                 >
                   {servicesExpanded ? (
                     <>
-                      <span>Show Less</span>
+                      <span>{ui('Show Less')}</span>
                       <PiCaretUpBold className="h-4 w-4" />
                     </>
                   ) : (
                     <>
-                      <span>Show All ({allServiceCards.length})</span>
+                      <span>{ui('Show All')} ({allServiceCards.length})</span>
                       <PiCaretDownBold className="h-4 w-4" />
                     </>
                   )}
@@ -1289,12 +1292,12 @@ export default function ReservationStatistics({
                 >
                   {categoriesExpanded ? (
                     <>
-                      <span>Show Less</span>
+                      <span>{ui('Show Less')}</span>
                       <PiCaretUpBold className="h-4 w-4" />
                     </>
                   ) : (
                     <>
-                      <span>Show All ({allCategoryCards.length})</span>
+                      <span>{ui('Show All')} ({allCategoryCards.length})</span>
                       <PiCaretDownBold className="h-4 w-4" />
                     </>
                   )}

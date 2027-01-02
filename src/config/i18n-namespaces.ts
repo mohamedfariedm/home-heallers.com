@@ -16,7 +16,11 @@ export const I18N_NAMESPACES = [
   'faqs',
   'client-review',
   'campaigns',
+  'referrals',
   'offers-popups',
+  'pages',
+  'tables',
+  'forms',
 ] as const;
 
 export type I18nNamespace = (typeof I18N_NAMESPACES)[number];

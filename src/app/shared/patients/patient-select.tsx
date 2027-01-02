@@ -7,6 +7,7 @@ import Select, {
 } from 'react-select';
 import { usePatients } from '@/framework/patients';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
+import { useUiString } from '@/hooks/use-ui-string';
 
 type PatientOption = {
   value: string;
@@ -116,6 +117,7 @@ export default function PatientSelect({
   placeholder = 'Search patient by name or mobile...',
   error,
 }: PatientSelectProps) {
+  const ui = useUiString();
   const [searchInput, setSearchInput] = useState('');
   const [page, setPage] = useState(1);
   const [listed, setListed] = useState<PatientOption[]>([]);
@@ -253,14 +255,14 @@ export default function PatientSelect({
         onChange={handleChange}
         onMenuScrollToBottom={loadMore}
         filterOption={null}
-        placeholder={isFetching && page === 1 ? 'Loading patients...' : placeholder}
+        placeholder={isFetching && page === 1 ? ui('Loading patients...') : ui(placeholder)}
         noOptionsMessage={() =>
           debouncedSearch
-            ? 'No patients found'
-            : 'Type to search, or scroll for more'
+            ? ui('No patients found')
+            : ui('Type to search, or scroll for more')
         }
         loadingMessage={() =>
-          page > 1 ? 'Loading more patients...' : 'Loading patients...'
+          page > 1 ? ui('Loading more patients...') : ui('Loading patients...')
         }
         menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
         styles={selectStyles}

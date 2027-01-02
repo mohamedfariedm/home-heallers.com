@@ -18,7 +18,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Text, Title } from '@/components/ui/text';
 import DateCell from '@/components/ui/date-cell';
+import { UiString } from '@/components/ui/ui-string';
 import { useSentNotification } from '@/framework/notifications';
+import { useUiString } from '@/hooks/use-ui-string';
 import {
   formatRecipientType,
   formatSentSource,
@@ -95,6 +97,7 @@ export default function SentNotificationDetailView({
 }: {
   notificationId: number;
 }) {
+  const ui = useUiString();
   const { data, isLoading, isError, error } = useSentNotification(notificationId);
   const notification = (data as { data?: SentNotification } | undefined)?.data;
 
@@ -109,7 +112,7 @@ export default function SentNotificationDetailView({
   if (isError || !notification) {
     return (
       <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
-        {error?.message ?? 'Sent notification not found.'}
+        {error?.message ?? ui('Sent notification not found.')}
       </div>
     );
   }
@@ -175,15 +178,15 @@ export default function SentNotificationDetailView({
                 <span className="inline-flex items-center gap-1.5">
                   <PiUserBold className="h-4 w-4 text-gray-400" />
                   {notification.creator?.name ??
-                    (notification.source === 'system' ? 'System' : '—')}
+                    (notification.source === 'system' ? <UiString value="System" /> : '—')}
                 </span>
               </div>
             </div>
 
             <Link href={`${routes.notifications.index}?tab=sent`}>
               <Button variant="outline" className="gap-2">
-                <PiArrowLeftBold className="h-4 w-4" />
-                Back to history
+                <PiArrowLeftBold className="h-4 w-4 rtl:rotate-180" />
+                <UiString value="Back to history" />
               </Button>
             </Link>
           </div>

@@ -664,7 +664,7 @@ function LandingEditorWorkspaceInner({
           onClick={backToList}
           className="flex shrink-0 items-center gap-1 rounded-xl border border-zinc-200 px-2 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
           <span className="hidden sm:inline">All pages</span>
         </button>
 

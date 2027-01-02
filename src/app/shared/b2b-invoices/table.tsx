@@ -8,6 +8,7 @@ import Spinner from '@/components/ui/spinner';
 import { routes } from '@/config/routes';
 import { useRetryB2bInvoice } from '@/framework/b2b';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
+import { localeRangeArrow } from '@/utils/locale-range-arrow';
 import type { B2bInvoice } from '@/types/b2b';
 import B2bInvoicesFilterElement from './filter-element';
 import { B2bDocumentChip, B2bZatcaChip } from './status-chip';
@@ -83,7 +84,7 @@ export default function B2bInvoicesTable({
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-xs">
                       {row.period_from && row.period_to
-                        ? `${row.period_from} → ${row.period_to}`
+                        ? `${row.period_from} ${localeRangeArrow()} ${row.period_to}`
                         : '—'}
                     </td>
                     <td className="px-3 py-2">{row.total}</td>

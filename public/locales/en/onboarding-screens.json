@@ -1,5 +1,8 @@
 {
   "Tutorial": "Tutorial",
+  "tutorial_page_description": "Configure onboarding tutorials shown when users open the app",
+  "tutorial_create_description": "Create an onboarding screen for first-time app users",
+  "tutorial_edit_description": "Update onboarding screen content and media",
   "tutorial_home": "Home",
   "tutorial_create": "Create",
   "tutorial_edit": "Edit",

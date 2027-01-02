@@ -15,6 +15,7 @@ import { toUserActivityQuery } from '@/utils/user-activity-query';
 import { routes } from '@/config/routes';
 import type { UserActivityDetailResponse } from '@/types/user-activity-report';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
+import { useTranslation } from 'react-i18next';
 
 export default function UserKpiDetailPage() {
   const params = useParams();
@@ -22,8 +23,10 @@ export default function UserKpiDetailPage() {
   const { permissions } = usePermissions();
   const { data: session } = useSession();
 
+  const { t } = useTranslation('pages');
   const userId = Number(params.userId);
   const locale = String(params.locale ?? 'en');
+  const backArrow = locale === 'ar' ? '→' : '←';
 
   useEnsureDefaultDateRange({ mode: 'last10Days' });
 
@@ -45,21 +48,21 @@ export default function UserKpiDetailPage() {
     (data as UserActivityDetailResponse | undefined)?.meta?.total ?? 0;
 
   const pageHeader = {
-    title: detail?.user?.name ?? 'User Activity',
+    title: detail?.user?.name ?? t('kpis_user_activity'),
     breadcrumb: [
-      { href: '/', name: 'Home' },
+      { href: '/', name: t('home') },
       {
         href: `/${locale}${routes.kpis.index}?tab=users`,
-        name: 'KPIs',
+        name: t('kpis_title'),
       },
-      { name: detail?.user?.name ?? 'User Detail' },
+      { name: detail?.user?.name ?? t('kpis_user_detail') },
     ],
   };
 
   if (!kpisPermissions.viewUsers) {
     return (
       <div className="rounded-md border border-gray-200 bg-white p-6 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-        You do not have permission to view user KPI reports (requires the <code>user_reports</code> permission).
+        {t('kpis_no_user_permission')}
       </div>
     );
   }
@@ -80,7 +83,7 @@ export default function UserKpiDetailPage() {
           href={`/${locale}${routes.kpis.index}?tab=users`}
           className="inline-flex items-center text-sm font-medium text-[#143087] hover:text-[#0F2466]"
         >
-          ← Back to User KPIs
+          {backArrow} {t('kpis_back_to_user')}
         </Link>
 
       {isLoading ? (
@@ -89,10 +92,10 @@ export default function UserKpiDetailPage() {
         </div>
       ) : isError ? (
         <div className="rounded-md border border-red-200 bg-red-50 p-6 text-sm text-red-700 dark:border-red-900 dark:bg-red-900/20 dark:text-red-300">
-          {error?.message ?? 'Failed to load user activity detail.'}
+          {error?.message ?? t('kpis_user_detail_failed')}
         </div>
       ) : !detail ? (
-        <Text className="text-gray-500">User activity not found.</Text>
+        <Text className="text-gray-500">{t('kpis_user_not_found')}</Text>
       ) : (
         <>
           <UserActivitySummaryPanel user={detail.user} summary={detail.summary} />
@@ -100,7 +103,7 @@ export default function UserKpiDetailPage() {
           <UserActivityRecordsList records={records} totalItems={totalItems} />
 
           {isFetching && !isLoading && (
-            <Text className="mt-3 text-xs text-gray-500">Refreshing…</Text>
+            <Text className="mt-3 text-xs text-gray-500">{t('refreshing')}</Text>
           )}
         </>
       )}

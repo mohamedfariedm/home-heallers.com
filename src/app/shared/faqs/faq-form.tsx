@@ -26,6 +26,7 @@ import QuillLoader from '@/components/loader/quill-loader';
 import dynamic from 'next/dynamic';
 import FormGroup from '../form-group';
 import { useTranslation } from 'react-i18next';
+import { UiString } from '@/components/ui/ui-string';
 import {
   ModalFormTabs,
   ModalFormTabPanel,
@@ -175,9 +176,13 @@ export default function UpdateCreateBrand({
                     {initValues ? t('faqs_update') : t('faqs_add')}
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    {initValues
-                      ? 'Update this FAQ entry'
-                      : 'Create a new frequently asked question'}
+                    <UiString
+                      value={
+                        initValues
+                          ? 'Update this FAQ entry'
+                          : 'Create a new frequently asked question'
+                      }
+                    />
                   </p>
                 </div>
               </div>

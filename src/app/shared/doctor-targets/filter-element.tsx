@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { ClearFiltersLabel } from '@/components/ui/clear-filters-label';
 import StatusField from '@/components/controlled-table/status-field';
 import { Text } from '@/components/ui/text';
 import { useSearchParams } from 'next/navigation';
@@ -14,10 +15,10 @@ import DateInput from './date-input';
 import { getLast10DaysRange } from '@/utils/default-date-range';
 
 const statusOptions = [
-  { value: 'draft', name: 'draft', label: <Text className="ms-2 font-medium">DRAFT</Text> },
-  { value: 'active', name: 'active', label: <Text className="ms-2 font-medium">ACTIVE</Text> },
-  { value: 'approved', name: 'approved', label: <Text className="ms-2 font-medium">APPROVED</Text> },
-  { value: 'paid', name: 'paid', label: <Text className="ms-2 font-medium">EXTERNALLY PAID</Text> },
+  { value: 'draft', name: 'draft', label: 'Draft' },
+  { value: 'active', name: 'active', label: 'Active' },
+  { value: 'approved', name: 'approved', label: 'Approved' },
+  { value: 'paid', name: 'paid', label: 'Externally paid' },
 ];
 
 type FilterElementProps = {
@@ -127,8 +128,7 @@ export default function FilterElement({
           className="h-9 bg-gray-200/70"
           variant="flat"
         >
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear
-        </Button>
+          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /><ClearFiltersLabel /></Button>
       )}
     </div>
   );

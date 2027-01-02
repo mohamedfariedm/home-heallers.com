@@ -12,7 +12,9 @@ import {
   PiImage,
   PiSlidersHorizontal,
 } from 'react-icons/pi';
-import { Switch, Textarea, ActionIcon } from 'rizzui';
+import { ActionIcon } from 'rizzui';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
@@ -42,6 +44,7 @@ import type {
   Exercise,
   ExerciseFilterOptions,
 } from '@/types/admin-exercises';
+import { UiString } from '@/components/ui/ui-string';
 
 const MEDIA_TYPE_OPTIONS = [
   { value: 'image', label: 'Image' },
@@ -378,10 +381,10 @@ export default function CreateOrUpdateExercise({
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    {initValues ? 'Update Exercise' : 'Create Exercise'}
+                    <UiString value={initValues ? 'Update Exercise' : 'Create Exercise'} />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>
@@ -495,9 +498,7 @@ export default function CreateOrUpdateExercise({
                     contentClassName="sm:grid-cols-1"
                   >
                     <div>
-                      <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                        Media type
-                      </label>
+                      <label className="mb-1.5 block text-sm font-medium text-gray-700"><UiString value="Media type" /></label>
                       <select
                         {...register('media_type')}
                         className="w-full rounded-lg border border-gray-300 p-2"
@@ -547,7 +548,7 @@ export default function CreateOrUpdateExercise({
                       </div>
                     ) : (
                       <Text className="mt-1 text-xs text-gray-500">
-                        No media selected
+                        <UiString value="No media selected" />
                       </Text>
                     )}
                   </ModalFormTabPanelCard>
@@ -588,7 +589,7 @@ export default function CreateOrUpdateExercise({
                       </div>
                     ) : (
                       <Text className="mt-1 text-xs text-gray-500">
-                        No thumbnail selected
+                        <UiString value="No thumbnail selected" />
                       </Text>
                     )}
                   </ModalFormTabPanelCard>

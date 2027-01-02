@@ -3,6 +3,7 @@
 import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { formatMoney } from '@/app/shared/doctor-targets/status-badge';
+import { localeRangeArrow } from '@/utils/locale-range-arrow';
 
 const STATUS_STYLES: Record<string, string> = {
   completed: 'bg-green-100 text-green-800',
@@ -115,7 +116,7 @@ export const getWalletColumns = () => [
     width: 150,
     render: (_: any, row: any) => (
       <span className="text-gray-600">
-        {formatMoney(row.balance_before)} → {formatMoney(row.balance_after)}
+        {formatMoney(row.balance_before)} {localeRangeArrow()} {formatMoney(row.balance_after)}
       </span>
     ),
   },

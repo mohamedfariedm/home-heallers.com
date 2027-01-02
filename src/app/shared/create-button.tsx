@@ -5,6 +5,8 @@ import { useModal } from '@/app/shared/modal-views/use-modal';
 import { Button, type ButtonProps } from '@/components/ui/button';
 import { adminPrimaryButtonClass } from '@/components/ui/admin-page-shell';
 import cn from '@/utils/class-names';
+import { useTranslation } from 'react-i18next';
+import { translateUiString } from '@/utils/translate-ui-string';
 
 interface ModalButtonProps extends ButtonProps {
   label?: string;
@@ -23,6 +25,9 @@ export default function CreateButton({
   ...rest
 }: ModalButtonProps) {
   const { openModal } = useModal();
+  const { t } = useTranslation('forms');
+  const resolvedLabel =
+    typeof label === 'string' ? translateUiString(label, t) : label;
   const isIconOnly =
     !label ||
     className?.includes('bg-transparent') ||
@@ -40,7 +45,7 @@ export default function CreateButton({
       {...rest}
     >
       {icon}
-      {label}
+      {resolvedLabel}
     </Button>
   );
 }

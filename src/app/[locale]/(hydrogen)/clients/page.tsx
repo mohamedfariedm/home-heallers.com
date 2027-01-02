@@ -14,25 +14,19 @@ import CreateOrUpdatePationts from '@/app/shared/patients/pationts-form';
 import { usePermissions } from '@/context/PermissionsContext';
 import { resolveExportAccess } from '@/app/shared/export-permissions';
 import { ALL_DATES_PARAM } from '@/utils/default-date-range';
-// export const metadata = {
-//   ...metaObject('Enhanced Table'),
-// };
-
-const pageHeader = {
-  title: 'Patients',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'Patients',
-    },
-  ],
-};
+import { useTranslation } from 'react-i18next';
+import CustomerLookup from '@/app/shared/customer-lookup';
 
 export default function PatientsTablePage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('patients_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('patients_title') },
+    ],
+  };
   const { permissions } = usePermissions();
   const canManageCoupons = permissions.includes('coupons');
   const exportAccess = resolveExportAccess(permissions, 'clients');
@@ -69,7 +63,7 @@ export default function PatientsTablePage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Manage patient profiles and records"
+      description={t('patients_description')}
       icon={<PiCircleDashedBold />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -84,7 +78,7 @@ export default function PatientsTablePage() {
       canExport={exportAccess.canExport}
       exportHint={exportAccess.hint}
       header="User,Created At"
-      createName="Create Patients"
+      createName={t('patients_create')}
       createElementButton={<CreateOrUpdatePationts />}
       customSize="960px"
     >
@@ -95,6 +89,7 @@ export default function PatientsTablePage() {
       ) : (
         <>
           <ClientStatistics statistics={statistics} className="mb-6" />
+          <CustomerLookup scope="patients" placeholder="Search patient by name or phone" />
           <PationtsTable
             data={patients}
             getSelectedColumns={setSelectedColumns}

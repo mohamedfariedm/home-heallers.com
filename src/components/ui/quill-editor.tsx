@@ -6,6 +6,8 @@ import { Controller, Control, FieldValues } from 'react-hook-form';
 import { FieldError } from '@/components/ui/field-error';
 import cn from '@/utils/class-names';
 import 'react-quill/dist/quill.snow.css';
+import { useTranslation } from 'react-i18next';
+import { translateUiNode, translateUiString } from '@/utils/translate-ui-string';
 
 const Quill = ReactQuill.Quill;
 
@@ -100,7 +102,10 @@ export default function QuillEditor<TFieldValues extends FieldValues>({
   formats,
   ...props
 }: QuillEditorProps<TFieldValues>) {
+  const { t } = useTranslation('forms');
   const [ready, setReady] = useState(false);
+  const translatedPlaceholder =
+    typeof placeholder === 'string' ? translateUiString(placeholder, t) : placeholder;
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => setReady(true));
@@ -116,7 +121,7 @@ export default function QuillEditor<TFieldValues extends FieldValues>({
       <>
         <ReactQuill
           theme="snow"
-          placeholder={placeholder}
+          placeholder={translatedPlaceholder}
           {...props}
           id={id}
           key={`${name}-${field.value ? 'loaded' : 'empty'}`}
@@ -147,7 +152,7 @@ export default function QuillEditor<TFieldValues extends FieldValues>({
     <div className={cn('w-full', className)} dir={dir}>
       {label && (
         <label className={cn('mb-1.5 block text-sm font-medium text-gray-900', labelClassName)}>
-          {label}
+          {translateUiNode(label, t)}
         </label>
       )}
 

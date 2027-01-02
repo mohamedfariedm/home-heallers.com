@@ -12,13 +12,14 @@ import {
 } from '@/framework/whatsapp';
 import type { WhatsAppSessionState } from '@/types/whatsapp';
 import { isSessionReady, needsQrPanel } from './utils';
+import { useTranslation } from 'react-i18next';
 
-const SESSION_LABELS: Record<WhatsAppSessionState, string> = {
-  CONNECTED: 'Connected',
-  QR_REQUIRED: 'Scan QR code to link',
-  CONNECTING: 'Connecting…',
-  DISCONNECTED: 'Not linked',
-  AUTH_FAILED: 'Authentication failed',
+const SESSION_LABEL_KEYS: Record<WhatsAppSessionState, string> = {
+  CONNECTED: 'whatsapp_status_connected',
+  QR_REQUIRED: 'whatsapp_status_qr',
+  CONNECTING: 'whatsapp_status_connecting',
+  DISCONNECTED: 'whatsapp_status_disconnected',
+  AUTH_FAILED: 'whatsapp_status_auth_failed',
 };
 
 const SESSION_STYLES: Record<WhatsAppSessionState, string> = {
@@ -30,6 +31,7 @@ const SESSION_STYLES: Record<WhatsAppSessionState, string> = {
 };
 
 export default function WhatsAppSessionBanner() {
+  const { t } = useTranslation('pages');
   const { data: status, isLoading, isFetching, isError, error } =
     useWhatsAppSessionStatus();
   const session = status?.session ?? status?.status ?? 'DISCONNECTED';
@@ -47,7 +49,9 @@ export default function WhatsAppSessionBanner() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <Text className="font-semibold">{SESSION_LABELS[session]}</Text>
+            <Text className="font-semibold">
+              {t(SESSION_LABEL_KEYS[session] ?? 'whatsapp_status_disconnected')}
+            </Text>
             {(isLoading || isFetching) && <Spinner className="h-4 w-4" />}
           </div>
           {isSessionReady(session) && (
@@ -58,17 +62,17 @@ export default function WhatsAppSessionBanner() {
           )}
           {session === 'AUTH_FAILED' && (
             <Text className="mt-1 text-sm">
-              WhatsApp rejected this session. Reconnect and scan a new QR code.
+              {t('whatsapp_auth_failed_hint')}
             </Text>
           )}
           {session === 'DISCONNECTED' && (
             <Text className="mt-1 text-sm">
-              Link your business WhatsApp to send and receive team inbox messages.
+              {t('whatsapp_disconnected_hint')}
             </Text>
           )}
           {isError && (
             <Text className="mt-2 text-sm text-red-700">
-              API error: {error?.message}
+              {t('whatsapp_api_error', { message: error?.message })}
             </Text>
           )}
         </div>
@@ -80,7 +84,7 @@ export default function WhatsAppSessionBanner() {
               isLoading={reconnect.isPending}
               onClick={() => reconnect.mutate()}
             >
-              Reconnect
+              {t('whatsapp_reconnect')}
             </Button>
           )}
           {isSessionReady(session) && (
@@ -91,7 +95,7 @@ export default function WhatsAppSessionBanner() {
               isLoading={logout.isPending}
               onClick={() => logout.mutate()}
             >
-              Logout device
+              {t('whatsapp_logout_device')}
             </Button>
           )}
         </div>
@@ -104,16 +108,14 @@ export default function WhatsAppSessionBanner() {
           ) : qrData?.qr_png ? (
             <img
               src={qrData.qr_png}
-              alt="WhatsApp QR code"
+              alt={t('whatsapp_qr_alt')}
               className="h-48 w-48 rounded-md border border-gray-200 bg-white p-2"
             />
           ) : (
-            <Text className="text-sm">Waiting for QR code…</Text>
+            <Text className="text-sm">{t('whatsapp_waiting_qr')}</Text>
           )}
           <Text className="max-w-md text-sm opacity-90">
-            Open WhatsApp on your phone → Linked devices → Link a device, then
-            scan this code. It refreshes about every {qrData?.expires_in ?? 25}{' '}
-            seconds; this page updates automatically.
+            {t('whatsapp_qr_help', { seconds: qrData?.expires_in ?? 25 })}
           </Text>
         </div>
       )}

@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import { UiString } from '@/components/ui/ui-string';
 import toast from 'react-hot-toast';
 import {
   PiBellSimpleRingingFill,
@@ -384,7 +385,7 @@ export default function RegionForm({ initialValues }: RegionFormProps) {
                 : t('geo_create_btn', 'Create Region')}
             </h4>
             <p className="mt-0.5 text-xs text-gray-400">
-              Fill each tab — save stays available on every step
+              <UiString value="Fill each tab — save stays available on every step" />
             </p>
           </div>
         </div>

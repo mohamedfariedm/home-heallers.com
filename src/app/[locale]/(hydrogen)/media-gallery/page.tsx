@@ -22,6 +22,8 @@ import {
   type MediaFolderViewer,
 } from '@/utils/media-folder-access';
 import { PiFileImageDuotone } from 'react-icons/pi';
+import { useTranslation } from 'react-i18next';
+import { useUiString } from '@/hooks/use-ui-string';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -36,6 +38,7 @@ function getFolderAtPath(folders: MediaFolder[], path: string[]): MediaFolder | 
 // ─── Video Modal ──────────────────────────────────────────────────────────────
 
 const VideoModal: React.FC<{ file: MediaFile; onClose: () => void }> = ({ file, onClose }) => {
+  const ui = useUiString();
   const src = file.attachment?.original || file.attachment?.thumbnail || '';
   return (
     <div
@@ -50,7 +53,7 @@ const VideoModal: React.FC<{ file: MediaFile; onClose: () => void }> = ({ file, 
         <div className="flex items-center gap-3 px-5 py-3 bg-gray-950/90 backdrop-blur">
           <Film className="w-4 h-4 text-blue-400 shrink-0" />
           <p className="text-white font-medium truncate flex-1" title={file.name}>
-            {file.name || 'Video'}
+            {file.name || ui('Video')}
           </p>
           <button
             onClick={onClose}
@@ -72,7 +75,7 @@ const VideoModal: React.FC<{ file: MediaFile; onClose: () => void }> = ({ file, 
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-gray-600">
               <Video className="w-16 h-16" />
-              <p className="text-sm">No video source available</p>
+              <p className="text-sm">{ui('No video source available')}</p>
             </div>
           )}
         </div>
@@ -83,7 +86,9 @@ const VideoModal: React.FC<{ file: MediaFile; onClose: () => void }> = ({ file, 
 
 // ─── Folder Card (view-only) ──────────────────────────────────────────────────
 
-const FolderCard: React.FC<{ folder: MediaFolder; onClick: () => void }> = ({ folder, onClick }) => (
+const FolderCard: React.FC<{ folder: MediaFolder; onClick: () => void }> = ({ folder, onClick }) => {
+  const ui = useUiString();
+  return (
   <button
     onClick={onClick}
     className="group flex w-full flex-col items-center gap-3 rounded-2xl border border-gray-100 bg-white p-5 text-left shadow-sm transition-all hover:border-[#143087]/40 hover:shadow-md"
@@ -96,18 +101,20 @@ const FolderCard: React.FC<{ folder: MediaFolder; onClick: () => void }> = ({ fo
         {folder.name}
       </p>
       <p className="text-xs text-gray-400 mt-1">
-        {folder.subFolders.length > 0 && `${folder.subFolders.length} folder${folder.subFolders.length !== 1 ? 's' : ''}`}
+        {folder.subFolders.length > 0 && `${folder.subFolders.length} ${folder.subFolders.length === 1 ? ui('folder') : ui('folders')}`}
         {folder.subFolders.length > 0 && folder.files.length > 0 && ' · '}
-        {folder.files.length > 0 && `${folder.files.length} file${folder.files.length !== 1 ? 's' : ''}`}
-        {folder.subFolders.length === 0 && folder.files.length === 0 && 'Empty'}
+        {folder.files.length > 0 && `${folder.files.length} ${folder.files.length === 1 ? ui('file') : ui('files')}`}
+        {folder.subFolders.length === 0 && folder.files.length === 0 && ui('Empty')}
       </p>
     </div>
   </button>
-);
+  );
+};
 
 // ─── File Card (view-only) ────────────────────────────────────────────────────
 
 const FileCard: React.FC<{ file: MediaFile; onPlay: () => void }> = ({ file, onPlay }) => {
+  const ui = useUiString();
   const src = file.attachment?.original || file.attachment?.thumbnail || '';
   return (
     <button
@@ -138,7 +145,7 @@ const FileCard: React.FC<{ file: MediaFile; onPlay: () => void }> = ({ file, onP
       {/* Name */}
       <div className="px-3 py-2.5">
         <p className="text-sm font-medium text-gray-700 truncate" title={file.name}>
-          {file.name || 'Untitled'}
+          {file.name || ui('Untitled')}
         </p>
       </div>
     </button>
@@ -148,6 +155,8 @@ const FileCard: React.FC<{ file: MediaFile; onPlay: () => void }> = ({ file, onP
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function MediaGalleryPage() {
+  const { t } = useTranslation('pages');
+  const ui = useUiString();
   const { data, isLoading } = useSettings();
   const { data: session } = useSession();
   const sessionRoles = (session?.user as { roles?: string[] } | undefined)?.roles;
@@ -194,8 +203,8 @@ export default function MediaGalleryPage() {
 
   return (
     <AdminPageShell
-      title="Media Gallery"
-      description="Browse your media folders and videos"
+      title={t('media_gallery_title')}
+      description={t('media_gallery_description')}
       icon={<PiFileImageDuotone />}
     >
       <div className="space-y-6">
@@ -209,11 +218,11 @@ export default function MediaGalleryPage() {
             }`}
           >
             <Home className="h-3.5 w-3.5" />
-            <span>All Folders</span>
+            <span>{t('media_all_folders', 'All Folders')}</span>
           </button>
           {breadcrumbs.map((crumb, i) => (
             <React.Fragment key={crumb.id}>
-              <ChevronRight className="h-3.5 w-3.5 text-gray-300" />
+              <ChevronRight className="h-3.5 w-3.5 text-gray-300 rtl:rotate-180" />
               <button
                 onClick={() => setCurrentPath(currentPath.slice(0, i + 1))}
                 className={`rounded-lg px-3 py-1.5 font-medium transition-colors ${
@@ -237,11 +246,11 @@ export default function MediaGalleryPage() {
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50">
               <FolderOpen className="h-7 w-7 text-[#143087]" />
             </div>
-            <p className="text-lg font-medium text-gray-700">No media here</p>
+            <p className="text-lg font-medium text-gray-700">{ui('No media here')}</p>
             <p className="mt-1 text-sm text-gray-400">
               {currentPath.length === 0
-                ? 'No folders are visible to you yet.'
-                : 'This folder is empty.'}
+                ? ui('No folders are visible to you yet.')
+                : ui('This folder is empty.')}
             </p>
           </div>
         ) : (
@@ -249,7 +258,7 @@ export default function MediaGalleryPage() {
             {displayedFolders.length > 0 && (
               <section>
                 <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-gray-400">
-                  Folders
+                  {ui('Folders')}
                 </h2>
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                   {displayedFolders.map((folder) => (
@@ -266,7 +275,7 @@ export default function MediaGalleryPage() {
             {displayedFiles.length > 0 && (
               <section>
                 <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-gray-400">
-                  Videos & Files
+                  {ui('Videos & Files')}
                 </h2>
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                   {displayedFiles.map((file) => (

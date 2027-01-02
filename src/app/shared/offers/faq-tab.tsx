@@ -19,6 +19,8 @@ import { asTranslationMap, offerDisplayName } from '@/app/shared/offers/utils';
 import toast from 'react-hot-toast';
 import { PiPlusBold, PiPencilSimple, PiArrowUp, PiArrowDown } from 'react-icons/pi';
 import { Drawer } from '@/components/ui/drawer';
+import { UiString } from '@/components/ui/ui-string';
+import { useUiString } from '@/hooks/use-ui-string';
 
 type FaqDraft = {
   id?: number;
@@ -44,6 +46,7 @@ export default function FaqTab({
   packageId?: number | string;
   disabled?: boolean;
 }) {
+  const ui = useUiString();
   const [locale, setLocale] = useState<OfferLocale>('en');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [draft, setDraft] = useState<FaqDraft>(emptyDraft());
@@ -62,7 +65,7 @@ export default function FaqTab({
   if (disabled || !packageId) {
     return (
       <div className="rounded-md border border-dashed border-gray-200 p-6 text-sm text-gray-500">
-        Save the offer first to add FAQs. Nested FAQ endpoints require a package id.
+        <UiString value="Save the offer first to add FAQs. Nested FAQ endpoints require a package id." />
       </div>
     );
   }
@@ -94,7 +97,7 @@ export default function FaqTab({
     const question = compactMap(draft.question);
     const answer = compactMap(draft.answer);
     if (!Object.keys(question).length || !Object.keys(answer).length) {
-      toast.error('Question and answer are required in at least one locale');
+      toast.error(ui('Question and answer are required in at least one locale'));
       return;
     }
     const body = {
@@ -105,7 +108,7 @@ export default function FaqTab({
     };
     if (draft.id) {
       await updateFaq({ faqId: draft.id, body });
-      toast.success('FAQ saved');
+      toast.success(ui('FAQ saved'));
     } else {
       await createFaq(body);
     }
@@ -126,9 +129,9 @@ export default function FaqTab({
           updateFaq({ faqId: row.id, body: { sort_order } })
         )
       );
-      toast.success('Order saved');
+      toast.success(ui('Order saved'));
     } catch {
-      toast.error('Could not save order — reverting');
+      toast.error(ui('Could not save order — reverting'));
       refetch();
     }
   };
@@ -147,10 +150,10 @@ export default function FaqTab({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <Text className="font-medium">Offer FAQs</Text>
+        <Text className="font-medium"><UiString value="Offer FAQs" /></Text>
         <Button type="button" onClick={openCreate}>
           <PiPlusBold className="me-1 h-4 w-4" />
-          Add FAQ
+          <UiString value="Add FAQ" />
         </Button>
       </div>
       {isLoading ? (
@@ -161,7 +164,7 @@ export default function FaqTab({
         </div>
       ) : faqs.length === 0 ? (
         <div className="rounded-md border border-dashed p-6 text-sm text-gray-500">
-          No FAQs yet — add the questions customers ask most.
+          <UiString value="No FAQs yet — add the questions customers ask most." />
         </div>
       ) : (
         <div className="space-y-2">
@@ -173,7 +176,7 @@ export default function FaqTab({
               <span className="w-6 text-xs font-semibold text-gray-500">{index + 1}</span>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">
-                  {offerDisplayName(row.question) || 'Untitled question'}
+                  {offerDisplayName(row.question) || ui('Untitled question')}
                 </p>
               </div>
               <Switch
@@ -193,7 +196,7 @@ export default function FaqTab({
               </Button>
               <DeletePopover
                 title="Delete FAQ"
-                description={`Delete “${offerDisplayName(row.question) || 'this FAQ'}”?`}
+                description={`${ui('Delete')} “${offerDisplayName(row.question) || ui('this FAQ')}”?`}
                 onDelete={() => deleteFaq(row.id)}
               >
                 <Button type="button" size="sm" variant="outline">
@@ -213,12 +216,12 @@ export default function FaqTab({
       >
         <div className="flex h-full flex-col p-6">
           <div className="mb-4 flex items-center justify-between">
-            <Text className="text-lg font-semibold">{draft.id ? 'Edit FAQ' : 'Add FAQ'}</Text>
+            <Text className="text-lg font-semibold">{draft.id ? ui('Edit FAQ') : ui('Add FAQ')}</Text>
             <LocaleTabs locale={locale} onChange={setLocale} completeness={completeness} />
           </div>
           <div className="flex-1 space-y-4 overflow-y-auto">
             <Input
-              label={`Question (${locale.toUpperCase()})`}
+              label={`${ui('Question')} (${locale.toUpperCase()})`}
               value={draft.question[locale]}
               onChange={(e) =>
                 setDraft((prev) => ({
@@ -228,7 +231,7 @@ export default function FaqTab({
               }
             />
             <RestrictedQuill
-              label={`Answer (${locale.toUpperCase()})`}
+              label={`${ui('Answer')} (${locale.toUpperCase()})`}
               value={draft.answer[locale]}
               onChange={(html) =>
                 setDraft((prev) => ({
@@ -253,7 +256,7 @@ export default function FaqTab({
                   setDraft((prev) => ({ ...prev, is_active: event.target.checked }))
                 }
               />
-              <label className="text-sm text-gray-700">Active</label>
+              <label className="text-sm text-gray-700"><UiString value="Active" /></label>
             </div>
           </div>
           <div className="mt-4 flex justify-end gap-2">

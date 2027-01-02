@@ -119,8 +119,8 @@ export const getDoctorActivityColumns = ({
 
       return (
         <Tooltip size="sm" content={() => 'View reservations'} placement="top" color="invert">
-          <Link href={href} aria-label="View doctor reservations">
-            <ActionIcon size="sm" variant="outline">
+          <Link href={href}>
+            <ActionIcon size="sm" variant="outline" aria-label="View doctor reservations">
               <EyeIcon className="h-4 w-4" />
             </ActionIcon>
           </Link>

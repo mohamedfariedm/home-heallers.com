@@ -14,6 +14,7 @@ import {
 } from '@/framework/b2b';
 import { routes } from '@/config/routes';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
+import { localeRangeArrow } from '@/utils/locale-range-arrow';
 import type { B2bInvoice } from '@/types/b2b';
 import { B2bDocumentChip, B2bZatcaChip } from './status-chip';
 import { ZatcaMessagesButton } from './zatca-messages';
@@ -106,7 +107,12 @@ export default function B2bInvoiceDetail({
         </div>
         <Link href={routes.b2bInvoices.index}>
           <span className="text-sm text-blue-600 hover:underline">
-            ← {t('back_to_list')}
+            {typeof document !== 'undefined' &&
+            (document.documentElement.lang === 'ar' ||
+              window.location.pathname.startsWith('/ar'))
+              ? '→'
+              : '←'}{' '}
+            {t('back_to_list')}
           </span>
         </Link>
       </div>
@@ -172,7 +178,7 @@ export default function B2bInvoiceDetail({
               <dt className="text-gray-500">{t('col_period')}</dt>
               <dd>
                 {invoice.period_from && invoice.period_to
-                  ? `${invoice.period_from} → ${invoice.period_to}`
+                  ? `${invoice.period_from} ${localeRangeArrow()} ${invoice.period_to}`
                   : '—'}
               </dd>
             </div>
@@ -197,7 +203,7 @@ export default function B2bInvoiceDetail({
                 <dd className="text-end">
                   {invoice.whatsapp_sent_at}
                   {invoice.whatsapp_sent_to
-                    ? ` → ${invoice.whatsapp_sent_to}`
+                    ? ` ${localeRangeArrow()} ${invoice.whatsapp_sent_to}`
                     : ''}
                 </dd>
               </div>

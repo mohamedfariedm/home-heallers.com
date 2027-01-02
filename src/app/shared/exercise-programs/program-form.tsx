@@ -18,7 +18,10 @@ import {
   PiBarbell,
   PiGearSix,
 } from 'react-icons/pi';
-import { Switch, Textarea, Checkbox, ActionIcon } from 'rizzui';
+import { ActionIcon } from 'rizzui';
+import { Switch } from '@/components/ui/switch';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Textarea } from '@/components/ui/textarea';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -50,6 +53,7 @@ import {
 } from '@/utils/validators/exercise-program-form.schema';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 import type { ExerciseProgram } from '@/types/admin-exercise-programs';
+import { UiString } from '@/components/ui/ui-string';
 
 type ProgramTabId = 'program' | 'exercises' | 'settings';
 
@@ -187,7 +191,7 @@ function ProgramItemsEditor({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <Text className="text-sm font-semibold text-gray-900">
-          Exercise items
+          <UiString value="Exercise items" />
         </Text>
         <Button
           type="button"
@@ -197,13 +201,13 @@ function ProgramItemsEditor({
           disabled={!doctorId}
         >
           <PiPlusBold className="me-1.5 h-4 w-4" />
-          Add item
+          <UiString value="Add item" />
         </Button>
       </div>
 
       {!doctorId && (
         <Text className="text-sm text-gray-500">
-          Select a doctor to load attachable exercises.
+          <UiString value="Select a doctor to load attachable exercises." />
         </Text>
       )}
 
@@ -217,7 +221,7 @@ function ProgramItemsEditor({
           className="space-y-3 rounded-lg border border-gray-200 p-4"
         >
           <div className="flex items-center justify-between">
-            <Text className="font-medium">Item {index + 1}</Text>
+            <Text className="font-medium"><UiString value="Item" /> {index + 1}</Text>
             {fields.length > 1 && (
               <Button
                 type="button"
@@ -288,7 +292,7 @@ function ProgramItemsEditor({
               return (
                 <div>
                   <Text className="mb-2 text-sm font-medium text-gray-700">
-                    Days
+                    <UiString value="Days" />
                   </Text>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {EXERCISE_PROGRAM_DAYS.map((day) => (
@@ -502,12 +506,16 @@ export default function CreateOrUpdateExerciseProgram({
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    {initValues
-                      ? 'Update Exercise Program'
-                      : 'Create Exercise Program'}
+                    <UiString
+                      value={
+                        initValues
+                          ? 'Update Exercise Program'
+                          : 'Create Exercise Program'
+                      }
+                    />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>
@@ -702,8 +710,7 @@ export default function CreateOrUpdateExerciseProgram({
                               onChange={onChange}
                             />
                             <Text className="mt-1 text-xs text-gray-500">
-                              Off saves as draft (patient cannot see it). On
-                              creates and sends immediately.
+                              <UiString value="Off saves as draft (patient cannot see it). On creates and sends immediately." />
                             </Text>
                           </div>
                         )}

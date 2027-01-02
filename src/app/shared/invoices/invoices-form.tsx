@@ -48,6 +48,7 @@ import { useDoctors } from '@/framework/doctors';
 import { useCategories } from '@/framework/categories';
 import { resolveCategoryLabel } from '@/utils/invoice-category';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
+import { UiString } from '@/components/ui/ui-string';
 
 // -------------------- Zod Schemas --------------------
 const InvoiceDetailSchema = z.object({
@@ -68,6 +69,7 @@ const InvoiceFormSchema = z.object({
   invoice_number: z.string().min(1, 'Invoice number is required'),
   invoice_date: z.string().min(1, 'Invoice date is required'),
   discount: z.coerce.number().min(0, 'Discount must be non-negative'),
+  payment_discount: z.coerce.number().min(0, 'Payment discount must be non-negative'),
   total_before_tax: z.coerce
     .number()
     .min(0, 'Total before tax must be non-negative'),
@@ -104,6 +106,7 @@ interface Invoice {
   invoice_number: string;
   invoice_date: string;
   discount: number | string;
+  payment_discount?: number | string;
   total_before_tax: number | string;
   tax_total: number | string;
   grand_total: number | string;
@@ -131,6 +134,7 @@ const HEADER_ERROR_KEYS = ['invoice_number', 'invoice_date', 'status'];
 const DETAILS_ERROR_KEYS = ['details'];
 const TOTALS_ERROR_KEYS = [
   'discount',
+  'payment_discount',
   'total_before_tax',
   'tax_total',
   'grand_total',
@@ -219,32 +223,39 @@ const useInvoiceCalculations = (
     tax_percentage?: string | number | null;
   }>,
   discount: string | number,
+  paymentDiscount: string | number,
+  enabled: boolean,
   setValue: (name: any, value: any) => void
 ) => {
   useEffect(() => {
+    if (!enabled) return;
+
     const totalBeforeTax = details.reduce((sum, d) => {
       const price = toNum(d.session_price);
       const count = toNum(d.session_count);
       return sum + price * count;
     }, 0);
 
+    const discountTotal = toNum(discount) + toNum(paymentDiscount);
     const taxTotal = details.reduce((sum, d) => {
       const price = toNum(d.session_price);
       const count = toNum(d.session_count);
       const lineTotal = price * count;
+      const share = totalBeforeTax > 0 ? lineTotal / totalBeforeTax : 0;
+      const taxable = Math.max(0, lineTotal - discountTotal * share);
       const rate = taxRateFrom(d.tax_percentage ?? '15%');
-      return sum + lineTotal * rate;
+      return sum + taxable * rate;
     }, 0);
 
     const roundedBeforeTax = round2(totalBeforeTax);
     const roundedTax = round2(taxTotal);
-    const grandTotal = round2(roundedBeforeTax + roundedTax - toNum(discount));
+    const grandTotal = round2(roundedBeforeTax - discountTotal + roundedTax);
 
     setValue('total_before_tax', roundedBeforeTax);
     setValue('tax_total', roundedTax);
     setValue('grand_total', grandTotal);
     setValue('balance_due', grandTotal);
-  }, [details, discount, setValue]);
+  }, [details, discount, paymentDiscount, enabled, setValue]);
 };
 
 // -------------------- Component --------------------
@@ -264,6 +275,7 @@ export default function InvoiceManager({
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [detailErrors, setDetailErrors] = useState<z.ZodError | null>(null);
+  const [recalculateTotals, setRecalculateTotals] = useState(!initValues);
 
   const { mutate: create, isPending: isCreating } = useCreateInvoices();
   const { mutate: update, isPending: isUpdating } = useUpdateInvoices();
@@ -310,6 +322,7 @@ export default function InvoiceManager({
         initValues?.invoice_date?.slice(0, 10) ||
         new Date().toISOString().split('T')[0],
       discount: Number(initValues?.discount ?? 0),
+      payment_discount: Number(initValues?.payment_discount ?? 0),
       total_before_tax: Number(initValues?.total_before_tax ?? 0),
       tax_total: Number(initValues?.tax_total ?? 0),
       grand_total: Number(initValues?.grand_total ?? 0),
@@ -353,9 +366,10 @@ export default function InvoiceManager({
 
   const details = watch('details') || [];
   const discount = watch('discount');
+  const paymentDiscount = watch('payment_discount');
 
   // ---------- Calculations ----------
-  useInvoiceCalculations(details, discount, setValue);
+  useInvoiceCalculations(details, discount, paymentDiscount, recalculateTotals, setValue);
 
   // ---------- Handlers ----------
   const handleCategoryChange = (event: ChangeEvent<HTMLSelectElement>) => {
@@ -434,6 +448,7 @@ export default function InvoiceManager({
         );
         setValue('details', updated as any);
       }
+      setRecalculateTotals(true);
 
       setEditingDetail(null);
       setIsAddingNew(false);
@@ -455,6 +470,7 @@ export default function InvoiceManager({
       'details',
       details.filter((_: InvoiceDetail, i: number) => i !== index)
     );
+    setRecalculateTotals(true);
   };
 
   const handleDetailFieldChange = (field: keyof InvoiceDetail, value: any) => {
@@ -469,6 +485,7 @@ export default function InvoiceManager({
       invoice_number: data.invoice_number,
       invoice_date: data.invoice_date,
       discount: Number(data.discount),
+      payment_discount: Number(data.payment_discount ?? 0),
       total_before_tax: Number(data.total_before_tax),
       tax_total: Number(data.tax_total),
       grand_total: Number(data.grand_total),
@@ -599,7 +616,7 @@ export default function InvoiceManager({
       <div className="flex h-96 items-center justify-center">
         <div className="space-y-4 text-center">
           <Spinner size="xl" />
-          <p className="text-muted-foreground">Loading invoice data...</p>
+          <p className="text-muted-foreground"><UiString value="Loading invoice data..." /></p>
         </div>
       </div>
     );
@@ -618,10 +635,10 @@ export default function InvoiceManager({
           </div>
           <div>
             <h4 className="text-lg font-bold text-gray-900">
-              {initValues ? 'Update Invoice' : 'Create Invoice'}
+              <UiString value={initValues ? 'Update Invoice' : 'Create Invoice'} />
             </h4>
             <p className="mt-0.5 text-xs text-gray-400">
-              Fill each tab — save stays available on every step
+              <UiString value="Fill each tab — save stays available on every step" />
             </p>
           </div>
         </div>
@@ -634,7 +651,7 @@ export default function InvoiceManager({
               type="button"
               className="border-gray-200"
             >
-              Load Sample
+              <UiString value="Load Sample" />
             </Button>
           )}
           <ActionIcon
@@ -691,7 +708,7 @@ export default function InvoiceManager({
                   {...register('status')}
                   className="w-full rounded-lg border border-gray-300 bg-white p-3 focus:border-transparent focus:ring-2 focus:ring-[#143087]/20"
                 >
-                  <option value="">Select Status</option>
+                  <option value=""><UiString value="Select Status" /></option>
                   {statusOptions.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
@@ -714,15 +731,15 @@ export default function InvoiceManager({
             <div className="flex items-center justify-between">
               <div>
                 <h5 className="text-sm font-semibold text-gray-900">
-                  Invoice Line Items ({details.length})
+                  <UiString value="Invoice Line Items" /> ({details.length})
                 </h5>
                 <p className="mt-0.5 text-xs text-gray-500">
-                  Add customers, categories, and session pricing
+                  <UiString value="Add customers, categories, and session pricing" />
                 </p>
               </div>
               <Button onClick={handleAddDetail} size="sm" type="button">
                 <Plus className="mr-2 h-4 w-4" />
-                Add Detail
+                <UiString value="Add Detail" />
               </Button>
             </div>
 
@@ -818,11 +835,10 @@ export default function InvoiceManager({
                 <div className="rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 py-12 text-center text-gray-500">
                   <FileText className="mx-auto mb-4 h-12 w-12 text-gray-400" />
                   <p className="text-lg font-medium">
-                    No invoice details added yet
+                    <UiString value="No invoice details added yet" />
                   </p>
                   <p className="text-sm">
-                    Click &quot;Add Detail&quot; to get started with your first
-                    line item.
+                    <UiString value="Click Add Detail to get started with your first line item." />
                   </p>
                 </div>
               )}
@@ -902,7 +918,7 @@ export default function InvoiceManager({
                         onChange={handleCategoryChange}
                         className="w-full rounded-lg border border-gray-300 bg-white p-3 focus:border-transparent focus:ring-2 focus:ring-[#143087]/20"
                       >
-                        <option value="">Select Category</option>
+                        <option value=""><UiString value="Select Category" /></option>
                         {categoriesData?.data?.map(
                           (category: { id: number; name?: unknown }) => (
                             <option key={category.id} value={category.id}>
@@ -930,7 +946,7 @@ export default function InvoiceManager({
                         onChange={handleDoctorChange}
                         className="w-full rounded-lg border border-gray-300 bg-white p-3 focus:border-transparent focus:ring-2 focus:ring-[#143087]/20"
                       >
-                        <option value="">Select Doctor</option>
+                        <option value=""><UiString value="Select Doctor" /></option>
                         {doctorsData?.data?.map((doctor: any) => (
                           <option key={doctor.id} value={doctor.id}>
                             {doctor.name?.en || doctor.name?.ar || doctor.id}
@@ -1069,16 +1085,35 @@ export default function InvoiceManager({
               title="Payment & discount"
               description="Discount and payment status"
             >
-              <FormGroup title="Discount (ر.س)">
+              <FormGroup title="Coupon discount (ر.س)">
                 <Input
                   type="number"
                   step="0.01"
                   placeholder="e.g. 20.00"
-                  {...register('discount', { valueAsNumber: true })}
+                  {...register('discount', {
+                    valueAsNumber: true,
+                    onChange: () => setRecalculateTotals(true),
+                  })}
                 />
                 {errors.discount && (
                   <p className="mt-1 text-sm text-red-500">
                     {errors.discount.message}
+                  </p>
+                )}
+              </FormGroup>
+              <FormGroup title="Payment discount (ر.س)">
+                <Input
+                  type="number"
+                  step="0.01"
+                  placeholder="e.g. 0.00"
+                  {...register('payment_discount', {
+                    valueAsNumber: true,
+                    onChange: () => setRecalculateTotals(true),
+                  })}
+                />
+                {errors.payment_discount && (
+                  <p className="mt-1 text-sm text-red-500">
+                    {errors.payment_discount.message}
                   </p>
                 )}
               </FormGroup>
@@ -1087,7 +1122,7 @@ export default function InvoiceManager({
                   <Checkbox
                     checked={watch('is_paid')}
                     onChange={() => setValue('is_paid', !watch('is_paid'))}
-                    label="Paid"
+                    label={<UiString value="Paid" /> as any}
                   />
                 </div>
                 {errors.is_paid && (
@@ -1117,7 +1152,7 @@ export default function InvoiceManager({
             >
               <div className="rounded-xl border border-blue-200 bg-gradient-to-br from-[#E8ECF5] to-blue-100 p-4 text-center">
                 <p className="mb-1 text-xs font-medium text-[#143087]">
-                  Total Before Tax
+                  <UiString value="Total Before Tax" />
                 </p>
                 <p className="text-xl font-bold text-[#0F2466]">
                   {Number(watch('total_before_tax'))} ر.س
@@ -1125,21 +1160,27 @@ export default function InvoiceManager({
               </div>
               <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-emerald-100 p-4 text-center">
                 <p className="mb-1 text-xs font-medium text-emerald-600">
-                  Tax (per-line)
+                  <UiString value="Tax (per-line)" />
                 </p>
                 <p className="text-xl font-bold text-emerald-800">
                   {Number(watch('tax_total'))} ر.س
                 </p>
               </div>
               <div className="rounded-xl border border-red-200 bg-gradient-to-br from-red-50 to-red-100 p-4 text-center">
-                <p className="mb-1 text-xs font-medium text-red-600">Discount</p>
+                <p className="mb-1 text-xs font-medium text-red-600"><UiString value="Coupon discount" /></p>
                 <p className="text-xl font-bold text-red-800">
                   -{Number(watch('discount'))} ر.س
                 </p>
               </div>
+              <div className="rounded-xl border border-red-200 bg-gradient-to-br from-red-50 to-red-100 p-4 text-center">
+                <p className="mb-1 text-xs font-medium text-red-600">Payment discount</p>
+                <p className="text-xl font-bold text-red-800">
+                  -{Number(watch('payment_discount') ?? 0)} ر.س
+                </p>
+              </div>
               <div className="rounded-xl bg-gradient-to-br from-[#143087] to-[#39519B] p-4 text-center text-white shadow">
                 <p className="mb-1 text-xs font-medium opacity-90">
-                  Grand Total
+                  <UiString value="Grand Total" />
                 </p>
                 <p className="text-2xl font-bold">
                   {Number(watch('grand_total'))} ر.س
@@ -1150,12 +1191,12 @@ export default function InvoiceManager({
             {(detailErrorsArray?.length ?? 0) > 0 && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
                 <p className="mb-2 font-medium">
-                  Please fix the following line-item errors:
+                  <UiString value="Please fix the following line-item errors:" />
                 </p>
                 <ul className="list-inside list-disc space-y-1 text-sm">
                   {detailErrorsArray.map((err: any, idx: number) => (
                     <li key={idx}>
-                      <strong>Item {idx + 1}:</strong> {formatErrorItem(err)}
+                      <strong><UiString value="Item" /> {idx + 1}:</strong> {formatErrorItem(err)}
                     </li>
                   ))}
                 </ul>
@@ -1163,7 +1204,7 @@ export default function InvoiceManager({
             )}
 
             <div className="flex items-center gap-3">
-              <span className="text-sm font-medium text-gray-600">Status:</span>
+              <span className="text-sm font-medium text-gray-600"><UiString value="Status" />:</span>
               <Badge
                 color={
                   watch('status') === 'موافق عليه' ? 'primary' : 'secondary'

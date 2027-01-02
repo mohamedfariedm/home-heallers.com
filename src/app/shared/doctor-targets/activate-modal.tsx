@@ -10,6 +10,7 @@ import TargetStatusBadge, {
   doctorDisplayName,
   formatMoney,
 } from './status-badge';
+import { localeRangeArrow } from '@/utils/locale-range-arrow';
 
 export default function ActivateDoctorTargetModal({
   target,
@@ -54,7 +55,7 @@ export default function ActivateDoctorTargetModal({
         <div className="flex items-center justify-between gap-2">
           <Text className="text-gray-500">Dates</Text>
           <Text className="font-medium">
-            {target?.start_date?.slice?.(0, 10) || '—'} →{' '}
+            {target?.start_date?.slice?.(0, 10) || '—'} {localeRangeArrow()}{' '}
             {target?.end_date?.slice?.(0, 10) || '—'}
           </Text>
         </div>

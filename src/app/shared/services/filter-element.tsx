@@ -5,9 +5,11 @@ import { PiTrashDuotone } from 'react-icons/pi';
 import DateFiled from '@/components/controlled-table/date-field';
 import StatusField from '@/components/controlled-table/status-field';
 import { Button } from '@/components/ui/button';
+import { ClearFiltersLabel } from '@/components/ui/clear-filters-label';
 import { formatDate } from '@/utils/format-date';
 import { useMedia } from '@/hooks/use-media';
 import { Title, Text } from '@/components/ui/text';
+import { useTranslation } from 'react-i18next';
 
 
 const statusOptions = [
@@ -46,6 +48,7 @@ export default function FilterElement({
   updateFilter,
   regonName,
 }: FilterElementProps) {
+  const { t } = useTranslation();
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   const handleReset = () => {
     Object.keys(filters).forEach((filter: string) => updateFilter(filter, ''))
@@ -54,7 +57,7 @@ export default function FilterElement({
     <>
       <StatusField
         options={regonName}
-        placeholder='Region'
+        placeholder={t('shared_region', 'Region')}
         value={filters['region_id']}
         onChange={(value: string) => {
           updateFilter('region_id', value);
@@ -65,7 +68,7 @@ export default function FilterElement({
           selected
         }
         {...(isMediumScreen && {
-          label: 'Select Region',
+          label: t('shared_select_region', 'Select Region'),
           labelClassName: 'font-medium text-gray-700',
         })}
       />
@@ -94,7 +97,7 @@ export default function FilterElement({
           className="h-8 bg-gray-200/70"
           variant="flat"
         >
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear
+          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /><ClearFiltersLabel />
         </Button>
       
     </>

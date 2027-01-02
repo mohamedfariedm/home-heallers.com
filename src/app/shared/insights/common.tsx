@@ -14,6 +14,7 @@ import { DatePicker } from '@/components/ui/datepicker';
 import { Loader } from '@/components/ui/loader';
 import { usePermissions } from '@/context/PermissionsContext';
 import cn from '@/utils/class-names';
+import { localeRangeArrow } from '@/utils/locale-range-arrow';
 import {
   DATE_DISPLAY_FORMAT,
   formatIsoDate,
@@ -580,7 +581,7 @@ export function PeriodCaption({
 
   return (
     <p className="text-xs text-gray-500 dark:text-gray-400">
-      {t('insights_period', 'Period')}: {period.from} → {period.to} ({period.timezone})
+      {t('insights_period', 'Period')}: {period.from} {localeRangeArrow()} {period.to} ({period.timezone})
     </p>
   );
 }

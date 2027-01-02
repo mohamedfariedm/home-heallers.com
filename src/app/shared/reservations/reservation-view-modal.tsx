@@ -1,5 +1,6 @@
 'use client';
 
+import { identityTypeLabel, normalizeIdentityNumber } from '@/utils/identity';
 import { useEffect, useMemo, useState } from 'react';
 import {
   PiXBold,
@@ -14,6 +15,9 @@ import {
   PiFilePdf,
 } from 'react-icons/pi';
 import { useTranslation } from 'react-i18next';
+import { UiString } from '@/components/ui/ui-string';
+import LookupDetails from '@/app/shared/customer-lookup/lookup-details';
+import { useUiString } from '@/hooks/use-ui-string';
 import { Title, Text } from '@/components/ui/text';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import { Button } from '@/components/ui/button';
@@ -27,6 +31,7 @@ import { useCategories } from '@/framework/categories';
 import toast from 'react-hot-toast';
 import ChatSolidIcon from '@/components/icons/chat-solid';
 import { formatStatusReasonLabel } from '@/config/dashboard-enums';
+import { describeActualPaymentMethod } from '@/utils/actual-payment-method';
 
 import {
   getReservationPatientName,
@@ -193,6 +198,18 @@ function Section({
   );
 }
 
+function IdentityValue({ number, type }: { number?: string | null; type?: string | null }) {
+  if (!number) return <>—</>;
+  const label = identityTypeLabel(type);
+
+  return (
+    <>
+      <bdi>{number}</bdi>
+      {label ? <> · <UiString value={label} /></> : null}
+    </>
+  );
+}
+
 function DetailItem({
   label,
   value,
@@ -281,6 +298,7 @@ export function ReservationViewContent({
   onReservationUpdate?: (updated: any) => void;
 }) {
   const { t, i18n } = useTranslation('reservations');
+  const ui = useUiString();
   const locale = i18n.language?.startsWith('ar') ? 'ar' : 'en';
   const currency = t('reservation_view_currency');
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
@@ -304,8 +322,11 @@ export function ReservationViewContent({
     addressText,
   } = useReservationDetails(reservation, relationNames);
 
-  const paidLabel = getPaymentStatusLabel(reservation);
-  const paymentStatusBadge = getPaymentStatusBadgeLabel(reservation?.payment_status);
+  const paidLabel = ui(getPaymentStatusLabel(reservation));
+  const paymentStatusBadge = (() => {
+    const label = getPaymentStatusBadgeLabel(reservation?.payment_status);
+    return label ? ui(label) : label;
+  })();
   const confirmCashEnabled = canEdit && canConfirmCashPayment(reservation);
   const confirmCashDisabledReason = getConfirmCashPaymentDisabledReason(reservation);
   const clientMobile = getReservationClientMobile(reservation);
@@ -476,6 +497,12 @@ export function ReservationViewContent({
               className="sm:col-span-2"
             />
             <DetailItem label={t('reservation_view_mobile')} value={clientMobile} />
+            {reservation?.alternative_phones?.length ? (
+              <DetailItem
+                label={t('alternative_phones_title')}
+                value={<LookupDetails parts={reservation.alternative_phones} />}
+              />
+            ) : null}
             <DetailItem
               label={t('reservation_view_email')}
               value={
@@ -484,8 +511,26 @@ export function ReservationViewContent({
             />
             <DetailItem
               label={t('reservation_view_national_id')}
-              value={reservation?.patient?.national_id}
+              value={
+                <IdentityValue
+                  number={reservation?.patient?.national_id}
+                  type={reservation?.patient?.national_id_type}
+                />
+              }
             />
+            {reservation?.booking_national_id &&
+            reservation.booking_national_id !==
+              normalizeIdentityNumber(reservation?.patient?.national_id) ? (
+              <DetailItem
+                label={t('reservation_view_booking_national_id')}
+                value={
+                  <IdentityValue
+                    number={reservation.booking_national_id}
+                    type={reservation.booking_national_id_type}
+                  />
+                }
+              />
+            ) : null}
             <DetailItem
               label={t('reservation_view_gender')}
               value={reservation?.patient?.gender}
@@ -521,7 +566,13 @@ export function ReservationViewContent({
             />
             <DetailItem
               label={t('reservation_view_source_campaign')}
-              value={reservation?.source_campaign}
+              value={
+                reservation?.source_campaign ? (
+                  <UiString value={String(reservation.source_campaign)} />
+                ) : (
+                  reservation?.source_campaign
+                )
+              }
             />
             <DetailItem
               label={t('reservation_view_pain_location')}
@@ -530,10 +581,14 @@ export function ReservationViewContent({
             {reservation?.status_reason && (
               <DetailItem
                 label={t('reservation_view_status_reason', 'Status reason')}
-                value={t(
-                  `status_reason_${reservation.status_reason}`,
-                  formatStatusReasonLabel(reservation.status_reason)
-                )}
+                value={
+                  <UiString
+                    value={t(
+                      `status_reason_${reservation.status_reason}`,
+                      formatStatusReasonLabel(reservation.status_reason)
+                    )}
+                  />
+                }
               />
             )}
           </div>
@@ -574,6 +629,12 @@ export function ReservationViewContent({
                   : reservation?.payment_method
               }
             />
+            {reservation?.payment_gateway && (
+              <DetailItem
+                label={t('reservation_view_actual_payment_method')}
+                value={describeActualPaymentMethod(reservation, locale)}
+              />
+            )}
             <DetailItem
               label={t('reservation_view_payment_status')}
               value={paymentStatusBadge ?? paidLabel}
@@ -635,7 +696,7 @@ export function ReservationViewContent({
               className="lg:col-span-1"
             >
               <Text as="p" className="whitespace-pre-wrap text-sm leading-relaxed text-gray-700">
-                {reservation.notes}
+                <UiString value={String(reservation.notes)} />
               </Text>
             </Section>
           )}

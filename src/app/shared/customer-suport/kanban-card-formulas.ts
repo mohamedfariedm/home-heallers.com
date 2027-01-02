@@ -89,6 +89,7 @@ export const KANBAN_CARD_FORMULAS: Record<string, CardFormula> = {
     how: 'عدد العملاء المفتوحين اللي ماتعملش لهم أي متابعة.',
     source: 'جدول العملاء المحتملين، خانة آخر متابعة (last_follow_up_at).',
     dates: BY_CREATED,
+    note: 'الضغط على الكارت بيفتح تاب فيه الأرقام وتفاصيل كل عميل.',
   },
   'SLA Breach': {
     how: 'عدد العملاء المفتوحين اللي عدّى عليهم وقت المتابعة المسموح: 24 ساعة لحالة New، و72 ساعة لباقي الحالات المفتوحة.',
@@ -148,6 +149,13 @@ export const KANBAN_ROW_FORMULAS: Record<string, CardFormula> = {
     'العملاء المؤهلين من المصدر ده ÷ كل عملاء المصدر × 100.',
     { source: 'جدول العملاء المحتملين وإجابات أسئلة التأهيل (Leads Qualification).' }
   ),
+  'Cost Ratio per Source Campaign': grouped(
+    'عملاء المصدر اللي حالتهم Success ÷ كل عملاء المصدر × 100.',
+    {
+      source: 'جدول العملاء المحتملين، خانة الحالة وخانة مصدر الحملة (source_campaign).',
+      note: 'الضغط على الكارت بيفتح عملاء المصدر اللي حالتهم Success.',
+    }
+  ),
   'Leads Qualification': grouped('عدد العملاء المحتملين اللي إجابتهم على السؤال ده كده.', {
     source: 'إجابات أسئلة التأهيل (Leads Qualification).',
   }),
@@ -185,6 +193,7 @@ export const kanbanCardFormula = (
   title: string,
   rowTitle?: string
 ): CardFormula | undefined => {
-  if (rowTitle === 'Follow-up Aging' && title.startsWith('Age ')) return AGE_BUCKET;
+  // Bucket titles are translated, so they are whatever has no fixed title in the row.
+  if (rowTitle === 'Follow-up Aging') return KANBAN_CARD_FORMULAS[title] ?? AGE_BUCKET;
   return (rowTitle && KANBAN_ROW_FORMULAS[rowTitle]) || KANBAN_CARD_FORMULAS[title];
 };

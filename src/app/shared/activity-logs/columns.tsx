@@ -1,5 +1,6 @@
 'use client';
 
+import StaffLink from '@/app/shared/staff-link';
 import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -10,6 +11,8 @@ import EyeIcon from '@/components/icons/eye';
 import CreateButton from '@/app/shared/create-button';
 import ActivityLogDetailsModal from '@/app/shared/activity-logs/details-modal';
 import type { ActivityLog } from '@/types/activity-log';
+import { formatUserActivityEventLabel } from '@/utils/user-activity-query';
+import { UiString } from '@/components/ui/ui-string';
 
 type ColumnsProps = {
   data: ActivityLog[];
@@ -27,7 +30,7 @@ function EventBadge({ event }: { event: ActivityLog['event'] }) {
 
   return (
     <Badge variant="flat" color={color} className="capitalize">
-      {event}
+      {formatUserActivityEventLabel(event)}
     </Badge>
   );
 }
@@ -82,13 +85,19 @@ export const getColumns = ({
     title: <HeaderCell title="User" />,
     dataIndex: 'causer',
     key: 'causer',
-    width: 180,
+    width: 240,
     render: (_: unknown, row: ActivityLog) => (
       <div className="flex items-center gap-2">
         <AvatarCard
           src=""
-          name={row.causer.name}
-          description={row.causer.type ?? 'System'}
+          name={
+            row.causer.type === 'User' && row.causer.id != null ? (
+              <StaffLink user={{ id: row.causer.id, name: row.causer.name, email: row.causer.email }} />
+            ) : (
+              row.causer.name
+            )
+          }
+          description={row.causer.type === 'User' ? undefined : row.causer.type ?? 'System'}
           avatarProps={{
             name: row.causer.name,
             className: '!bg-gray-200 !text-gray-700',
@@ -118,7 +127,9 @@ export const getColumns = ({
     width: 240,
     render: (value: string) => (
       <Tooltip content={() => value} placement="top" color="invert">
-        <span>{truncateText(value)}</span>
+        <span>
+          <UiString value={truncateText(value)} />
+        </span>
       </Tooltip>
     ),
   },
@@ -136,6 +147,7 @@ export const getColumns = ({
     dataIndex: 'log_name',
     key: 'log_name',
     width: 140,
-    render: (value: string | null) => value ?? '—',
+    render: (value: string | null) =>
+      value ? <UiString value={value} /> : '—',
   },
 ];

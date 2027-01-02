@@ -1,10 +1,13 @@
 import type { WhatsAppChat, WhatsAppMessageStatus } from '@/types/whatsapp';
 import dayjs from 'dayjs';
 
-export function formatChatTitle(chat: WhatsAppChat): string {
+export function formatChatTitle(
+  chat: WhatsAppChat,
+  unknownLabel = 'Unknown contact'
+): string {
   if (chat.name?.trim()) return chat.name.trim();
   if (chat.phone) return formatPhoneDisplay(chat.phone);
-  return 'Unknown contact';
+  return unknownLabel;
 }
 
 export function formatPhoneDisplay(phone: string): string {
@@ -13,10 +16,16 @@ export function formatPhoneDisplay(phone: string): string {
   return `+${digits}`;
 }
 
-export function formatMessageTime(iso: string): string {
+export function formatMessageTime(
+  iso: string,
+  t?: (key: string, options?: Record<string, unknown>) => string
+): string {
   const d = dayjs(iso);
   if (d.isSame(dayjs(), 'day')) return d.format('HH:mm');
-  if (d.isSame(dayjs().subtract(1, 'day'), 'day')) return `Yesterday ${d.format('HH:mm')}`;
+  if (d.isSame(dayjs().subtract(1, 'day'), 'day')) {
+    const time = d.format('HH:mm');
+    return t ? t('whatsapp_yesterday', { time }) : `Yesterday ${time}`;
+  }
   return d.format('MMM D, HH:mm');
 }
 

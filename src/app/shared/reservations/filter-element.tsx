@@ -7,6 +7,10 @@ import { Button } from '@/components/ui/button';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCenters } from '@/framework/centers';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
+import { useTranslation } from 'react-i18next';
+import { ACTUAL_PAYMENT_METHOD_OPTIONS } from '@/utils/actual-payment-method';
+
+const PAYMENT_METHOD_PARAM = 'actual_payment_method_equal';
 
 type FilterElementProps = {
   isFiltered: boolean;
@@ -25,6 +29,7 @@ export default function FilterElement({
   onClearDates,
   currentDates,
 }: FilterElementProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: centersData } = useCenters('limit=500');
@@ -35,6 +40,7 @@ export default function FilterElement({
     searchParams.get('billing_type') || ''
   );
   const [centerId, setCenterId] = useState(searchParams.get('center_id') || '');
+  const paymentMethod = searchParams.get(PAYMENT_METHOD_PARAM) || '';
 
   const centers = useMemo(() => {
     const list = centersData?.data ?? [];
@@ -82,6 +88,7 @@ export default function FilterElement({
     const params = new URLSearchParams(searchParams.toString());
     params.delete('billing_type');
     params.delete('center_id');
+    params.delete(PAYMENT_METHOD_PARAM);
     params.set('page', '1');
 
     if (onClearDates) {
@@ -101,7 +108,7 @@ export default function FilterElement({
           type="date"
           value={dateFrom}
           onChange={(e) => handleDateChange('date_from', e.target.value)}
-          placeholder="Date From"
+          placeholder={t('shared_date_from', 'Date From')}
           className="w-40"
           inputClassName="border-gray-200 dark:border-gray-700 focus:ring-[#143087] rounded-lg h-8 text-xs"
         />
@@ -109,7 +116,7 @@ export default function FilterElement({
           type="date"
           value={dateTo}
           onChange={(e) => handleDateChange('date_to', e.target.value)}
-          placeholder="Date To"
+          placeholder={t('shared_date_to', 'Date To')}
           className="w-40"
           inputClassName="border-gray-200 dark:border-gray-700 focus:ring-[#143087] rounded-lg h-8 text-xs"
         />
@@ -121,7 +128,7 @@ export default function FilterElement({
           }}
           className="h-8 rounded-lg border border-gray-200 px-2 text-xs"
         >
-          <option value="">Billing: All</option>
+          <option value="">{t('shared_billing_all', 'Billing: All')}</option>
           <option value="b2c">B2C</option>
           <option value="b2b">B2B</option>
         </select>
@@ -133,7 +140,7 @@ export default function FilterElement({
           }}
           className="h-8 max-w-[200px] rounded-lg border border-gray-200 px-2 text-xs"
         >
-          <option value="">Center: All</option>
+          <option value="">{t('shared_center_all', 'Center: All')}</option>
           {centers.map((c: any) => (
             <option key={c.id} value={c.id}>
               {c.code ? `${c.code} — ` : ''}
@@ -141,16 +148,29 @@ export default function FilterElement({
             </option>
           ))}
         </select>
+        <select
+          aria-label="Payment method"
+          value={paymentMethod}
+          onChange={(e) => pushParam(PAYMENT_METHOD_PARAM, e.target.value)}
+          className="h-8 rounded-lg border border-gray-200 px-2 text-xs"
+        >
+          <option value="">Payment method: All</option>
+          {ACTUAL_PAYMENT_METHOD_OPTIONS.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
       </div>
 
-      {(dateFrom || dateTo || billingType || centerId) && (
+      {(dateFrom || dateTo || billingType || centerId || paymentMethod) && (
         <Button
           size="sm"
           onClick={handleResetAll}
           className="h-8 bg-gray-200/70"
           variant="flat"
         >
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear Filters
+          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> {t('shared_clear_filters', 'Clear Filters')}
         </Button>
       )}
     </>

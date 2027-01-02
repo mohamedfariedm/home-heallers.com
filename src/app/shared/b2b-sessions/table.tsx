@@ -14,6 +14,8 @@ import {
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 import type { B2bSessionRow } from '@/types/b2b';
 import B2bSessionsFilterElement from './filter-element';
+import { UiString } from '@/components/ui/ui-string';
+import { useUiString } from '@/hooks/use-ui-string';
 
 const SKIP_REASONS: Record<string, string> = {
   session_not_completed: 'Not completed',
@@ -28,6 +30,7 @@ export default function B2bSessionsTable({
   data: B2bSessionRow[];
   isLoading?: boolean;
 }) {
+  const ui = useUiString();
   const [selected, setSelected] = useState<number[]>([]);
   const [bulkSkipped, setBulkSkipped] = useState<
     { id: number; code: string }[] | null
@@ -68,7 +71,7 @@ export default function B2bSessionsTable({
 
       <div className="flex items-center justify-between gap-3">
         <Text className="text-sm text-gray-600">
-          {selected.length} selected
+          {selected.length} {ui('selected')}
         </Text>
         <Button
           size="sm"
@@ -76,17 +79,17 @@ export default function B2bSessionsTable({
           onClick={onBulkVerify}
         >
           {bulkPending ? <Spinner size="sm" className="me-2" /> : null}
-          Bulk verify
+          {ui('Bulk verify')}
         </Button>
       </div>
 
       {bulkSkipped && bulkSkipped.length > 0 ? (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          <p className="font-medium">Skipped sessions:</p>
+          <p className="font-medium">{ui('Skipped sessions:')}</p>
           <ul className="mt-1 list-inside list-disc">
             {bulkSkipped.map((s) => (
               <li key={s.id}>
-                #{s.id}: {SKIP_REASONS[s.code] || s.code}
+                #{s.id}: {ui(SKIP_REASONS[s.code] || s.code)}
               </li>
             ))}
           </ul>
@@ -100,7 +103,7 @@ export default function B2bSessionsTable({
           </div>
         ) : (
           <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-left">
+            <thead className="bg-gray-50 text-start">
               <tr>
                 <th className="px-3 py-2">
                   <Checkbox
@@ -110,16 +113,16 @@ export default function B2bSessionsTable({
                     onChange={toggleAll}
                   />
                 </th>
-                <th className="px-3 py-2">Date</th>
-                <th className="px-3 py-2">Referral</th>
-                <th className="px-3 py-2">Center</th>
-                <th className="px-3 py-2">Patient</th>
-                <th className="px-3 py-2">Service</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2">Verified</th>
-                <th className="px-3 py-2">Billing</th>
-                <th className="px-3 py-2">Price</th>
-                <th className="px-3 py-2">Actions</th>
+                <th className="px-3 py-2"><UiString value="Date" /></th>
+                <th className="px-3 py-2"><UiString value="Referral" /></th>
+                <th className="px-3 py-2"><UiString value="Center" /></th>
+                <th className="px-3 py-2"><UiString value="Patient" /></th>
+                <th className="px-3 py-2"><UiString value="Service" /></th>
+                <th className="px-3 py-2"><UiString value="Status" /></th>
+                <th className="px-3 py-2"><UiString value="Verified" /></th>
+                <th className="px-3 py-2"><UiString value="Billing" /></th>
+                <th className="px-3 py-2"><UiString value="Price" /></th>
+                <th className="px-3 py-2"><UiString value="Actions" /></th>
               </tr>
             </thead>
             <tbody>
@@ -129,7 +132,7 @@ export default function B2bSessionsTable({
                     colSpan={11}
                     className="px-3 py-10 text-center text-gray-500"
                   >
-                    No sessions found
+                    <UiString value="No sessions found" />
                   </td>
                 </tr>
               ) : (
@@ -160,7 +163,7 @@ export default function B2bSessionsTable({
                     <td className="px-3 py-2">
                       {resolveLocalizedName(row.service?.name)}
                     </td>
-                    <td className="px-3 py-2 capitalize">{row.status}</td>
+                    <td className="px-3 py-2 capitalize"><UiString value={row.status} /></td>
                     <td className="px-3 py-2">
                       {row.verified_at ? (
                         <Badge color="success">Verified</Badge>
@@ -169,7 +172,7 @@ export default function B2bSessionsTable({
                       )}
                     </td>
                     <td className="px-3 py-2">
-                      {row.billing_status || '—'}
+                      {row.billing_status ? <UiString value={row.billing_status} /> : '—'}
                     </td>
                     <td className="px-3 py-2">
                       {row.contract_unit_price ?? '—'}

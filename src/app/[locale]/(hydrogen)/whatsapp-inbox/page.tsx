@@ -11,18 +11,19 @@ import { Text } from '@/components/ui/text';
 import { getToken } from '@/framework/utils/get-token';
 import Spinner from '@/components/ui/spinner';
 import { PiChatCenteredDotsDuotone } from 'react-icons/pi';
-
-const pageHeader = {
-  title: 'WhatsApp Team Inbox',
-  description: 'Monitor and reply to WhatsApp conversations in one place',
-  breadcrumb: [
-    { href: '/', name: 'Home' },
-    { name: 'WhatsApp Inbox' },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 function WhatsAppInboxPageContent() {
+  const { t } = useTranslation('pages');
   const { permissions } = usePermissions();
+  const pageHeader = {
+    title: t('whatsapp_title'),
+    description: t('whatsapp_description'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('whatsapp_breadcrumb') },
+    ],
+  };
   const { data: session, status } = useSession();
   const effectivePermissions =
     (session?.user as { permissions?: string[] })?.permissions ?? permissions;

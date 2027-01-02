@@ -17,6 +17,7 @@ import {
   formatCouponValue,
 } from '@/utils/coupon-constants';
 import type { CouponDiscountType } from '@/types/coupon';
+import { UiString } from '@/components/ui/ui-string';
 
 type Columns = {
   data: any[];
@@ -140,15 +141,26 @@ export const getColumns = ({
       dataIndex: 'type',
       key: 'type',
       width: 150,
-      render: (type: CouponDiscountType) => formatCouponType(type),
+      render: (type: CouponDiscountType) => (
+        <UiString value={formatCouponType(type)} />
+      ),
     },
     {
       title: <HeaderCell title="Value" />,
       dataIndex: 'value',
       key: 'value',
       width: 120,
-      render: (_: number, row: any) =>
-        formatCouponValue(row.type, row.value ?? 0),
+      render: (_: number, row: any) => {
+        const formatted = formatCouponValue(row.type, row.value ?? 0);
+        if (row.type === 'fixed') {
+          return (
+            <>
+              {row.value ?? 0} <UiString value="SAR" />
+            </>
+          );
+        }
+        return <UiString value={formatted} />;
+      },
     },
     {
       title: <HeaderCell title="Status" />,
@@ -157,7 +169,7 @@ export const getColumns = ({
       width: 100,
       render: (isActive: boolean) => (
         <Badge color={isActive ? 'success' : 'danger'}>
-          {isActive ? 'Active' : 'Inactive'}
+          <UiString value={isActive ? 'Active' : 'Inactive'} />
         </Badge>
       ),
     },
@@ -168,7 +180,7 @@ export const getColumns = ({
       width: 90,
       render: (value: boolean) => (
         <Badge color={value === true ? 'info' : 'secondary'}>
-          {value === true ? 'Yes' : 'No'}
+          <UiString value={value === true ? 'Yes' : 'No'} />
         </Badge>
       ),
     },
@@ -190,12 +202,12 @@ export const getColumns = ({
           <div className="text-xs leading-5">
             {row.starts_at && (
               <div>
-                From: <DateCell date={row.starts_at} />
+                <UiString value="From" />: <DateCell date={row.starts_at} />
               </div>
             )}
             {row.ends_at && (
               <div>
-                To: <DateCell date={row.ends_at} />
+                <UiString value="To" />: <DateCell date={row.ends_at} />
               </div>
             )}
           </div>
@@ -208,7 +220,13 @@ export const getColumns = ({
       key: 'min_order_subtotal',
       width: 110,
       render: (value: number | null) =>
-        value != null ? `${value} SAR` : '—',
+        value != null ? (
+          <>
+            {value} <UiString value="SAR" />
+          </>
+        ) : (
+          '—'
+        ),
     },
   ];
 };

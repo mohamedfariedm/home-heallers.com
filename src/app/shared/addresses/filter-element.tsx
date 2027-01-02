@@ -5,6 +5,7 @@ import { PiTrashDuotone } from 'react-icons/pi';
 import DateFiled from '@/components/controlled-table/date-field';
 import StatusField from '@/components/controlled-table/status-field';
 import { Button } from '@/components/ui/button';
+import { ClearFiltersLabel } from '@/components/ui/clear-filters-label';
 import { formatDate } from '@/utils/format-date';
 import { useMedia } from '@/hooks/use-media';
 import { Title, Text } from '@/components/ui/text';
@@ -75,8 +76,7 @@ export default function FilterElement({
           className="h-8 bg-gray-200/70"
           variant="flat"
         >
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear
-        </Button>
+          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /><ClearFiltersLabel /></Button>
       
     </>
   );

@@ -1,5 +1,7 @@
 'use client';
 
+import { useUiString } from '@/hooks/use-ui-string';
+
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -35,6 +37,7 @@ import {
 } from '@/utils/validators/notification-form.schema';
 import { routes } from '@/config/routes';
 import cn from '@/utils/class-names';
+import { UiString } from '@/components/ui/ui-string';
 
 type SendTabId = 'audience' | 'content';
 
@@ -73,6 +76,7 @@ function sendTabHasErrors(
 }
 
 export default function SendNotificationForm() {
+  const ui = useUiString();
   const { closeModal } = useModal();
   const pathname = usePathname();
   const localePrefix = `/${pathname.split('/')[1] || 'en'}`;
@@ -167,10 +171,10 @@ export default function SendNotificationForm() {
           </div>
           <div>
             <h4 className="text-lg font-bold text-gray-900">
-              Send notification now
+              <UiString value="Send notification now" />
             </h4>
             <p className="mt-0.5 text-xs text-gray-400">
-              Fill each tab — save stays available on every step
+              <UiString value="Fill each tab — save stays available on every step" />
             </p>
           </div>
         </div>
@@ -202,7 +206,7 @@ export default function SendNotificationForm() {
                 name="audience"
                 render={({ field: { value, onChange } }) => (
                   <SelectBox
-                    placeholder="Audience"
+                    placeholder={ui('Audience')}
                     options={AUDIENCE_OPTIONS.map((option) => ({
                       ...option,
                       name: option.value,

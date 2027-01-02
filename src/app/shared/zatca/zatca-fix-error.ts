@@ -1,27 +1,17 @@
+import {
+  isValidIdentityNumber,
+  normalizeIdentityNumber,
+  type StatedIdentityType,
+} from '@/utils/identity';
 import type { ZatcaFixErrorItem, ZatcaFixErrorPayload } from '@/types/zatca';
+import {
+  normalizeNationalId as normalizeSharedNationalId,
+  toEnglishDigits as toSharedEnglishDigits,
+  validateNationalIdByType,
+  type NationalIdType,
+} from '@/utils/national-id';
 
-const ARABIC_DIGIT_MAP: Record<string, string> = {
-  '٠': '0',
-  '١': '1',
-  '٢': '2',
-  '٣': '3',
-  '٤': '4',
-  '٥': '5',
-  '٦': '6',
-  '٧': '7',
-  '٨': '8',
-  '٩': '9',
-  '۰': '0',
-  '۱': '1',
-  '۲': '2',
-  '۳': '3',
-  '۴': '4',
-  '۵': '5',
-  '۶': '6',
-  '۷': '7',
-  '۸': '8',
-  '۹': '9',
-};
+export type { NationalIdType };
 
 type AxiosLikeError = {
   message?: string;
@@ -38,18 +28,29 @@ type AxiosLikeError = {
 };
 
 export function toEnglishDigits(value: string): string {
-  return value.replace(/[٠-٩۰-۹]/g, (digit) => ARABIC_DIGIT_MAP[digit] ?? digit);
+  return toSharedEnglishDigits(value);
 }
 
 export function normalizeNationalId(value: string): string {
-  return toEnglishDigits(value).replace(/\s+/g, '');
+  return normalizeSharedNationalId(value);
 }
 
 export function validateNationalId(
   raw: string,
-  isSaudi: boolean | null
+  isSaudi: boolean | null,
+  type: StatedIdentityType = ''
 ): string | null {
+  if (type && isSaudi !== true) {
+    return normalizeIdentityNumber(raw) && isValidIdentityNumber(raw, type)
+      ? null
+      : 'الرقم غير صحيح أو لا يطابق نوع الهوية المختار';
+  }
   const id = normalizeNationalId(raw);
+
+  if (type === 'visa') {
+    return validateNationalIdByType(raw, 'visa', isSaudi);
+  }
+
   if (!/^\d{10}$/.test(id)) {
     return 'رقم الهوية / الإقامة يجب أن يتكون من 10 أرقام';
   }
@@ -62,7 +63,7 @@ export function validateNationalId(
   if (isSaudi == null && !/^[12]\d{9}$/.test(id)) {
     return 'رقم الهوية يجب أن يبدأ بـ 1 للسعوديين أو 2 لغير السعوديين';
   }
-  return null;
+  return validateNationalIdByType(raw, isSaudi ? 'national_id' : isSaudi === false ? 'iqama' : null, isSaudi);
 }
 
 export function getZatcaErrorMessage(err: unknown): string {

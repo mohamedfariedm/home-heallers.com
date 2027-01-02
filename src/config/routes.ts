@@ -244,6 +244,9 @@ export const routes = {
   customerSupport: {
     index: '/customer-supports'
   },
+  customerLookup: {
+    index: '/customer-lookup',
+  },
   leadsQualifications: {
     index: '/leads-qualifications',
   },
@@ -392,6 +395,18 @@ export const routes = {
   },
   withdrawals: {
     index: '/withdrawals',
+  },
+  referrals: {
+    index: '/referrals',
+    detail: (id: string | number) => `/referrals/${id}`,
+    settings: '/referrals/settings',
+    influencers: '/referrals/influencers',
+    influencer: (id: string | number) => `/referrals/influencers/${id}`,
+    flags: '/referrals/flags',
+    payouts: '/referrals/payouts',
+    payout: (id: string | number) => `/referrals/payouts/${id}`,
+    overview: '/referrals/overview',
+    auditLogs: '/referrals/audit-logs',
   },
   groups: {
     index: '/groups',

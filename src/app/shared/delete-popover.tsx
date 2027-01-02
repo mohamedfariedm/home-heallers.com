@@ -5,6 +5,24 @@ import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
 import { PiTrashFill } from 'react-icons/pi';
 import { RefObject } from 'react';
+import { useUiString } from '@/hooks/use-ui-string';
+
+function translateDeleteDescription(
+  description: string,
+  ui: (value: string) => string
+) {
+  const translated = ui(description);
+  if (translated !== description) return translated;
+
+  const match = description.match(
+    /^Are you sure you want to delete (.+)\?$/i
+  );
+  if (match) {
+    return `${ui('Are you sure you want to delete')} ${match[1]}?`;
+  }
+
+  return description;
+}
 
 interface DeletePopoverProps {
   title: string;
@@ -19,6 +37,8 @@ export default function DeletePopover({
   onDelete,
   children,
 }: DeletePopoverProps) {
+  const ui = useUiString();
+
   return (
     <Popover
       placement="left"
@@ -30,10 +50,10 @@ export default function DeletePopover({
             className="mb-1 flex items-start text-sm font-semibold text-gray-800 sm:items-center"
           >
             <PiTrashFill className="me-1.5 h-[17px] w-[17px] text-[#143087]" />{' '}
-            {title}
+            {ui(title)}
           </Title>
           <Text className="mb-3 text-xs leading-relaxed text-gray-500">
-            {description}
+            {translateDeleteDescription(description, ui)}
           </Text>
           <div className="flex items-center justify-end gap-1.5">
             <Button
@@ -41,7 +61,7 @@ export default function DeletePopover({
               className="h-8 rounded-xl bg-[#143087] px-3 text-white hover:bg-[#0F2466]"
               onClick={onDelete}
             >
-              Yes
+              {ui('Yes')}
             </Button>
             <Button
               size="sm"
@@ -49,7 +69,7 @@ export default function DeletePopover({
               className="h-8 rounded-xl border-gray-200 hover:border-[#143087]/40 hover:bg-blue-50 hover:text-[#143087]"
               onClick={() => setOpen(false)}
             >
-              No
+              {ui('No')}
             </Button>
           </div>
         </div>

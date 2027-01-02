@@ -8,14 +8,15 @@ import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { Switch } from '@/components/ui/switch';
 import { formatDate } from '@/utils/format-date';
+import { UiString } from '@/components/ui/ui-string';
 import { useUserActivityReportFilterOptions } from '@/framework/user-activity-reports';
 import type { UserActivityFilterOptions } from '@/types/user-activity-report';
 
 const eventOptions = [
   { value: '', name: 'all', label: 'All events' },
-  { value: 'created', name: 'created', label: 'Created' },
-  { value: 'updated', name: 'updated', label: 'Updated' },
-  { value: 'deleted', name: 'deleted', label: 'Deleted' },
+  { value: 'created', name: 'created', label: 'Created event' },
+  { value: 'updated', name: 'updated', label: 'Updated event' },
+  { value: 'deleted', name: 'deleted', label: 'Deleted event' },
 ];
 
 const customerSupportTypeOptions = [
@@ -305,7 +306,8 @@ export default function UserActivityFilterElement({
         variant="outline"
         className="mt-1 h-10 w-full bg-gray-100 text-gray-700"
       >
-        <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear filters
+        <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />
+        <UiString value="Clear filters" />
       </Button>
     </div>
   );

@@ -24,5 +24,6 @@
   "faqs_uploaded": "تم رفع {{type}} بنجاح",
   "faqs_upload_retry": "يرجى المحاولة مرة أخرى",
   "faqs_type_image": "الصورة",
-  "faqs_type_file": "الملف"
+  "faqs_type_file": "الملف",
+  "faqs_page_description": "إدارة الأسئلة الشائعة للموقع"
 }

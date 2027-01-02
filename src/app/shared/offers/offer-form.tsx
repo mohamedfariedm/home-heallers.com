@@ -1,5 +1,7 @@
 'use client';
 
+import { useUiString } from '@/hooks/use-ui-string';
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -55,6 +57,8 @@ import {
 import type { OfferLocale } from '@/types/offer';
 import { resolveLocalizedName } from '@/utils/resolve-localized-name';
 import toast from 'react-hot-toast';
+import { UiString } from '@/components/ui/ui-string';
+import { PiCaretLeft, PiCaretRight } from 'react-icons/pi';
 
 type OfferTabId =
   | 'basic'
@@ -196,9 +200,10 @@ function MultiSelect({
   disabled?: boolean;
   error?: string;
 }) {
+  const ui = useUiString();
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-medium text-gray-900">{label}</label>
+      <label className="mb-1.5 block text-sm font-medium text-gray-900"><UiString value={label} /></label>
       <Select
         isMulti
         isDisabled={disabled}
@@ -206,6 +211,7 @@ function MultiSelect({
         options={options}
         value={options.filter((opt) => value.includes(opt.value))}
         onChange={(opts) => onChange((opts || []).map((opt) => Number(opt.value)))}
+        placeholder={ui('Select...')}
         menuPortalTarget={typeof document !== 'undefined' ? document.body : undefined}
         styles={{ menuPortal: (base) => ({ ...base, zIndex: 40 }) }}
       />
@@ -252,7 +258,7 @@ function BasicTab({ control, errors, locale, readOnly, categoryOptions, cityOpti
           />
         )}
       />
-      <p className="text-xs text-gray-500">Plain text only. Required for the public offer card.</p>
+      <p className="text-xs text-gray-500"><UiString value="Plain text only. Required for the public offer card." /></p>
       <Controller
         name={`description.${locale}`}
         control={control}
@@ -289,12 +295,13 @@ function BasicTab({ control, errors, locale, readOnly, categoryOptions, cityOpti
       <Controller name="tags" control={control} render={({ field }) => (
         <LocaleListEditor label="Tags" value={field.value} locale={locale} onChange={field.onChange} chips disabled={readOnly} />
       )} />
-      <Text className="text-xs text-gray-500">Prices, flags, dates and ids are shared across EN/AR. Locale tabs only switch translatable content.</Text>
+      <Text className="text-xs text-gray-500"><UiString value="Prices, flags, dates and ids are shared across EN/AR. Locale tabs only switch translatable content." /></Text>
     </div>
   );
 }
 
 function PricingTab({ control, watch, setValue, errors, readOnly, pricingManual, setPricingManual }: FieldProps) {
+  const ui = useUiString();
   const price = Number(watch('price') || 0);
   const oldPrice = watch('old_price');
 
@@ -361,7 +368,7 @@ function PricingTab({ control, watch, setValue, errors, readOnly, pricingManual,
         <Input
           label="Stock quantity"
           type="number"
-          placeholder="Unlimited"
+          placeholder={ui('Unlimited')}
           value={field.value ?? ''}
           onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
           error={errors.stock_quantity?.message}
@@ -375,10 +382,10 @@ function PricingTab({ control, watch, setValue, errors, readOnly, pricingManual,
           setValue('savings_amount', next.savings_amount);
           setValue('discount_percentage', next.discount_percentage);
         }}>
-          Recalculate discount
+          <UiString value="Recalculate discount" />
         </Button>
         <p className="mt-2 text-xs text-gray-500">
-          The server fills these at save time unless you send an explicit value. Clearing old price clears both derived fields. Never send the legacy <code>discount</code> field.
+          <UiString value="The server fills these at save time unless you send an explicit value. Clearing old price clears both derived fields. Never send the legacy discount field." />
         </p>
       </div>
     </div>
@@ -491,7 +498,7 @@ function MerchandisingTab({ control, errors, readOnly }: FieldProps) {
       <Controller name="is_active" control={control} render={({ field }) => (
         <div className="flex items-center gap-2">
           <Switch checked={field.value} onChange={(e) => field.onChange(e.target.checked)} disabled={readOnly} />
-          <label className="text-sm">Active</label>
+          <label className="text-sm"><UiString value="Active" /></label>
         </div>
       )} />
       <Controller name="sort_order" control={control} render={({ field }) => (
@@ -507,7 +514,7 @@ function MerchandisingTab({ control, errors, readOnly }: FieldProps) {
         <Controller key={name} name={name} control={control} render={({ field }) => (
           <div className="flex items-center gap-2">
             <Switch checked={field.value} onChange={(e) => field.onChange(e.target.checked)} disabled={readOnly} />
-            <label className="text-sm capitalize">{name.replace('is_', '').replace('_', ' ')}</label>
+            <label className="text-sm capitalize"><UiString value={name === 'is_featured' ? 'Featured' : name === 'is_best_seller' ? 'Best seller' : name === 'is_most_popular' ? 'Most popular' : 'New'} /></label>
           </div>
         )} />
       ))}
@@ -522,7 +529,7 @@ function MerchandisingTab({ control, errors, readOnly }: FieldProps) {
             error={errors.display_rating?.message}
             disabled={readOnly}
           />
-          <p className="mt-1 text-xs text-gray-500">Displayed on the offer page. Not calculated from customer reviews.</p>
+          <p className="mt-1 text-xs text-gray-500"><UiString value="Displayed on the offer page. Not calculated from customer reviews." /></p>
         </div>
       )} />
       <Controller name="display_reviews_count" control={control} render={({ field }) => (
@@ -535,7 +542,7 @@ function MerchandisingTab({ control, errors, readOnly }: FieldProps) {
             error={errors.display_reviews_count?.message}
             disabled={readOnly}
           />
-          <p className="mt-1 text-xs text-gray-500">Displayed on the offer page. Not calculated from customer reviews.</p>
+          <p className="mt-1 text-xs text-gray-500"><UiString value="Displayed on the offer page. Not calculated from customer reviews." /></p>
         </div>
       )} />
       <Controller name="booked_count" control={control} render={({ field }) => (
@@ -548,7 +555,7 @@ function MerchandisingTab({ control, errors, readOnly }: FieldProps) {
             error={errors.booked_count?.message}
             disabled={readOnly}
           />
-          <p className="mt-1 text-xs text-gray-500">Seed value. Increases automatically with each paid booking. Not an accounting figure.</p>
+          <p className="mt-1 text-xs text-gray-500"><UiString value="Seed value. Increases automatically with each paid booking. Not an accounting figure." /></p>
         </div>
       )} />
     </div>
@@ -583,6 +590,7 @@ export default function OfferForm({
   canGate1?: boolean;
   canGate2?: boolean;
 }) {
+  const ui = useUiString();
   const router = useRouter();
   const [locale, setLocale] = useState<OfferLocale>('en');
   const [activeTab, setActiveTab] = useState(0);
@@ -675,7 +683,7 @@ export default function OfferForm({
         return;
       }
       if (status === 403) {
-        toast.error("You don't have permission to save this offer");
+        toast.error(ui("You don't have permission to save this offer"));
         return;
       }
     }
@@ -742,20 +750,20 @@ export default function OfferForm({
             <div className="rounded-xl border border-gray-200 bg-white">
               {readOnly && (
                 <div className="border-b border-amber-200 bg-amber-50 px-6 py-3 text-sm text-amber-900">
-                  You don&apos;t have permission to edit this offer. The form is read-only.
+                  <UiString value="You don't have permission to edit this offer. The form is read-only." />
                 </div>
               )}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
                 <div>
                   <Title as="h4">{isEdit ? 'Edit offer' : 'New offer'}</Title>
-                  <Text className="text-xs text-gray-500">Offers are packages with type = offer.</Text>
+                  <Text className="text-xs text-gray-500"><UiString value="Offers are packages with type = offer." /></Text>
                 </div>
                 <LocaleTabs locale={locale} onChange={setLocale} completeness={completeness} />
               </div>
 
               {serverErrorSummary.length > 0 && (
                 <div className="border-b border-red-200 bg-red-50 px-6 py-3 text-sm text-red-700">
-                  <p className="font-medium">Please fix the following:</p>
+                  <p className="font-medium"><UiString value="Please fix the following:" /></p>
                   <ul className="mt-1 list-disc ps-5">
                     {serverErrorSummary.map((item) => (
                       <li key={item.key}>
@@ -790,7 +798,7 @@ export default function OfferForm({
                             )
                           }
                         >
-                          {tab.label}
+                          <UiString value={tab.label} />
                           {count > 0 && (
                             <Badge className="ms-2" color="danger">
                               {count}
@@ -830,14 +838,15 @@ export default function OfferForm({
                     onClick={() => setActiveTab(Math.max(0, activeTab - 1))}
                     className="me-auto"
                   >
-                    Previous
+                    <PiCaretLeft className="me-1.5 h-4 w-4 rtl:rotate-180" />
+                    <UiString value="Previous" />
                   </Button>
                 )}
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => {
-                    if (isDirty && !window.confirm('Discard unsaved changes?')) return;
+                    if (isDirty && !window.confirm(ui('Discard unsaved changes?'))) return;
                     router.push(routes.offers.index);
                   }}
                 >
@@ -849,7 +858,8 @@ export default function OfferForm({
                     isLoading={stepGate.isValidating}
                     onClick={() => void stepGate.next(methodsRef.current as any)}
                   >
-                    Next
+                    <UiString value="Next" />
+                    <PiCaretRight className="ms-1.5 h-4 w-4 rtl:rotate-180" />
                   </Button>
                 )}
                 {(!stepGate.enabled || isLastCreateStep) && (
@@ -868,9 +878,9 @@ export default function OfferForm({
               <Text className="text-sm font-semibold">Summary</Text>
               <OfferStatusBadge status={initValues?.offer_status || status} />
               <div>
-                <p className="text-xs text-gray-500">Price</p>
+                <p className="text-xs text-gray-500"><UiString value="Price" /></p>
                 <p className="text-lg font-semibold">
-                  {watch('price') || 0} {watch('currency') || 'SAR'}
+                  {watch('price') || 0} <UiString value={watch('currency') || 'SAR'} />
                 </p>
                 {watch('old_price') != null && (
                   <p className="text-xs text-gray-400 line-through">{watch('old_price')}</p>

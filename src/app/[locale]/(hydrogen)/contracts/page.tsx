@@ -7,22 +7,18 @@ import Spinner from '@/components/ui/spinner';
 import ContractForm from '@/app/shared/contracts/contract-form';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-
-const pageHeader = {
-  title: 'Contracts Management',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'contracts',
-    },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function ContractsTablePage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('contracts_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('contracts_title') },
+    ],
+  };
   const params = new URLSearchParams(searchParams);
   if (!params.get('page')) params.set('page', '1');
   if (!params.get('limit')) params.set('limit', '10');
@@ -34,7 +30,7 @@ export default function ContractsTablePage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Manage contracts and agreements"
+      description={t('contracts_description')}
       icon={<PiFileText />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -47,7 +43,7 @@ export default function ContractsTablePage() {
       }}
       fileName="contracts/index"
       header="Name,Owner Type,Contract Type,Assigned To,Creator,Updater,Communication,Times,Visit Date,Created At"
-      createName="Create Contract"
+      createName={t('contracts_create')}
       customSize="960px"
       createElementButton={<ContractForm />}
     >

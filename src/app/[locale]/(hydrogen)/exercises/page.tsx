@@ -14,22 +14,19 @@ import ExercisesTable from '@/app/shared/exercises/table';
 import { useExercises } from '@/framework/exercises';
 import { Button } from '@/components/ui/button';
 import { routes } from '@/config/routes';
-
-const pageHeader = {
-  title: 'Exercises',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'Exercises',
-    },
-  ],
-};
+import { useTranslation } from 'react-i18next';
+import { UiString } from '@/components/ui/ui-string';
 
 export default function ExercisesPage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('exercises_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('exercises_title') },
+    ],
+  };
   const params = new URLSearchParams(searchParams);
   if (!params.get('page')) params.set('page', '1');
   if (!params.get('limit')) params.set('limit', '20');
@@ -41,7 +38,7 @@ export default function ExercisesPage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Manage physiotherapy exercises"
+      description={t('exercises_description')}
       icon={<PiStepsDuotone />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -54,7 +51,7 @@ export default function ExercisesPage() {
       }}
       fileName="exercises/index"
       header="Exercise,Body Part,Equipment,Target"
-      createName="Create Exercise"
+      createName={t('exercises_create')}
       createElementButton={<CreateOrUpdateExercise />}
       customSize="960px"
       exportElement={
@@ -62,7 +59,7 @@ export default function ExercisesPage() {
           <Link href={routes.exercises.rehabilitationReview}>
             <Button variant="outline" className="gap-2">
               <PiStethoscopeBold className="h-[17px] w-[17px]" />
-              Review Candidates
+              <UiString value="Review Candidates" />
             </Button>
           </Link>
           <CreateButton

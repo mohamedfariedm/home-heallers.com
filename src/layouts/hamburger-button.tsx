@@ -16,11 +16,21 @@ interface Props {
 
 export default function HamburgerButton({
   view,
-  placement = 'left',
+  placement,
   customSize = '320px',
   className,
 }: Props) {
   const { openDrawer } = useDrawer();
+  const resolvedPlacement =
+    placement ??
+    (typeof document !== 'undefined' &&
+    ((document.documentElement.getAttribute('lang') || '')
+      .toLowerCase()
+      .startsWith('ar') ||
+      document.documentElement.getAttribute('dir') === 'rtl' ||
+      window.location.pathname.startsWith('/ar'))
+      ? 'right'
+      : 'left');
   return (
     <ActionIcon
       aria-label="Open Sidebar Menu"
@@ -29,7 +39,7 @@ export default function HamburgerButton({
       onClick={() =>
         openDrawer({
           view,
-          placement,
+          placement: resolvedPlacement,
           customSize,
         })
       }

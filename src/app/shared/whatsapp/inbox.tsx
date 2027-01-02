@@ -10,6 +10,7 @@ import WhatsAppMessageThread from './message-thread';
 import { useWhatsAppSessionStatus } from '@/framework/whatsapp';
 import type { WhatsAppChat } from '@/types/whatsapp';
 import { isSessionReady } from './utils';
+import { useTranslation } from 'react-i18next';
 function stubChat(id: number): WhatsAppChat {
   return {
     id,
@@ -24,6 +25,7 @@ function stubChat(id: number): WhatsAppChat {
 }
 
 export default function WhatsAppInbox() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
   const router = useRouter();
   const [selectedChat, setSelectedChat] = useState<WhatsAppChat | null>(null);
@@ -74,11 +76,10 @@ export default function WhatsAppInbox() {
             <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-gray-50 p-8 text-center">
               <PiChatCircleDotsDuotone className="h-16 w-16 text-gray-300" />
               <Text className="text-lg font-medium text-gray-700">
-                Select a conversation
+                {t('whatsapp_select_conversation')}
               </Text>
               <Text className="max-w-sm text-sm text-gray-500">
-                Choose a chat from the list to view messages and reply. System
-                messages (OTP) are hidden by default.
+                {t('whatsapp_select_hint')}
               </Text>
             </div>
           )}

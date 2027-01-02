@@ -13,6 +13,7 @@ import cn from '@/utils/class-names';
 import { useMedia } from '@/hooks/use-media';
 import DropdownAction from '@/components/charts/dropdown-action';
 import { applyDateRangeToParams } from '@/utils/default-date-range';
+import { useTranslation } from 'react-i18next';
 const Drawer = dynamic(
   () => import('@/components/ui/drawer').then((module) => module.Drawer),
   { ssr: false }
@@ -55,6 +56,7 @@ function FilterDrawerView({
   const { push } = useRouter()
   const pathName = usePathname()
   const searchParams = useSearchParams()
+  const { t } = useTranslation();
   const handleShowResults = () => {
   const keys = Object.keys(filters || {});
   const params = new URLSearchParams(searchParams.toString());
@@ -113,7 +115,7 @@ function FilterDrawerView({
             size="sm"
             rounded="full"
             variant="text"
-            title={'Close Filter'}
+            title={t('shared_close_filter', 'Close Filter')}
             className="text-gray-500 hover:bg-blue-50 hover:text-[#143087]"
             onClick={() => setOpenDrawer(false)}
           >
@@ -130,7 +132,7 @@ function FilterDrawerView({
           onClick={handleShowResults}
           className="mt-5 h-11 w-full rounded-xl bg-[#143087] text-sm text-white hover:bg-[#0F2466]"
         >
-          Show Results
+          {t('shared_show_results', 'Show Results')}
         </Button>
       </div>
     </Drawer>
@@ -164,7 +166,7 @@ export default function TableFilter({
   checkedColumns,
   setCheckedColumns,
   hideIndex,
-  drawerTitle = 'Table Filters',
+  drawerTitle,
   hasSearched,
   enableDrawerFilter = false,
   showSearchOnTheRight = false,
@@ -175,8 +177,10 @@ export default function TableFilter({
   children,
 }: TableFilterProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
+  const { t } = useTranslation();
   const [showFilters, setShowFilters] = useState(true);
   const [openDrawer, setOpenDrawer] = useState(false);
+  const resolvedDrawerTitle = drawerTitle ?? t('shared_table_filters', 'Table Filters');
   const searchParams = useSearchParams()
   const params = new URLSearchParams(searchParams.toString())
   const { push } = useRouter()
@@ -198,7 +202,7 @@ useEffect(()=>{
         {!showSearchOnTheRight ? <>
           <Input
             type="search"
-            placeholder="Search by anything..."
+            placeholder={t('shared_search_anything', 'Search by anything...')}
             value={term?term:""}
             onClear={()=>{
               setTerm("")
@@ -228,7 +232,7 @@ useEffect(()=>{
               <FilterDrawerView
                 isOpen={openDrawer}
                 setOpenDrawer={setOpenDrawer}
-                drawerTitle={drawerTitle}
+                drawerTitle={resolvedDrawerTitle}
                 hasSearched={hasSearched}
                 filters={filters}
               >
@@ -245,7 +249,7 @@ useEffect(()=>{
         {showSearchOnTheRight ? (
           <Input
             type="search"
-            placeholder="Search by anything..."
+            placeholder={t('shared_search_anything', 'Search by anything...')}
             value={searchTerm}
             onClear={onSearchClear}
             onChange={onSearchChange}
@@ -286,8 +290,8 @@ useEffect(()=>{
           >
             <PiFunnel className="me-1.5 h-[18px] w-[18px]" strokeWidth={1.7} />
             {!(isMediumScreen || enableDrawerFilter) && showFilters
-              ? 'Hide Filters'
-              : 'Filters'}
+              ? t('shared_hide_filters', 'Hide Filters')
+              : t('shared_filters', 'Filters')}
           </Button>
         ) : null}
 

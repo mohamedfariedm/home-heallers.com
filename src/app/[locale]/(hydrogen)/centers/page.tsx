@@ -7,22 +7,18 @@ import Spinner from '@/components/ui/spinner';
 import CenterForm from '@/app/shared/centers/center-form';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-
-const pageHeader = {
-  title: 'Centers Management',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'Centers',
-    },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function CentersTablePage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('centers_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('centers_breadcrumb') },
+    ],
+  };
   const params = new URLSearchParams(searchParams);
   if (!params.get('page')) params.set('page', '1');
   if (!params.get('limit')) params.set('limit', '10');
@@ -33,7 +29,7 @@ console.log('data', data);
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Manage treatment centers"
+      description={t('centers_description')}
       icon={<PiBuildingsFill />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -46,7 +42,7 @@ console.log('data', data);
       }}
       fileName="centers/index"
       header="Name,Phone,Email,Status,Created At"
-      createName="Create Center"
+      createName={t('centers_create')}
       createElementButton={<CenterForm />}
       customSize="960px"
     >

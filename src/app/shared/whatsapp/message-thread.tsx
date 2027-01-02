@@ -14,6 +14,7 @@ import {
   statusTickLabel,
 } from './utils';
 import WhatsAppComposer from './composer';
+import { useTranslation } from 'react-i18next';
 
 interface MessageThreadProps {
   chat: WhatsAppChat;
@@ -24,6 +25,7 @@ export default function WhatsAppMessageThread({
   chat,
   sessionConnected,
 }: MessageThreadProps) {
+  const { t } = useTranslation('pages');
   const queryClient = useQueryClient();
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastScrolledIdRef = useRef<number | null>(null);
@@ -131,7 +133,7 @@ export default function WhatsAppMessageThread({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="border-b border-gray-200 bg-gray-50 px-4 py-3">
         <Text className="font-semibold text-gray-900">
-          {formatChatTitle(chat)}
+          {formatChatTitle(chat, t('whatsapp_unknown_contact'))}
         </Text>
         {chat.phone && (
           <Text className="text-sm text-gray-600">+{chat.phone}</Text>
@@ -153,7 +155,7 @@ export default function WhatsAppMessageThread({
                 onClick={loadOlder}
                 className="text-xs text-primary hover:underline"
               >
-                Load older messages
+                {t('whatsapp_load_older')}
               </button>
             )}
           </div>
@@ -165,7 +167,7 @@ export default function WhatsAppMessageThread({
           </div>
         ) : messages.length === 0 ? (
           <Text className="text-center text-sm text-gray-600">
-            No messages in this thread yet.
+            {t('whatsapp_no_messages')}
           </Text>
         ) : (
           <div className="flex flex-col gap-2">
@@ -192,7 +194,7 @@ export default function WhatsAppMessageThread({
                   )}
                   {msg.has_media && !msg.media_url ? (
                     <Text className="text-sm italic text-gray-600">
-                      Media attachment
+                      {t('whatsapp_media')}
                     </Text>
                   ) : null}
                   <Text className="whitespace-pre-wrap break-words text-sm">
@@ -204,7 +206,7 @@ export default function WhatsAppMessageThread({
                       msg.from_me && 'justify-end'
                     )}
                   >
-                    <span>{formatMessageTime(msg.message_at)}</span>
+                    <span>{formatMessageTime(msg.message_at, t)}</span>
                     {msg.from_me && (
                       <span
                         className={cn(
@@ -224,7 +226,7 @@ export default function WhatsAppMessageThread({
         )}
         {isFetching && !isLoading && (
           <Text className="mt-2 text-center text-xs text-gray-500">
-            Syncing…
+            {t('whatsapp_syncing')}
           </Text>
         )}
       </div>

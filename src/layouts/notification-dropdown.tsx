@@ -22,6 +22,7 @@ import {
 import { getDashboardNotificationHref } from '@/lib/firebase/notification-routing';
 import type { DashboardNotification } from '@/types/dashboard-notifications';
 import cn from '@/utils/class-names';
+import { useTranslation } from 'react-i18next';
 
 dayjs.extend(relativeTime);
 
@@ -30,6 +31,7 @@ function NotificationsList({
 }: {
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
+  const { t } = useTranslation('common');
   const { data, isLoading, isError } = useDashboardNotifications('per_page=20');
   const markOne = useMarkDashboardNotificationRead();
   const markAll = useMarkAllDashboardNotificationsRead();
@@ -46,9 +48,9 @@ function NotificationsList({
   return (
     <div className="w-[320px] text-left rtl:text-right sm:w-[360px] 2xl:w-[420px]">
       <div className="mb-3 flex items-center justify-between ps-6 pe-2">
-        <Title as="h5">Notifications</Title>
+        <Title as="h5">{t('shared_notifications')}</Title>
         <Checkbox
-          label="Mark All As Read"
+          label={t('shared_mark_all_read')}
           checked={false}
           onChange={() => markAll.mutate()}
           disabled={markAll.isPending || !notifications.some((n) => !n.read_at)}
@@ -57,15 +59,15 @@ function NotificationsList({
       <SimpleBar className="max-h-[420px]">
         {isLoading ? (
           <Text className="px-6 py-8 text-center text-sm text-gray-500">
-            Loading…
+            {t('shared_loading')}
           </Text>
         ) : isError ? (
           <Text className="px-6 py-8 text-center text-sm text-gray-500">
-            Could not load notifications.
+            {t('shared_notifications_failed')}
           </Text>
         ) : notifications.length === 0 ? (
           <Text className="px-6 py-8 text-center text-sm text-gray-500">
-            No notifications yet.
+            {t('shared_no_notifications')}
           </Text>
         ) : (
           <div className="grid cursor-pointer grid-cols-1 gap-1 ps-4">
@@ -175,13 +177,14 @@ export function NotificationBellButton({
   icon?: React.ReactNode;
   badgeClassName?: string;
 }) {
+  const { t } = useTranslation('forms');
   const { data } = useDashboardUnreadCount(true);
   const unreadCount = data?.data?.unread_count ?? 0;
 
   return (
     <NotificationDropdown>
       <ActionIcon
-        aria-label="Notification"
+        aria-label={t('notification')}
         variant="text"
         className={cn(
           'relative h-[34px] w-[34px] shadow backdrop-blur-md hover:bg-blue-50 hover:text-[#143087] dark:bg-gray-100 md:h-9 md:w-9',

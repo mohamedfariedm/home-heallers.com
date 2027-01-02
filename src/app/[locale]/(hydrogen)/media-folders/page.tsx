@@ -6,8 +6,10 @@ import AdminPageShell from '@/components/ui/admin-page-shell';
 import { useSettings, useUpdateSettings } from '@/framework/site-settings';
 import { MediaFolder } from '@/types/settings';
 import { PiFolderLockDuotone } from 'react-icons/pi';
+import { useTranslation } from 'react-i18next';
 
 export default function MediaFoldersPage() {
+  const { t } = useTranslation('pages');
   const { data, isLoading } = useSettings();
   const { mutate: update, isPending } = useUpdateSettings();
 
@@ -20,8 +22,8 @@ export default function MediaFoldersPage() {
 
   return (
     <AdminPageShell
-      title="Media Folders"
-      description="Organize your videos and files in folders"
+      title={t('media_folders_title')}
+      description={t('media_folders_description')}
       icon={<PiFolderLockDuotone />}
       status={
         isPending ? (

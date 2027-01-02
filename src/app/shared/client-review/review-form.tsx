@@ -11,7 +11,7 @@ import {
   PiTextT,
   PiImage,
 } from 'react-icons/pi';
-import { ActionIcon, Textarea } from 'rizzui';
+import { ActionIcon } from 'rizzui';
 import Spinner from '@/components/ui/spinner';
 import Upload from '@/components/ui/upload';
 import axios from 'axios';
@@ -27,6 +27,8 @@ import {
   useUpdateClientReview,
 } from '@/framework/client-review';
 import { useTranslation } from 'react-i18next';
+import { UiString } from '@/components/ui/ui-string';
+import { Textarea } from '@/components/ui/textarea';
 import {
   ModalFormTabs,
   ModalFormTabPanel,
@@ -236,7 +238,7 @@ export default function UpdateCreateBrand({
                       : t('client_review_add')}
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    Fill each tab — save stays available on every step
+                    <UiString value="Fill each tab — save stays available on every step" />
                   </p>
                 </div>
               </div>

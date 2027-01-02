@@ -24,5 +24,6 @@
   "faqs_uploaded": "{{type}} uploaded successfully",
   "faqs_upload_retry": "Please try again",
   "faqs_type_image": "Image",
-  "faqs_type_file": "File"
+  "faqs_type_file": "File",
+  "faqs_page_description": "Manage frequently asked questions for the website"
 }

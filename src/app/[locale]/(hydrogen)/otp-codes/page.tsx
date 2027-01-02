@@ -11,17 +11,18 @@ import { toOtpCodeTableRows, useOtpCodes } from '@/framework/otp-codes';
 import type { OtpCodesListResponse } from '@/types/otp-codes';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
 import { ensureDefaultDateParams } from '@/utils/default-date-range';
-
-const pageHeader = {
-  title: 'OTP Codes',
-  breadcrumb: [
-    { href: '/', name: 'Home' },
-    { name: 'OTP Codes' },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function OtpCodesPage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('otp_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('otp_title') },
+    ],
+  };
   useEnsureDefaultDateRange({ mode: 'last10Days' });
 
   const params = new URLSearchParams(searchParams);
@@ -40,7 +41,7 @@ export default function OtpCodesPage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="View OTP verification codes"
+      description={t('otp_description')}
       icon={<PiLockKeyDuotone />}
       breadcrumb={pageHeader.breadcrumb}
       data={{

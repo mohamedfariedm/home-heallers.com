@@ -22,6 +22,8 @@ import {
 } from '@/utils/validators/otp-code-form.schema';
 import { useUpdateOtpCode } from '@/framework/otp-codes';
 import { resolveLocalizedNameOrFallback } from '@/utils/resolve-localized-name';
+import { formatDateTime } from '@/utils/format-date';
+import { UiString } from '@/components/ui/ui-string';
 import type { OtpCodeTableRow } from '@/types/otp-codes';
 import toast from 'react-hot-toast';
 
@@ -155,19 +157,22 @@ export default function OtpCodeForm({
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    Edit OTP Code
+                    <UiString value="Edit OTP Code" />
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    {displayName} · {initValues.type} #{initValues.entity_id}
+                    {displayName} · <UiString value={initValues.type} /> #{initValues.entity_id}
                   </p>
                   <p className="mt-0.5 text-xs text-gray-400">
-                    {initValues.is_otp_verified
-                      ? `Verified${
-                          initValues.otp_verified_at
-                            ? ` · ${new Date(initValues.otp_verified_at).toLocaleString()}`
-                            : ''
-                        }`
-                      : 'Not verified (never logged in with OTP)'}
+                    {initValues.is_otp_verified ? (
+                      <>
+                        <UiString value="Verified" />
+                        {initValues.otp_verified_at
+                          ? ` · ${formatDateTime(initValues.otp_verified_at)}`
+                          : ''}
+                      </>
+                    ) : (
+                      <UiString value="Not verified (never logged in with OTP)" />
+                    )}
                   </p>
                 </div>
               </div>
@@ -209,7 +214,7 @@ export default function OtpCodeForm({
                         checked={clearOtp}
                         onChange={(e) => setClearOtp(e.target.checked)}
                       />
-                      Clear OTP (set to null)
+                      <UiString value="Clear OTP (set to null)" />
                     </label>
                   </ModalFormTabPanelCard>
                 </div>
@@ -237,7 +242,7 @@ export default function OtpCodeForm({
                         checked={clearExpires}
                         onChange={(e) => setClearExpires(e.target.checked)}
                       />
-                      Clear expiration (set to null)
+                      <UiString value="Clear expiration (set to null)" />
                     </label>
                   </ModalFormTabPanelCard>
                 </div>

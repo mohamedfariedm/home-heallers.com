@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { formatDate } from '@/utils/format-date';
+import { UiString } from '@/components/ui/ui-string';
 import { useDoctorActivityReportFilterOptions } from '@/framework/doctor-activity-reports';
 import type { DoctorActivityFilterOptions } from '@/types/doctor-activity-report';
 
@@ -135,7 +136,8 @@ export default function DoctorActivityFilterElement({
         variant="outline"
         className="mt-1 h-10 w-full bg-gray-100 text-gray-700"
       >
-        <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear filters
+        <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />
+        <UiString value="Clear filters" />
       </Button>
     </div>
   );

@@ -1,6 +1,7 @@
 'use client';
 
 import cn from '@/utils/class-names';
+import { UiString } from '@/components/ui/ui-string';
 
 const zatcaStyles: Record<string, string> = {
   PENDING: 'bg-yellow-100 text-yellow-800',
@@ -34,7 +35,7 @@ export function B2bZatcaChip({
         className
       )}
     >
-      {value.replace(/_/g, ' ')}
+      <UiString value={value.replace(/_/g, ' ')} />
     </span>
   );
 }
@@ -53,7 +54,7 @@ export function B2bDocumentChip({
         className
       )}
     >
-      {documentLabels[type ?? ''] ?? type}
+      <UiString value={String(documentLabels[type ?? ''] ?? type ?? '')} />
     </span>
   );
 }

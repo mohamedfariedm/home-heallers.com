@@ -15,6 +15,7 @@ import cn from '@/utils/class-names';
 import UploadIcon from '@/components/shape/upload';
 import { Loader } from '@/components/ui/loader';
 import { FieldError } from '@/components/ui/field-error';
+import { UiString } from '@/components/ui/ui-string';
 import { PiPencilSimple } from 'react-icons/pi';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
@@ -131,7 +132,7 @@ export default function AvatarUpload({
             {isUploading ? (
               <Loader className="justify-center" />
             ) : (
-              <Text className="font-medium">Drop or select file</Text>
+              <Text className="font-medium"><UiString value="Drop or select file" /></Text>
             )}
           </div>
         )}

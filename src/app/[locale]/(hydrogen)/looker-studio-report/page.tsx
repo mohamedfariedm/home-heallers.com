@@ -4,8 +4,10 @@ import { useState } from 'react';
 import Spinner from '@/components/ui/spinner';
 import AdminPageShell from '@/components/ui/admin-page-shell';
 import { PiChartBarDuotone } from 'react-icons/pi';
+import { useTranslation } from 'react-i18next';
 
 export default function LookerStudioReportPage() {
+  const { t } = useTranslation('pages');
   const REPORT_ID = 'cef24180-77a3-4ba1-b98a-10e9138ed9d4';
   const PAGE_ID = 'ITnlF';
   const EMBED_URL = `https://lookerstudio.google.com/embed/reporting/${REPORT_ID}/page/${PAGE_ID}`;
@@ -15,8 +17,8 @@ export default function LookerStudioReportPage() {
 
   return (
     <AdminPageShell
-      title="Looker Studio Report"
-      description="Embedded Looker Studio analytics report"
+      title={t('looker_report_title')}
+      description={t('looker_report_description')}
       icon={<PiChartBarDuotone />}
       maxWidth="full"
       contentClassName="!py-4"

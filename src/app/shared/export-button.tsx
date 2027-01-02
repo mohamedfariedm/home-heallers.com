@@ -9,6 +9,8 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import request from '@/framework/utils/request';
 import { ALL_DATES_PARAM } from '@/utils/default-date-range';
+import { useTranslation } from 'react-i18next';
+import { useUiString } from '@/hooks/use-ui-string';
 
 type ExportButtonProps = {
   data: { columns: unknown[]; rows: unknown[] };
@@ -19,6 +21,8 @@ type ExportButtonProps = {
   type?: string;
   /** Tooltip, e.g. "Mobile numbers will be masked". */
   hint?: string;
+  /** Filters of the current view that are not in the URL. */
+  extraParams?: Record<string, string>;
 };
 
 const NO_PERMISSION_MESSAGE = 'You do not have permission to export.';
@@ -118,7 +122,10 @@ export default function ExportButton({
   className,
   role,
   hint,
+  extraParams,
 }: ExportButtonProps) {
+  const { t } = useTranslation('common');
+  const ui = useUiString();
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
 
@@ -136,6 +143,9 @@ export default function ExportButton({
       }
     }
 
+    Object.entries(extraParams ?? {}).forEach(([key, value]) =>
+      params.set(key, value)
+    );
     if (role) params.set('role', role);
     params.set('export', '1');
 
@@ -174,7 +184,7 @@ export default function ExportButton({
           window.open(json.download_url, '_blank');
           return;
         }
-        toast.error(json?.message || 'Export failed');
+        toast.error(json?.message || t('shared_export_failed'));
         return;
       }
 
@@ -193,7 +203,10 @@ export default function ExportButton({
         return;
       }
       toast.error(
-        json?.message || (status ? `Export failed (${status})` : 'Export failed')
+        json?.message ||
+          (status
+            ? t('shared_export_failed_status', { status })
+            : t('shared_export_failed'))
       );
     } finally {
       setLoading(false);
@@ -210,7 +223,7 @@ export default function ExportButton({
       className={cn('w-full @lg:w-auto', className)}
     >
       <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
-      Export {header.toUpperCase()}
+      {t('shared_export')} {ui(header)}
     </Button>
   );
 }

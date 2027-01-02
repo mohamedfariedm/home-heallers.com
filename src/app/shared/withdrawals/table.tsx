@@ -12,11 +12,14 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { PiTrashDuotone } from 'react-icons/pi';
 import type { WithdrawalsPermissions } from './permissions';
+import { UiString } from '@/components/ui/ui-string';
+import { ClearFiltersLabel } from '@/components/ui/clear-filters-label';
+import { useUiString } from '@/hooks/use-ui-string';
 
 const statusOptions = [
-  { value: 'pending', name: 'pending', label: <Text className="ms-2 font-medium">PENDING</Text> },
-  { value: 'approved', name: 'approved', label: <Text className="ms-2 font-medium">SETTLED</Text> },
-  { value: 'rejected', name: 'rejected', label: <Text className="ms-2 font-medium">REJECTED</Text> },
+  { value: 'pending', name: 'pending', label: <Text className="ms-2 font-medium"><UiString value="Pending" /></Text> },
+  { value: 'approved', name: 'approved', label: <Text className="ms-2 font-medium"><UiString value="Settled" /></Text> },
+  { value: 'rejected', name: 'rejected', label: <Text className="ms-2 font-medium"><UiString value="Rejected" /></Text> },
 ];
 
 export default function WithdrawalsTable({
@@ -30,6 +33,7 @@ export default function WithdrawalsTable({
 }) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const ui = useUiString();
   const [pageSize, setPageSize] = useState(
     Number(searchParams.get('per_page') || searchParams.get('limit')) || 10
   );
@@ -112,10 +116,14 @@ export default function WithdrawalsTable({
             value={filterState.status}
             onChange={(value: string) => updateFilter('status', value)}
             getOptionValue={(option: { value: any }) => option.value}
-            displayValue={(selected: string) =>
-              statusOptions.find((o) => o.value === selected)?.name?.toUpperCase() ||
-              selected
-            }
+            displayValue={(selected: string) => {
+              const labels: Record<string, string> = {
+                pending: 'Pending',
+                approved: 'Settled',
+                rejected: 'Rejected',
+              };
+              return ui(labels[selected] || selected);
+            }}
             placeholder="Status"
             className="w-full @lg:w-40"
           />
@@ -132,7 +140,7 @@ export default function WithdrawalsTable({
               className="h-9 bg-gray-200/70"
               variant="flat"
             >
-              <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Clear
+              <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /><ClearFiltersLabel />
             </Button>
           )}
         </div>

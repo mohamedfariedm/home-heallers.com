@@ -13,6 +13,7 @@ import {
   type WithdrawalRejectInput,
 } from '@/utils/validators/doctor-targets-form.schema';
 import { useRejectWithdrawal } from '@/framework/withdrawals';
+import { UiString } from '@/components/ui/ui-string';
 
 export default function RejectWithdrawalDialog({
   withdrawal,
@@ -43,10 +44,10 @@ export default function RejectWithdrawalDialog({
           <div className="flex items-center justify-between">
             <div>
               <Title as="h4" className="font-semibold">
-                Reject withdrawal
+                <UiString value="Reject withdrawal" />
               </Title>
               <Text className="mt-1 text-sm text-gray-500">
-                Wallet balance is not reduced on reject.
+                <UiString value="Wallet balance is not reduced on reject." />
               </Text>
             </div>
             <ActionIcon size="sm" variant="text" onClick={closeModal}>

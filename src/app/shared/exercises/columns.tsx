@@ -14,6 +14,8 @@ import CreateButton from '@/app/shared/create-button';
 import CreateOrUpdateExercise from '@/app/shared/exercises/exercise-form';
 import RehabilitationReviewForm from '@/app/shared/exercises/rehabilitation-review-form';
 import type { Exercise } from '@/types/admin-exercises';
+import { currentLocalePrefer } from '@/utils/resolve-localized-name';
+import { UiString } from '@/components/ui/ui-string';
 
 type Columns = {
   data: Exercise[];
@@ -140,10 +142,15 @@ export const getColumns = ({
     render: (_: unknown, row: Exercise) => (
       <AvatarCard
         src={row.thumbnail_url || row.media_url || undefined}
-        name={row.title?.en || row.title?.ar || 'Untitled'}
+        name={
+          row.title?.[currentLocalePrefer()] ||
+          row.title?.en ||
+          row.title?.ar ||
+          'Untitled'
+        }
         description={
           row.external_ref
-            ? `Ref ${row.external_ref} · ID-${row.id}`
+            ? `${currentLocalePrefer() === 'ar' ? 'مرجع' : 'Ref'} ${row.external_ref} · ID-${row.id}`
             : `ID-${row.id}`
         }
       />
@@ -201,7 +208,7 @@ export const getColumns = ({
               : 'secondary';
       return (
         <Badge variant="flat" color={color} className="capitalize">
-          {value?.replace(/_/g, ' ') || 'Not reviewed'}
+          <UiString value={value?.replace(/_/g, ' ') || 'Not reviewed'} />
         </Badge>
       );
     },
@@ -212,7 +219,9 @@ export const getColumns = ({
     key: 'rehab_category',
     width: 180,
     render: (_: unknown, row: Exercise) =>
-      row.rehab_category?.name_en || row.rehab_category?.name_ar || '—',
+      (currentLocalePrefer() === 'ar'
+        ? row.rehab_category?.name_ar || row.rehab_category?.name_en
+        : row.rehab_category?.name_en || row.rehab_category?.name_ar) || '—',
   },
   {
     title: <HeaderCell title="Difficulty" />,
@@ -220,7 +229,9 @@ export const getColumns = ({
     key: 'difficulty',
     width: 110,
     render: (value: Exercise['difficulty']) => (
-      <span className="capitalize">{value || '—'}</span>
+      <span className="capitalize">
+        {value ? <UiString value={value} /> : '—'}
+      </span>
     ),
   },
   {
@@ -230,7 +241,7 @@ export const getColumns = ({
     width: 100,
     render: (value: boolean) => (
       <Badge variant="flat" color={value ? 'success' : 'danger'} className="capitalize">
-        {value ? 'Active' : 'Inactive'}
+        <UiString value={value ? 'Active' : 'Inactive'} />
       </Badge>
     ),
   },

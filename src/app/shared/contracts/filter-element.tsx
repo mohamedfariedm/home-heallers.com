@@ -3,6 +3,7 @@
 import { PiTrashDuotone } from 'react-icons/pi';
 import StatusField from '@/components/controlled-table/status-field';
 import { Button } from '@/components/ui/button';
+import { ClearFiltersLabel } from '@/components/ui/clear-filters-label';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { useMedia } from '@/hooks/use-media';
@@ -102,9 +103,7 @@ export default function FilterElement({
       />
 
       <Button size="sm" onClick={clearFilters} className="h-8 bg-gray-200/70" variant="flat">
-        <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />
-        Clear
-      </Button>
+        <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /><ClearFiltersLabel /></Button>
     </>
   );
 }

@@ -13,6 +13,7 @@ import { Highlight } from '@/types/highlights';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { UiString } from '@/components/ui/ui-string';
 import {
   ModalFormTabs,
   ModalFormTabPanel,
@@ -230,7 +231,7 @@ export default function HighlightForm({
                 : t('highlights_form_create')}
             </h4>
             <p className="mt-0.5 text-xs text-gray-400">
-              Fill each tab — save stays available on every step
+              <UiString value="Fill each tab — save stays available on every step" />
             </p>
           </div>
         </div>

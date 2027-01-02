@@ -7,6 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import client from '@/framework/utils';
 import cn from '@/utils/class-names';
+import { useUiString } from '@/hooks/use-ui-string';
 
 export default function OffersExportButton({
   className,
@@ -17,6 +18,7 @@ export default function OffersExportButton({
 }) {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
+  const ui = useUiString();
 
   const handleClick = async () => {
     if (total && total > 500) {
@@ -74,7 +76,7 @@ export default function OffersExportButton({
       className={cn('w-full @lg:w-auto', className)}
     >
       <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
-      Export
+      {ui('Export')}
     </Button>
   );
 }

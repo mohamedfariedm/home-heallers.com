@@ -15,22 +15,18 @@ import { usePermissions } from '@/context/PermissionsContext';
 import { resolveExportAccess } from '@/app/shared/export-permissions';
 import { useEnsureDefaultDateRange } from '@/hooks/use-ensure-default-date-range';
 import { ensureDefaultDateParams } from '@/utils/default-date-range';
-
-const pageHeader = {
-  title: 'Doctors',
-  breadcrumb: [
-    {
-      href: '/',
-      name: 'Home',
-    },
-    {
-      name: 'Doctors',
-    },
-  ],
-};
+import { useTranslation } from 'react-i18next';
 
 export default function DoctorsTablePage() {
+  const { t } = useTranslation('pages');
   const searchParams = useSearchParams();
+  const pageHeader = {
+    title: t('doctors_title'),
+    breadcrumb: [
+      { href: '/', name: t('home') },
+      { name: t('doctors_title') },
+    ],
+  };
   const { permissions } = usePermissions();
   const exportAccess = resolveExportAccess(permissions, 'doctors');
   useEnsureDefaultDateRange({ mode: 'last10Days' });
@@ -51,7 +47,7 @@ export default function DoctorsTablePage() {
   return (
     <TableLayout
       title={pageHeader.title}
-      description="Manage doctors and availability"
+      description={t('doctors_description')}
       icon={<PiUserCircle />}
       breadcrumb={pageHeader.breadcrumb}
       data={{
@@ -66,12 +62,12 @@ export default function DoctorsTablePage() {
       canExport={exportAccess.canExport}
       exportHint={exportAccess.hint}
       header="Doctor,Created At"
-      createName="Create Doctor"
+      createName={t('doctors_create')}
       createElementButton={<CreateOrUpdateDoctors />}
       customSize="960px"
       headerActions={
         <CreateButton
-          label="Bulk price"
+          label={t('doctors_bulk_price')}
           icon={<PiCurrencyCircleDollarBold className="me-1.5 h-[17px] w-[17px]" />}
           view={<DoctorsBulkPrice />}
           variant="outline"

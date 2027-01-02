@@ -28,6 +28,8 @@ import { useUpdateDoctorTarget } from '@/framework/doctor-targets';
 import { isFrozenStatus } from './permissions';
 import { doctorDisplayName } from './status-badge';
 import DateInput from './date-input';
+import { UiString } from '@/components/ui/ui-string';
+import { useUiString } from '@/hooks/use-ui-string';
 
 type EditTabId = 'schedule' | 'details';
 
@@ -63,6 +65,7 @@ export default function EditDoctorTargetForm({
   initValues: any;
 }) {
   const { closeModal } = useModal();
+  const ui = useUiString();
   const { mutate, isPending } = useUpdateDoctorTarget();
   const [activeTab, setActiveTab] = useState(0);
   const stepGate = useTabStepGate({ enabled: !initValues, tabs: EDIT_TABS, tabHasErrors: editTabHasErrors, activeTab, setActiveTab });
@@ -71,14 +74,13 @@ export default function EditDoctorTargetForm({
     return (
       <div className="p-6">
         <Title as="h4" className="font-semibold">
-          Editing locked
+          <UiString value="Editing locked" />
         </Title>
         <Text className="mt-2 text-sm text-gray-600">
-          Approved / paid targets cannot change required sessions, dates,
-          incentive, or progress fields.
+          <UiString value="Approved / paid targets cannot change required sessions, dates, incentive, or progress fields." />
         </Text>
         <Button className="mt-4" variant="outline" onClick={closeModal}>
-          Close
+          <UiString value="Close" />
         </Button>
       </div>
     );
@@ -137,7 +139,7 @@ export default function EditDoctorTargetForm({
                 </div>
                 <div>
                   <h4 className="text-lg font-bold text-gray-900">
-                    Edit target #{initValues?.id}
+                    {ui('Edit target')} #{initValues?.id}
                   </h4>
                   <p className="mt-0.5 text-xs text-gray-400">
                     {doctorDisplayName(

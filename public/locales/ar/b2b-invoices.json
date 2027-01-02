@@ -1,5 +1,6 @@
 {
   "title": "فواتير B2B",
+  "page_description": "إصدار وإدارة فواتير العقود لمراكز B2B",
   "breadcrumb_home": "الرئيسية",
   "no_permission": "ليس لديك صلاحية لعرض هذه الصفحة (`b2b.invoices.issue`).",
   "issue_invoice": "إصدار فاتورة",
